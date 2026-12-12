@@ -1,0 +1,106 @@
+# Interactive Lab 定義（AGENTS.md §9 G4：互動資料的唯一來源在 wiki/practice/；由 scripts/build.py 產生 lab.html 與 assets/labs.json）。
+# Phase 4 只建立入口、共用版面與資料格式；所有實驗的模擬邏輯都在 Phase 5 實作，status 一律為 planned。
+# 實驗是 JavaScript 教學模擬，瀏覽器中不會執行 C#、ASP.NET 或 SQL Server（AGENTS.md §2）。
+
+labs:
+  - id: class-object
+    title: Class & Object Sandbox
+    zh: 類別與物件沙盒
+    status: planned
+    batch: 2
+    lessons: [O01, O02, K-class-object, K-constructor]
+    goal: 從類別建立多個物件，觀察每個物件各自保存的欄位值，以及「兩個變數參考同一個物件」時的變化。
+    interactions: [以表單呼叫 new 建立物件, 修改某個物件的屬性, 把變數指派給另一個變數, 觀察記憶體示意圖中的參考箭頭]
+    evidence: 行為依 examples/oop 已執行的斷言（KV-OOP-01～06）設計
+  - id: encapsulation
+    title: Encapsulation Sandbox
+    zh: 封裝沙盒
+    status: planned
+    batch: 2
+    lessons: [O03, K-encapsulation, K-interface]
+    goal: 嘗試從外部修改 private 欄位、呼叫有驗證的方法，觀察哪些操作會被編譯器拒絕、哪些會被方法中的檢查擋下。
+    interactions: [切換存取修飾詞, 呼叫 Edit 並輸入空白或超長內容, 比較「編譯錯誤」與「執行時拒絕」兩種結果]
+    evidence: 編譯錯誤碼以 examples/oop/compile-fail 實測（CS0272、CS0122、CS0200、CS1061）
+  - id: request-flow
+    title: MVC Request Flow
+    zh: MVC 請求流程
+    status: planned
+    batch: 1
+    lessons: [M01, M02, M04, K-routing, K-prg-redirecttoaction]
+    goal: 逐步播放 GET 與 POST 請求經過 Routing、Controller、Model Binding、Service、DbContext、View 的過程。
+    interactions: [選擇 GET Edit 或 POST Edit, 逐步前進或後退, 在每一步查看目前的物件與資料]
+    evidence: 步驟資料取自 reports/evidence/mvc5-flow-get-edit.log 與 mvc5-flow-post-edit.log（IIS Express 實際紀錄）
+  - id: model-binding
+    title: Model Binding Simulator
+    zh: Model Binding 模擬器
+    status: planned
+    batch: 1
+    lessons: [M04, K-model-binding, K-modelstate-validation, K-bind-overposting]
+    goal: 輸入表單欄位的 name 與值，觀察它們如何對應到 ViewModel 的屬性、哪些欄位被忽略、ModelState 如何記錄錯誤。
+    interactions: [新增或修改表單欄位, 切換 ViewModel 與 Entity + Bind(Include) 兩種寫法, 查看 ModelState 結果]
+    evidence: 依 UT-MB-01～07、HT-04、HT-07、HT-25、HT-27 的實測結果設計
+  - id: change-tracking
+    title: EF6 Change Tracking Visualizer
+    zh: EF6 變更追蹤視覺化
+    status: planned
+    batch: 2
+    lessons: [D01, K-dbcontext-change-tracking]
+    goal: 觀察實體在 Added、Unchanged、Modified、Deleted 之間的狀態變化，以及 SaveChanges 會送出哪些 SQL。
+    interactions: [查詢、修改、新增、刪除實體, 呼叫 SaveChanges, 比較 Find 與 AsNoTracking]
+    evidence: SQL 以 UT-EF-04～17 的 DbCommandInterceptor 實際紀錄為準
+  - id: crud
+    title: Guestbook CRUD Simulator
+    zh: Guestbook CRUD 模擬器
+    status: planned
+    batch: 2
+    lessons: [P01, M04, M06]
+    goal: 在瀏覽器中模擬留言板的新增、編輯、刪除、回覆，並顯示每個操作對應的 HTTP 請求、狀態碼與資料變化。
+    interactions: [以模擬使用者身分新增與編輯, 嘗試編輯別人的留言（403）, 回覆與回覆的回覆（400）]
+    evidence: 狀態碼與規則依 HT-01～28、BT-01～08 的實測結果
+  - id: knowledge-graph
+    title: Knowledge Graph
+    zh: 知識關聯圖
+    status: planned
+    batch: 2
+    lessons: []
+    goal: 以節點與連線呈現文章之間的先修、相關、引用關係，以及文章與來源的關係。
+    interactions: [篩選分類與關係類型, 選取節點查看摘要與連結, 鍵盤在節點之間移動]
+    evidence: 資料由 build 產生（assets/graph.json），與 wiki/_backlinks.json、curriculum.yaml、registry.json 一致
+  - id: visual-debugger
+    title: Visual Debugger
+    zh: 視覺化除錯器
+    status: planned
+    batch: 3
+    lessons: [O02, M04, D01]
+    goal: 逐行執行預先錄好的教學情境，同時顯示物件建立、方法呼叫、參數傳遞、變數與物件狀態、Controller／Service／DbContext／View 的互動、HTTP Request／Response 與資料變更。
+    interactions: [逐行前進與後退, 檢視呼叫堆疊與變數, 切換「程式碼」「物件」「HTTP」「資料庫」面板]
+    evidence: 情境以已驗證的範例程式碼與證據檔建立；瀏覽器只播放錄好的步驟，不執行 C#
+
+# 統一介面規格（所有實驗共用）
+spec:
+  regions:
+    - {id: header, name: 實驗標題列, desc: 實驗名稱、對應單元連結、「JavaScript 教學模擬」標示}
+    - {id: controls, name: 控制區, desc: 情境選擇、輸入表單、播放控制（上一步、下一步、重設），全部可用鍵盤操作}
+    - {id: stage, name: 視覺化舞台, desc: 以 SVG／HTML 呈現物件、流程或資料；每個圖形元素都有文字標籤，不只靠顏色}
+    - {id: inspector, name: 狀態檢視器, desc: 顯示目前步驟的變數、物件、ModelState、實體狀態或 HTTP 內容}
+    - {id: timeline, name: 步驟紀錄, desc: 依序列出已執行的步驟；以 aria-live 宣告目前步驟}
+    - {id: explain, name: 說明與來源, desc: 每一步的白話說明、對應的文章段落與證據編號}
+  components:
+    - {name: SimulationBadge, desc: 固定顯示「JavaScript 教學模擬，不是真實的 C# 執行環境」}
+    - {name: StepPlayer, desc: 上一步／下一步／重設；支援 ← → 鍵；尊重 prefers-reduced-motion}
+    - {name: StateTable, desc: 以表格呈現名稱、型別、值與變化標記}
+    - {name: CodePane, desc: 沿用文章的程式碼區塊樣式與驗證狀態標示，並標出目前執行的行}
+    - {name: HttpPane, desc: 顯示方法、網址、標頭、狀態碼，與 W01 的範例格式一致}
+    - {name: EvidenceLink, desc: 連到證據編號（UT／HT／BT／KV）與來源頁}
+  scenario_example:
+    lab: request-flow
+    scenario: post-edit
+    source: reports/evidence/mvc5-flow-post-edit.log
+    note: 每一步對應紀錄檔中的一行或一組行；紀錄沒有記下的內部步驟（例如路由比對、AntiForgery 篩選器）不得自行補上
+    steps:
+      - {n: 1, actor: Browser, kind: http, title: 瀏覽器送出表單, detail: POST /Guestbooks/Edit/2}
+      - {n: 2, actor: Framework, kind: bind, title: 選擇 Action 並完成 Model Binding, detail: "Guestbooks.Edit（POST）；id=2, input=GuestbookFormViewModel{Name, Content}；ModelState.IsValid=True"}
+      - {n: 3, actor: EF6, kind: sql, title: 查出既有留言, detail: "SELECT TOP (2) … WHERE [Extent1].[Id] = @p0（p0 = 2）"}
+      - {n: 4, actor: EF6, kind: sql, title: SaveChanges 在交易中送出 UPDATE, detail: "UPDATE [dbo].[Guestbooks] SET [Name] = @0, [Content] = @1, [UpdatedAt] = @2 WHERE ([Id] = @3)；Committed transaction"}
+      - {n: 5, actor: Framework, kind: result, title: Action 回傳 RedirectToRouteResult, detail: 執行結果，設定重新導向}
+      - {n: 6, actor: Server, kind: http, title: 伺服器回應, detail: "HTTP 302，Location: /"}

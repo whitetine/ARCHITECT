@@ -1,0 +1,15 @@
+@* #region wiki:View-Delete *@
+@model Guestbook.Mvc5.Models.Guestbooks
+@{
+    ViewBag.Title = "刪除留言";
+}
+<h1>刪除留言</h1>
+<p>確定要刪除「@Model.Name」的留言嗎？若是主留言，它的回覆也會一起刪除。</p>
+<blockquote>@Model.Content</blockquote>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    <button type="submit">確定刪除</button>
+    @Html.ActionLink("取消", "Index")
+}
+@* #endregion *@

@@ -1,0 +1,306 @@
+{
+  "schema_version": 1,
+  "generated_by": "scripts/build.py",
+  "backlinks": {
+    "C01": [
+      "D01",
+      "K-code-first-vs-database-first",
+      "K-interface",
+      "K-mvc-vs-three-tier",
+      "K-routing",
+      "M01",
+      "M06",
+      "P02",
+      "W02"
+    ],
+    "D01": [
+      "K-code-first-vs-database-first",
+      "K-dbcontext-change-tracking",
+      "K-model-entity-viewmodel",
+      "M03",
+      "M04",
+      "P01",
+      "P02"
+    ],
+    "K-bind-overposting": [
+      "K-dbcontext-change-tracking",
+      "K-model-binding",
+      "K-model-entity-viewmodel",
+      "M03",
+      "M04",
+      "P01"
+    ],
+    "K-class-object": [
+      "K-composition",
+      "K-constructor",
+      "K-dbcontext-change-tracking",
+      "K-encapsulation",
+      "K-interface",
+      "K-model-entity-viewmodel",
+      "O01",
+      "O02"
+    ],
+    "K-code-first-vs-database-first": [
+      "C01",
+      "D01",
+      "P01"
+    ],
+    "K-composition": [
+      "K-coupling-cohesion",
+      "K-interface",
+      "O04",
+      "O05"
+    ],
+    "K-constructor": [
+      "K-class-object",
+      "K-model-binding",
+      "O02",
+      "O04"
+    ],
+    "K-coupling-cohesion": [
+      "K-composition",
+      "K-encapsulation",
+      "K-interface",
+      "K-separation-of-concerns",
+      "O05"
+    ],
+    "K-csrf-antiforgery": [
+      "K-partialview-ajax",
+      "M04",
+      "M05",
+      "M06",
+      "P01"
+    ],
+    "K-dbcontext-change-tracking": [
+      "D01",
+      "K-bind-overposting",
+      "K-class-object",
+      "K-code-first-vs-database-first",
+      "M03",
+      "P01"
+    ],
+    "K-encapsulation": [
+      "K-modelstate-validation",
+      "O03"
+    ],
+    "K-http-request-response": [
+      "K-csrf-antiforgery",
+      "K-model-binding",
+      "K-partialview-ajax",
+      "K-prg-redirecttoaction",
+      "K-razor",
+      "K-routing",
+      "M02",
+      "W01"
+    ],
+    "K-interface": [
+      "K-composition",
+      "K-coupling-cohesion",
+      "O03",
+      "O04",
+      "O05"
+    ],
+    "K-model-binding": [
+      "K-bind-overposting",
+      "K-constructor",
+      "K-model-entity-viewmodel",
+      "K-modelstate-validation",
+      "K-routing",
+      "M02",
+      "M04",
+      "O02",
+      "W01"
+    ],
+    "K-model-entity-viewmodel": [
+      "K-bind-overposting",
+      "K-model-binding",
+      "K-mvc-vs-three-tier",
+      "M01",
+      "M03"
+    ],
+    "K-modelstate-validation": [
+      "K-encapsulation",
+      "K-model-binding",
+      "M04",
+      "M05",
+      "O03",
+      "P01"
+    ],
+    "K-mvc-vs-three-tier": [
+      "C01",
+      "K-coupling-cohesion",
+      "K-separation-of-concerns",
+      "M01",
+      "M03",
+      "P02"
+    ],
+    "K-partialview-ajax": [
+      "K-razor",
+      "M05",
+      "M06",
+      "P02"
+    ],
+    "K-prg-redirecttoaction": [
+      "K-http-request-response",
+      "M02",
+      "M04",
+      "P01",
+      "P02"
+    ],
+    "K-razor": [
+      "K-partialview-ajax",
+      "M05"
+    ],
+    "K-routing": [
+      "K-http-request-response",
+      "K-model-binding",
+      "M02"
+    ],
+    "K-separation-of-concerns": [
+      "C01",
+      "K-coupling-cohesion",
+      "K-mvc-vs-three-tier",
+      "M01",
+      "O05",
+      "W02"
+    ],
+    "M01": [
+      "C01",
+      "K-mvc-vs-three-tier",
+      "K-razor",
+      "K-separation-of-concerns",
+      "M02",
+      "O01",
+      "O05",
+      "P01",
+      "P02",
+      "W02"
+    ],
+    "M02": [
+      "K-model-binding",
+      "K-prg-redirecttoaction",
+      "K-routing",
+      "M01",
+      "M03",
+      "M04",
+      "P01",
+      "P02",
+      "W01"
+    ],
+    "M03": [
+      "C01",
+      "D01",
+      "K-code-first-vs-database-first",
+      "K-dbcontext-change-tracking",
+      "K-model-entity-viewmodel",
+      "K-mvc-vs-three-tier",
+      "M01",
+      "M02",
+      "M04",
+      "M05",
+      "P01",
+      "P02"
+    ],
+    "M04": [
+      "D01",
+      "K-bind-overposting",
+      "K-csrf-antiforgery",
+      "K-dbcontext-change-tracking",
+      "K-model-binding",
+      "K-model-entity-viewmodel",
+      "K-modelstate-validation",
+      "K-prg-redirecttoaction",
+      "M02",
+      "M03",
+      "M05",
+      "M06",
+      "P01",
+      "P02"
+    ],
+    "M05": [
+      "K-csrf-antiforgery",
+      "K-modelstate-validation",
+      "K-partialview-ajax",
+      "K-razor",
+      "M04",
+      "M06",
+      "P01",
+      "P02"
+    ],
+    "M06": [
+      "K-partialview-ajax",
+      "M05",
+      "P01",
+      "P02"
+    ],
+    "O01": [
+      "K-class-object",
+      "O02"
+    ],
+    "O02": [
+      "K-class-object",
+      "K-constructor",
+      "O01",
+      "O03",
+      "P01"
+    ],
+    "O03": [
+      "K-encapsulation",
+      "K-interface",
+      "M03",
+      "O02",
+      "O04",
+      "P01"
+    ],
+    "O04": [
+      "K-composition",
+      "K-constructor",
+      "K-interface",
+      "M02",
+      "O03",
+      "O05"
+    ],
+    "O05": [
+      "D01",
+      "K-composition",
+      "K-coupling-cohesion",
+      "K-interface",
+      "K-separation-of-concerns",
+      "M01",
+      "M03",
+      "O04",
+      "P01",
+      "P02",
+      "W02"
+    ],
+    "P01": [
+      "D01",
+      "K-bind-overposting",
+      "K-csrf-antiforgery",
+      "K-modelstate-validation",
+      "K-prg-redirecttoaction",
+      "M04",
+      "P02"
+    ],
+    "P02": [
+      "C01",
+      "P01"
+    ],
+    "W01": [
+      "K-http-request-response",
+      "M01",
+      "M02",
+      "M04",
+      "O05",
+      "W02"
+    ],
+    "W02": [
+      "C01",
+      "K-separation-of-concerns",
+      "M01",
+      "M05",
+      "P01",
+      "W01"
+    ]
+  }
+}

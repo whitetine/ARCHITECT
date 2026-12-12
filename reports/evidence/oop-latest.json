@@ -1,0 +1,110 @@
+{
+  "name": "oop",
+  "started": "2026-12-08T03:39:21+08:00",
+  "result": "PASS",
+  "steps": [
+    {
+      "step": "MSBuild 版本",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" -version -nologo",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "C# 編譯器版本",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" -version",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "建置 Architect.Oop（Release, LangVersion 7.3, net48）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" <ROOT>\\examples\\oop\\Architect.Oop\\Architect.Oop.csproj /t:Rebuild /p:Configuration=Release /nologo /v:minimal",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "執行全部範例",
+      "command": "<ROOT>\\examples\\oop\\Architect.Oop\\bin\\Release\\Architect.Oop.exe",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "輸出與 expected-output.txt 一致（日期正規化為 <DATE>）",
+      "ok": true,
+      "detail": "一致"
+    },
+    {
+      "step": "行為斷言（--check）",
+      "command": "<ROOT>\\examples\\oop\\Architect.Oop\\bin\\Release\\Architect.Oop.exe --check",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "預期編譯失敗：O02-missing-ctor.cs（CS1729）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" /nologo /langversion:7.3 /target:library /out:<HOME>\\AppData\\Local\\Temp\\tmpvwl7xsce\\x.dll <ROOT>\\examples\\oop\\compile-fail\\O02-missing-ctor.cs <ROOT>\\examples\\oop\\Architect.Oop\\Checks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\OopGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\ProceduralGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ConstructorOrder.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ValueAndReference.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\IGuestbookStore.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Formatters.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Notifiers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverloadVsOverride.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverrideVsNew.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookManager.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookService.cs <ROOT>\\examples\\oop\\Architect.Oop\\Runner.cs",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "step": "錯誤碼檢查：O02-missing-ctor.cs",
+      "ok": true,
+      "detail": "全部出現"
+    },
+    {
+      "step": "預期編譯失敗：O03-private-members.cs（CS0272, CS0122）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" /nologo /langversion:7.3 /target:library /out:<HOME>\\AppData\\Local\\Temp\\tmppqu0o7ea\\x.dll <ROOT>\\examples\\oop\\compile-fail\\O03-private-members.cs <ROOT>\\examples\\oop\\Architect.Oop\\Checks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\OopGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\ProceduralGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ConstructorOrder.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ValueAndReference.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\IGuestbookStore.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Formatters.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Notifiers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverloadVsOverride.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverrideVsNew.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookManager.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookService.cs <ROOT>\\examples\\oop\\Architect.Oop\\Runner.cs",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "step": "錯誤碼檢查：O03-private-members.cs",
+      "ok": true,
+      "detail": "全部出現"
+    },
+    {
+      "step": "預期編譯失敗（跨組件）：O03-private-members.cs（CS0200, CS1061）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" /nologo /langversion:7.3 /target:library /out:<HOME>\\AppData\\Local\\Temp\\tmptto1ap9e\\x.dll /r:<ROOT>\\examples\\oop\\Architect.Oop\\bin\\Release\\Architect.Oop.exe <ROOT>\\examples\\oop\\compile-fail\\O03-private-members.cs",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "step": "錯誤碼檢查（跨組件）：O03-private-members.cs",
+      "ok": true,
+      "detail": "全部出現"
+    },
+    {
+      "step": "預期編譯失敗：O04-override-nonvirtual.cs（CS0506, CS0114）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" /nologo /langversion:7.3 /target:library /out:<HOME>\\AppData\\Local\\Temp\\tmpdxzkk1pe\\x.dll <ROOT>\\examples\\oop\\compile-fail\\O04-override-nonvirtual.cs <ROOT>\\examples\\oop\\Architect.Oop\\Checks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\OopGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O01\\ProceduralGuestbook.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ConstructorOrder.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O02\\ValueAndReference.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\ExerciseAnswers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\Guestbooks.cs <ROOT>\\examples\\oop\\Architect.Oop\\O03\\IGuestbookStore.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Formatters.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\Notifiers.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverloadVsOverride.cs <ROOT>\\examples\\oop\\Architect.Oop\\O04\\OverrideVsNew.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookManager.cs <ROOT>\\examples\\oop\\Architect.Oop\\O05\\GuestbookService.cs <ROOT>\\examples\\oop\\Architect.Oop\\Runner.cs",
+      "exit_code": 1,
+      "ok": true
+    },
+    {
+      "step": "錯誤碼檢查：O04-override-nonvirtual.cs",
+      "ok": true,
+      "detail": "全部出現"
+    }
+  ],
+  "inputs": {
+    "examples/oop/Architect.Oop/Architect.Oop.csproj": "sha256:58fb47800d84dc73e4b2744a9ea5baec10db6dfa371cae939c4f1d59685b3411",
+    "examples/oop/Architect.Oop/Checks.cs": "sha256:6b1f4eb99c5aa086cc23b3e40fb7238be79c526bca78cb1fbcf629e0ba3ecf93",
+    "examples/oop/Architect.Oop/O01/OopGuestbook.cs": "sha256:46fd1f9397dfc5c77b38ff7911b6ec4dd26e9ca4d90fac8b5b6443f1b0ad44b1",
+    "examples/oop/Architect.Oop/O01/ProceduralGuestbook.cs": "sha256:651381f4a5100a7e436e5524e960562b3a65f011d51b451e9bcabb93adeacc5b",
+    "examples/oop/Architect.Oop/O02/ConstructorOrder.cs": "sha256:39db620f5e53236deeabea134056be096d461689aa04e0d7b72001e60c9d22b0",
+    "examples/oop/Architect.Oop/O02/ExerciseAnswers.cs": "sha256:6caefb28ddd936c9a9fca3fbd49aeb34838bff92c045d0466afb89dfc267a75c",
+    "examples/oop/Architect.Oop/O02/Guestbooks.cs": "sha256:bd40478015ed4a63da10382f67c6299ac6bb2b2284d5fc3f40770cc463bed281",
+    "examples/oop/Architect.Oop/O02/ValueAndReference.cs": "sha256:3d23033a273356700095f132f848ebc41ce23ce0e529e1f004f509a078592faf",
+    "examples/oop/Architect.Oop/O03/ExerciseAnswers.cs": "sha256:165625c667e04e190ade6917d6c3208ee155904c087b4f5c4210aa6da69a52c4",
+    "examples/oop/Architect.Oop/O03/Guestbooks.cs": "sha256:83671a5893eb87a679876c013d75ba329a8c764fc8c0d5beb0c9b71861265a11",
+    "examples/oop/Architect.Oop/O03/IGuestbookStore.cs": "sha256:55905375f936138f7b0a901c2326e9ece1313b9f9b8c12dd29b38c9cc18ba6dd",
+    "examples/oop/Architect.Oop/O04/Formatters.cs": "sha256:33327bce49899373a4623198e971aebc49456a6988b00e7e15d693ea4a726a31",
+    "examples/oop/Architect.Oop/O04/Notifiers.cs": "sha256:6da11d35970ed81e4ca393aaf5346c8312f019c5295f943651be0ba1d3f7317a",
+    "examples/oop/Architect.Oop/O04/OverloadVsOverride.cs": "sha256:ee083c4e84a999d380de5c446373a4dbb5f98d3de81f2d96e2700aa8f1105a4e",
+    "examples/oop/Architect.Oop/O04/OverrideVsNew.cs": "sha256:20410cb44b0022224dc8a36417b835acae44218825d39e45a004610edc09216f",
+    "examples/oop/Architect.Oop/O05/GuestbookManager.cs": "sha256:504f2735dc79212dc7f82f84c7caba9a24fd47d74d299a819298adcbba409d33",
+    "examples/oop/Architect.Oop/O05/GuestbookService.cs": "sha256:a0d22b4a86df14c3433dcca2c4bdc7e6ec0f8ffb411a3044fea4887c85a9a51b",
+    "examples/oop/Architect.Oop/Runner.cs": "sha256:4fbb4ed599127810a92719059af216b631acd96e7b38e3daa70dda279131331d",
+    "examples/oop/compile-fail/O02-missing-ctor.cs": "sha256:de1640ad1c9c48a04900615e370fbec57a1bb97dd3d480a481ad79249df14c03",
+    "examples/oop/compile-fail/O03-private-members.cs": "sha256:61d360581b415daf91a9816e24c3907f8d50f63923003017448a5db3bbf6799d",
+    "examples/oop/compile-fail/O04-override-nonvirtual.cs": "sha256:b474948b6c05c75d2d8666592a77cb5e99cc4e2809e02d7dc7f0ce51c5f56be9",
+    "examples/oop/expected-output.txt": "sha256:e9d8cff51d60c0302f4a2a48ab4105460f69dd4c7ba925a00334d6fc9574ab53"
+  }
+}

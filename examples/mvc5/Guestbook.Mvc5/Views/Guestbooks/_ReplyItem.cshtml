@@ -1,0 +1,12 @@
+@* #region wiki:View-ReplyItem *@
+@model ReplyItemViewModel
+<li class="reply" id="reply-@Model.Id">
+    <strong>@Model.Name</strong>：@Model.Content
+    <span class="meta">@Model.CreatedAtText</span>
+    @if (Model.CanEdit)
+    {
+        @Html.ActionLink("編輯", "Edit", new { id = Model.Id })
+        @Html.ActionLink("刪除", "Delete", new { id = Model.Id })
+    }
+</li>
+@* #endregion *@

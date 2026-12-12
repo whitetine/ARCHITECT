@@ -1,0 +1,13 @@
+@* #region wiki:View-ReplyForm *@
+@model GuestbookFormViewModel
+<form class="reply-form" method="post" action="@Url.Action("Reply", new { id = ViewBag.ParentId })">
+    @Html.AntiForgeryToken()
+    @Html.LabelFor(m => m.Name)
+    @Html.TextBoxFor(m => m.Name)
+    @Html.ValidationMessageFor(m => m.Name)
+    @Html.LabelFor(m => m.Content)
+    @Html.TextAreaFor(m => m.Content)
+    @Html.ValidationMessageFor(m => m.Content)
+    <button type="submit">回覆</button>
+</form>
+@* #endregion *@

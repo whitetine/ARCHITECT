@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>O03 封裝與抽象｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="用存取修飾詞與屬性讓物件自己守住規則（封裝），再用介面描述「能做什麼」而不暴露「怎麼做」（抽象）。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-oop">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html" aria-current="page"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-oop">物件導向基礎</a></li><li><span aria-current="page">封裝與抽象</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">O03</span></p>
+<h1><span class="visually-hidden">O03 </span>封裝與抽象</h1>
+<p class="summary">用存取修飾詞與屬性讓物件自己守住規則（封裝），再用介面描述「能做什麼」而不暴露「怎麼做」（抽象）。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>C# 7.3 / .NET Framework 4.8</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 4 / 4</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-2-步封裝與驗證">範例：Guestbook 演進第 2 步：封裝與驗證</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>說出 public、private、protected、internal 的差別，並知道類別成員的預設存取層級。</li>
+<li>用屬性的 <code>set</code> 存取子或方法，把驗證規則放進類別裡（封裝）。</li>
+<li>解釋「封裝不等於全部設成 private」。</li>
+<li>說出抽象的意思，並用介面（interface）描述一組能力。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/O02.html">O02 類別與物件</a>：屬性、建構式、<code>private set</code>。</li>
+<li>例外（exception）的基本概念：<code>throw</code> 會中止目前方法，交給呼叫端處理。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>封裝</strong>像銀行櫃台：你不能自己走進金庫拿錢，只能在櫃台填單；櫃員會檢查你的單據是否正確，再替你處理。金庫（內部資料）被保護，櫃台（公開方法、屬性）是唯一入口，規則由銀行自己掌握。</p>
+<p><strong>抽象</strong>像點餐：你只需要知道「這家店能提供咖啡」，不需要知道咖啡機的型號。介面就是這份「能提供什麼」的菜單。</p>
+<blockquote>
+<p>比喻的限制：真實的櫃台可以靠人的判斷通融，程式中的規則則必須明確寫出來；而且封裝只能防止「其他程式碼」誤用，不能取代資料庫或伺服端的安全檢查（M04 會再談伺服端驗證）。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>封裝（encapsulation）</strong>：隱藏物件內部的狀態與實作，只透過一組公開成員存取。<a href="../sources.html#MS12" class="cite">[MS12]</a> 類別可以指定每個成員對外部程式碼的可存取程度，把不打算給外部使用的成員隱藏起來，以減少錯誤或惡意使用。<a href="../sources.html#MS13" class="cite">[MS13]</a></li>
+<li><strong>存取修飾詞</strong>：public、protected、internal、protected internal、private、private protected；類別成員<strong>預設為 private</strong>；直接宣告在命名空間中的類別預設為 internal；介面成員預設為 public。<a href="../sources.html#MS13" class="cite">[MS13]</a> <a href="../sources.html#MS37" class="cite">[MS37]</a> 初學階段先掌握前四個：</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>修飾詞</th>
+<th>誰可以存取</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>public</code></td>
+<td>任何程式碼</td>
+</tr>
+<tr>
+<td><code>private</code></td>
+<td>只有同一個類別內部</td>
+</tr>
+<tr>
+<td><code>protected</code></td>
+<td>同一個類別與其衍生類別（O04）</td>
+</tr>
+<tr>
+<td><code>internal</code></td>
+<td>同一個組件（assembly，通常是同一個專案）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<ul>
+<li><strong>屬性存取子</strong>：<code>get</code> 與 <code>set</code> 可以有不同的存取層級，例如 <code>{ get; private set; }</code>；<code>set</code> 內可以檢查 <code>value</code>。<a href="../sources.html#S02-03" class="cite">[S02-03 §存取範圍與存取子]</a> <a href="../sources.html#MS48" class="cite">[MS48]</a></li>
+<li><strong>抽象（abstraction）</strong>：只保留與目的相關的屬性與互動，以類別建模，對外提供一個簡化的表示。<a href="../sources.html#MS12" class="cite">[MS12]</a></li>
+<li><strong>介面（interface）</strong>：一份「能做什麼」的契約，類別實作介面就承諾提供這些成員；呼叫端可以只依賴介面。<a href="../sources.html#S02-07" class="cite">[S02-07]</a> 在 C# 7.3（.NET Framework 4.8 預設）中，介面成員沒有實作內容；C# 8 起介面可以有預設實作，本課程不使用。</li>
+<li><strong>抽象類別（abstract class）</strong>：不能直接 <code>new</code>，用來表示一群類別的共同概念，可以包含尚未實作的抽象方法。<a href="../sources.html#S02-06" class="cite">[S02-06]</a> O04 會與介面比較。</li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>O02 的 <code>Guestbooks</code> 有 <code>public string Content { get; set; }</code>，任何程式都能寫 <code>entry.Content = &quot;&quot;;</code>，留言就變成不合法的狀態。規則如果寫在呼叫端，每個呼叫端都要記得檢查，一定會有人漏掉。</p>
+<p>封裝讓規則跟著資料走：只要透過 <code>Guestbooks</code> 修改內容，就一定經過同一個檢查。來源 S02-03 也以「卡牌敘述限 30 字」說明這個動機，並強調封裝可以隱藏複雜度，讓使用者不必知道內部怎麼做。<a href="../sources.html#S02-03" class="cite">[S02-03 §隱藏複雜度]</a></p>
+<p>抽象則是為了<strong>替換</strong>：O05 會讓 <code>GuestbookService</code> 只依賴「能儲存留言」的介面，今天存在記憶體、明天換成資料庫，Service 都不必改。<a href="../sources.html#S02-07" class="cite">[S02-07 §變更的彈性]</a></p>
+</section>
+<section>
+<h2 id="範例guestbook-演進第-2-步封裝與驗證">範例：Guestbook 演進第 2 步：封裝與驗證<a class="anchor" href="#範例guestbook-演進第-2-步封裝與驗證" aria-hidden="true" tabindex="-1">#</a></h2>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">Guestbooks.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：Guestbook 演進第 2 步（封裝與驗證）</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">Guestbooks</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">const</span> <span class="tok-keyword">int</span> <span class="tok-type">NameMaxLength</span> = <span class="tok-number">20</span>;</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">const</span> <span class="tok-keyword">int</span> <span class="tok-type">ContentMaxLength</span> = <span class="tok-number">500</span>;</span><span class="line"></span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">string</span> _content;   <span class="tok-comment">// 私有欄位：外部無法直接存取</span></span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">Name</span> { <span class="tok-keyword">get</span>; <span class="tok-keyword">private</span> <span class="tok-keyword">set</span>; }</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">DateTime</span> <span class="tok-type">CreatedAt</span> { <span class="tok-keyword">get</span>; <span class="tok-keyword">private</span> <span class="tok-keyword">set</span>; }</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">DateTime</span>? <span class="tok-type">UpdatedAt</span> { <span class="tok-keyword">get</span>; <span class="tok-keyword">private</span> <span class="tok-keyword">set</span>; }  <span class="tok-comment">// 可為 null 的實值型別：尚未修改過時為 null</span></span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">Content</span></span><span class="line">    {</span><span class="line">        <span class="tok-keyword">get</span> { <span class="tok-keyword">return</span> _content; }</span><span class="line">        <span class="tok-keyword">private</span> <span class="tok-keyword">set</span></span><span class="line">        {</span><span class="line">            <span class="tok-keyword">if</span> (<span class="tok-keyword">string</span>.<span class="tok-type">IsNullOrWhiteSpace</span>(<span class="tok-keyword">value</span>))</span><span class="line">            {</span><span class="line">                <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">ArgumentException</span>(<span class="tok-string">"留言內容不可空白"</span>, <span class="tok-keyword">nameof</span>(<span class="tok-keyword">value</span>));</span><span class="line">            }</span><span class="line">            <span class="tok-keyword">if</span> (<span class="tok-keyword">value</span>.<span class="tok-type">Length</span> &gt; <span class="tok-type">ContentMaxLength</span>)   <span class="tok-comment">// 長度剛好 500 可以接受；501 才拒絕</span></span><span class="line">            {</span><span class="line">                <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">ArgumentException</span>(<span class="tok-string">"留言內容最多 "</span> + <span class="tok-type">ContentMaxLength</span> + <span class="tok-string">" 字"</span>, <span class="tok-keyword">nameof</span>(<span class="tok-keyword">value</span>));</span><span class="line">            }</span><span class="line">            _content = <span class="tok-keyword">value</span>;</span><span class="line">        }</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">Guestbooks</span>(<span class="tok-keyword">string</span> name, <span class="tok-keyword">string</span> content)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (<span class="tok-keyword">string</span>.<span class="tok-type">IsNullOrWhiteSpace</span>(name) || name.<span class="tok-type">Length</span> &gt; <span class="tok-type">NameMaxLength</span>)</span><span class="line">        {</span><span class="line">            <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">ArgumentException</span>(<span class="tok-string">"名稱必填，最多 "</span> + <span class="tok-type">NameMaxLength</span> + <span class="tok-string">" 字"</span>, <span class="tok-keyword">nameof</span>(name));</span><span class="line">        }</span><span class="line">        <span class="tok-type">Name</span> = name;</span><span class="line">        <span class="tok-type">Content</span> = content;          <span class="tok-comment">// 經過 set 存取子的檢查</span></span><span class="line">        <span class="tok-type">CreatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-comment">// 修改內容的唯一入口：同時記錄修改時間</span></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-type">Edit</span>(<span class="tok-keyword">string</span> newContent)</span><span class="line">    {</span><span class="line">        <span class="tok-type">Content</span> = newContent;       <span class="tok-comment">// 不合法時會丟出例外，UpdatedAt 不會被改</span></span><span class="line">        <span class="tok-type">UpdatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>;</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O03/Guestbooks.cs#O03-guestbooks</code></figcaption></figure>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">IGuestbookStore.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：抽象——描述「能儲存與讀取留言」這件事，不談怎麼存</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Collections</span>.<span class="tok-type">Generic</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">interface</span> <span class="tok-type">IGuestbookStore</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">void</span> <span class="tok-type">Add</span>(<span class="tok-type">Guestbooks</span> entry);</span><span class="line">    <span class="tok-type">IList</span>&lt;<span class="tok-type">Guestbooks</span>&gt; <span class="tok-type">GetAll</span>();   <span class="tok-comment">// 依新增順序傳回</span></span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O03/IGuestbookStore.cs#O03-store-interface</code></figcaption></figure>
+<p><code>IList&lt;Guestbooks&gt;</code> 中的 <code>&lt;Guestbooks&gt;</code> 是泛型（generic）語法，意思是「裝著 <code>Guestbooks</code> 的清單」；本課程只需要會讀，不需要自己寫泛型類別。</p>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>追蹤 <code>entry.Edit(&quot;&quot;);</code>：</p>
+<ol>
+<li>呼叫端呼叫 <code>Edit</code>，參數 <code>newContent</code> 為空字串。</li>
+<li><code>Edit</code> 執行 <code>Content = newContent;</code>，因為 <code>set</code> 是 <code>private</code>，只有類別內部能這樣寫。</li>
+<li>進入 <code>set</code> 存取子，<code>value</code> 是 <code>&quot;&quot;</code>，<code>string.IsNullOrWhiteSpace</code> 為 true，丟出 <code>ArgumentException</code>。</li>
+<li>例外中止 <code>Edit</code>，下一行 <code>UpdatedAt = DateTime.Now;</code> <strong>不會執行</strong>，物件仍保持修改前的合法狀態。</li>
+<li>例外傳回呼叫端；呼叫端若沒有處理，程式會中止並顯示錯誤。</li>
+</ol>
+<p>如果呼叫端寫 <code>entry.Content = &quot;新內容&quot;;</code>：編譯失敗，因為 <code>set</code> 是 <code>private</code>。外部想改內容，只能透過 <code>Edit</code>。</p>
+<p>追蹤長度邊界：內容剛好 500 字時，<code>value.Length &gt; 500</code> 為 false，可以接受；501 字才被拒絕。來源 S02-03 的範例條件寫成「小於 30」，實際只接受 29 字，與文字說明的「限 30 字」差 1，這是常見的邊界錯誤。<a href="../sources.html#S02-03" class="cite">[S02-03]</a></p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「封裝就是把欄位全部設成 private。」</strong> 封裝的目標是讓物件自己守住規則。<code>Name</code> 的 <code>get</code> 是 public，外部可以讀；只有會破壞規則的寫入被限制。全部 private 的物件反而無法使用。</li>
+<li><strong>「有 getter / setter 就是封裝。」</strong> <code>{ get; set; }</code> 兩邊都公開，任何人都能寫任何值，和公開欄位差不多。關鍵是 <code>set</code> 有沒有限制、有沒有檢查。</li>
+<li><strong>「驗證寫在類別裡，伺服端就不用驗證了。」</strong> 類別內的檢查保護的是物件。Web 應用程式中，使用者送來的資料仍要在伺服端驗證並把錯誤顯示給使用者（<a href="../lessons/K-modelstate-validation.html">ModelState 與驗證</a>）。兩者層次不同，都需要。</li>
+<li><strong>「介面裡的方法不能有內容，所有 C# 版本都一樣。」</strong> 這只在 C# 7.3 以前成立；C# 8 起介面可以有預設實作。教學來源 S02-07 的說法要搭配版本理解。<a href="../sources.html#S02-07" class="cite">[S02-07]</a></li>
+<li><strong>「抽象就是 abstract 關鍵字。」</strong> 抽象是設計概念（只保留重要的部分）<a href="../sources.html#MS12" class="cite">[MS12]</a>；<code>abstract</code> 類別與介面只是實現抽象的兩種語法工具。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：以下哪些程式碼在類別<strong>外部</strong>可以編譯？</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified-compile-fail"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">O03-private-members.cs</span><span class="code-status code-status-verified-compile-fail"><span aria-hidden="true">✔</span>已驗證（預期編譯失敗）</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-keyword">var</span> g = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span>(<span class="tok-string">"小明"</span>, <span class="tok-string">"哈囉"</span>);</span><span class="line"><span class="tok-keyword">string</span> a = g.<span class="tok-type">Content</span>;      <span class="tok-comment">// (1)</span></span><span class="line">g.<span class="tok-type">Content</span> = <span class="tok-string">"改掉"</span>;        <span class="tok-comment">// (2)</span></span><span class="line">g.<span class="tok-type">Edit</span>(<span class="tok-string">"改掉"</span>);            <span class="tok-comment">// (3)</span></span><span class="line"><span class="tok-keyword">var</span> t = g._content;        <span class="tok-comment">// (4)</span></span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/compile-fail/O03-private-members.cs#O03-exercise-access</code></figcaption></figure>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：(1)、(3) 可以。(2) 失敗：<code>set</code> 是 private。(4) 失敗：<code>_content</code> 是 private 欄位。</p>
+<p>實際以 C# 7.3 編譯：(2) 得到 <strong>CS0272</strong>（set 存取子無法存取），(4) 得到 <strong>CS0122</strong>（因保護層級而無法存取）。補充：如果呼叫端在<strong>另一個專案（組件）</strong>，編譯器根本看不到 private 成員，錯誤碼會變成 CS0200（屬性唯讀）與 CS1061（找不到成員）；結論相同，都無法編譯。（Phase 3 實測）</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：新增規則「名稱不可包含 <code>&lt;</code> 字元」。應該寫在哪裡？為什麼不寫在呼叫端？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：寫在建構式的名稱檢查裡（若之後允許改名，也寫在改名的方法裡）。寫在類別內，所有建立留言的路徑都會經過同一個檢查；寫在呼叫端，每新增一個呼叫端就要再寫一次，很容易漏掉。（注意：防止 HTML 注入的正確做法是輸出時編碼，見 M05；這裡只是練習封裝的位置。）</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：寫一個 <code>MemoryGuestbookStore</code> 類別實作 <code>IGuestbookStore</code>，用 <code>List&lt;Guestbooks&gt;</code> 儲存。</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">ExerciseAnswers.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">MemoryGuestbookStore</span> : <span class="tok-type">IGuestbookStore</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">List</span>&lt;<span class="tok-type">Guestbooks</span>&gt; _items = <span class="tok-keyword">new</span> <span class="tok-type">List</span>&lt;<span class="tok-type">Guestbooks</span>&gt;();</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-type">Add</span>(<span class="tok-type">Guestbooks</span> entry) { _items.<span class="tok-type">Add</span>(entry); }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">IList</span>&lt;<span class="tok-type">Guestbooks</span>&gt; <span class="tok-type">GetAll</span>() { <span class="tok-keyword">return</span> _items.<span class="tok-type">AsReadOnly</span>(); }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O03/ExerciseAnswers.cs#O03-exercise-memory-store</code></figcaption></figure>
+<p><code>List&lt;T&gt;.AsReadOnly()</code> 回傳唯讀的包裝集合（<code>ReadOnlyCollection&lt;T&gt;</code>，它也實作 <code>IList&lt;T&gt;</code>）。呼叫端若對它呼叫 <code>Add</code>，會在執行時丟出 <code>NotSupportedException</code>（examples/oop 實測，KV-OOP-21），因此無法繞過 <code>MemoryGuestbookStore.Add</code> 直接修改內部清單，這也是封裝。需要 <code>using System.Collections.Generic;</code>。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>封裝 = 隱藏內部狀態，只透過公開成員存取；目的在於讓物件自己守住規則，而不是全部設成 private。</li>
+<li>類別成員預設為 private；屬性的 get / set 可以有不同存取層級。</li>
+<li>規則放在 set 存取子或方法中，所有修改路徑都會經過檢查。</li>
+<li>抽象 = 只保留重要部分；介面描述「能做什麼」，讓實作可以替換。</li>
+<li>Guestbook 第 2 步：<code>Content</code> 只能透過 <code>Edit</code> 修改，空白與超過 500 字都會被拒絕。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S02-03" class="cite">[S02-03 §存取範圍與存取子]</a> 存取修飾詞與屬性；<a href="../sources.html#S02-03" class="cite">[S02-03 §隱藏複雜度]</a> 封裝的目的。本頁指出原文範例的邊界錯誤與通用 <code>Exception</code> 的問題。</li>
+<li><a href="../sources.html#S02-06" class="cite">[S02-06]</a> 抽象類別的概念（O04 詳述）。</li>
+<li><a href="../sources.html#S02-07" class="cite">[S02-07 §變更的彈性]</a> 介面帶來可替換的彈性。</li>
+<li><a href="../sources.html#MS12" class="cite">[MS12]</a> 封裝與抽象的官方定義。</li>
+<li><a href="../sources.html#MS13" class="cite">[MS13]</a> <a href="../sources.html#MS37" class="cite">[MS37]</a> 存取修飾詞清單與預設存取層級。</li>
+<li><a href="../sources.html#MS48" class="cite">[MS48]</a> 屬性存取子可以有不同的存取層級。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-encapsulation.html">封裝</a></li>
+<li><a href="../lessons/K-interface.html">介面</a></li>
+<li><a href="../lessons/K-modelstate-validation.html">ModelState 與驗證</a>：Web 層的驗證與物件內的檢查如何分工。</li>
+<li>下一單元：<a href="../lessons/O04.html">O04 繼承與多型</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="O02.html">類別與物件</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-encapsulation.html">封裝</a></li><li><a class="rel-link" href="K-interface.html">介面</a></li><li><a class="rel-link" href="O04.html">繼承與多型</a></li><li><a class="rel-link" href="K-modelstate-validation.html">ModelState 與伺服端驗證</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-encapsulation.html">封裝</a></li><li><a class="rel-link" href="K-interface.html">介面</a></li><li><a class="rel-link" href="M03.html">Model 深入</a></li><li><a class="rel-link" href="O02.html">類別與物件</a></li><li><a class="rel-link" href="O04.html">繼承與多型</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S02-03">S02-03</a><span>菜雞與物件導向 (3): 封裝</span></li><li><a class="sid" href="../sources.html#S02-06">S02-06</a><span>菜雞與物件導向 (6): 抽象、覆寫</span></li><li><a class="sid" href="../sources.html#S02-07">S02-07</a><span>菜雞與物件導向 (7): 介面</span></li><li><a class="sid" href="../sources.html#MS12">MS12</a><span>Object-Oriented Programming - C#</span></li><li><a class="sid" href="../sources.html#MS13">MS13</a><span>Classes, structs, and records - C#</span></li><li><a class="sid" href="../sources.html#MS37">MS37</a><span>Access Modifiers - C#</span></li><li><a class="sid" href="../sources.html#MS48">MS48</a><span>Properties - C#</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="O02.html"><span class="pg-label">← 上一篇</span><span class="pg-title">類別與物件</span></a><a class="pg-next" rel="next" href="O04.html"><span class="pg-label">下一篇 →</span><span class="pg-title">繼承與多型</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-2-步封裝與驗證">範例：Guestbook 演進第 2 步：封裝與驗證</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

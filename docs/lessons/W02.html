@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>W02 為何需要架構｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="從一個把 SQL、規則與 HTML 全部寫在一起的留言板出發，看出混雜程式碼的問題，理解關注點分離，並回答「為什麼需要 MVC、不用 MVC 能不能建網站」。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-web">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html" aria-current="page"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-web">Web 基礎</a></li><li><span aria-current="page">為何需要架構</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">W02</span></p>
+<h1><span class="visually-hidden">W02 </span>為何需要架構</h1>
+<p class="summary">從一個把 SQL、規則與 HTML 全部寫在一起的留言板出發，看出混雜程式碼的問題，理解關注點分離，並回答「為什麼需要 MVC、不用 MVC 能不能建網站」。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>架構概念；範例為 ASP.NET（.NET Framework 4.8，System.Web）</dd></div><div><dt>程式碼</dt><dd class="">已驗證 0 / 1<span class="meta-sub">（示意 1）</span></dd></div></dl>
+</header>
+<p class="notice notice-code" role="note">本頁的 C# / Razor 程式碼<strong>並未全部編譯驗證</strong>：每段程式碼上方標示它是已驗證、示意，還是尚未驗證。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例混雜的留言板反例">範例：混雜的留言板（反例）</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>指出「混雜程式碼」中混在一起的各種職責（資料存取、商業規則、畫面輸出）。</li>
+<li>說出混雜程式碼在維護、安全與分工上的具體問題。</li>
+<li>解釋關注點分離（separation of concerns），並把它和 O05 的內聚、耦合連起來。</li>
+<li>回答兩個常見疑問：<strong>為什麼需要 MVC？不用 MVC 能建網站嗎？</strong></li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/W01.html">W01 Web 基礎</a>：Request / Response、表單。</li>
+<li>建議已讀 <a href="../lessons/O05.html">O05 物件協作</a>：職責拆分的概念。</li>
+<li>會讀簡單的 SQL（<code>SELECT</code>、<code>INSERT</code>）。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>小吃攤剛開時，老闆一個人點餐、煮麵、收錢、洗碗都沒問題。生意變好以後，一個人做全部就會手忙腳亂：煮到一半要收錢，收錢時忘了湯在滾。於是開始分工：有人點餐、有人煮、有人收銀。</p>
+<p>程式也是一樣。留言板剛開始可能只有一個檔案，查資料庫、判斷規則、輸出 HTML 全寫在一起。功能變多以後，改一個地方就會不小心弄壞另一個地方。來源 S04 就用「小明的留言板」說了這個故事：一開始全部寫在一起，後來因為難以維護而重構成 MVC。<a href="../sources.html#S04" class="cite">[S04 §第一幕：在很久很久以前…]</a> <a href="../sources.html#S04" class="cite">[S04 §第二幕：痛改前非]</a></p>
+<blockquote>
+<p>比喻的限制：小吃攤分工後需要更多人手；程式的職責拆分則不一定要更多人，同一個人寫也能受益。拆分本身也有成本（檔案變多、需要理解流程），小程式不一定值得。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>關注點分離（separation of concerns）</strong>：依職責或關注點拆分應用程式，讓程式碼庫保持有條理，開發者容易找到某個功能實作在哪裡。<a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a></li>
+<li><strong>混雜程式碼</strong>：同一段程式同時負責「取得輸入、存取資料、執行規則、產生輸出」。</li>
+<li><strong>重構（refactoring）</strong>：在不改變外部行為的前提下改善程式結構。</li>
+<li><strong>MVC</strong>：一種把程式碼依 Model、View、Controller 職責切分的<strong>設計模式</strong>；照這種方式切分程式碼都可以稱為 MVC，因此無法只看網站畫面判斷它是不是 MVC。<a href="../sources.html#S04" class="cite">[S04 §第二幕：痛改前非]</a> 詳細定義見 M01。</li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>混雜程式碼的五個問題：</p>
+<ol>
+<li><strong>難以修改</strong>：想改留言列表的外觀，要在 SQL 與 C# 判斷之間找 HTML 字串。</li>
+<li><strong>規則重複</strong>：「內容不可空白」在新增與編輯兩個地方各寫一次，改規則時容易漏改其中一處。</li>
+<li><strong>安全漏洞</strong>：直接把使用者輸入拼進 SQL 字串會造成 SQL injection；直接把輸入拼進 HTML 會造成 XSS。混在一起時很難一眼看出哪裡沒處理。</li>
+<li><strong>難以測試</strong>：要測試「內容超過 500 字會被拒絕」，必須真的連上資料庫、真的產生 HTML。</li>
+<li><strong>難以分工</strong>：設計師要改畫面，卻得在充滿 SQL 的檔案裡工作。</li>
+</ol>
+<h3 id="常見疑問為什麼需要-mvc">常見疑問：為什麼需要 MVC？<a class="anchor" href="#常見疑問為什麼需要-mvc" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>MVC 是處理上述問題的一種成熟分工方式：Controller 接收請求、Model 負責資料與規則、View 只負責呈現。<a href="../sources.html#S04" class="cite">[S04 §第二幕：痛改前非]</a> 它讓 View 不碰資料庫，也不執行商業邏輯。<a href="../sources.html#MS03" class="cite">[MS03]</a> ASP.NET MVC 5 再以框架提供路由、模型繫結、檢視引擎等基礎設施，讓開發者照這個分工寫程式。</p>
+<h3 id="常見疑問不使用-mvc-能建網站嗎">常見疑問：不使用 MVC 能建網站嗎？<a class="anchor" href="#常見疑問不使用-mvc-能建網站嗎" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>可以。MVC 是一種組織程式碼的方式，不是建立網站的必要條件（SELF 整理）：</p>
+<ul>
+<li>純靜態網站（例如本教學網站本身）根本不需要伺服端程式。</li>
+<li>同一個 .NET Framework 也有其他寫法，例如本頁範例的 HTTP 處理常式，或其他頁面模型。</li>
+<li>前端單頁應用（SPA）搭配 API，畫面狀態與路由搬到瀏覽器處理。<a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></li>
+</ul>
+<p>選擇 MVC 的理由是「分工與維護」，不是「沒有 MVC 就做不出來」。</p>
+</section>
+<section>
+<h2 id="範例混雜的留言板反例">範例：混雜的留言板（反例）<a class="anchor" href="#範例混雜的留言板反例" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以下是自製反例，<strong>刻意示範不良寫法，不可使用於任何專案</strong>。它以 ASP.NET 的 HTTP 處理常式（<code>IHttpHandler</code>，屬於 .NET Framework 的 <code>System.Web</code>）寫成，一個方法包辦全部。</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="sketch-antipattern"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-sketch-antipattern"><span aria-hidden="true">✖</span>反例，不可照抄</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製反例：混雜程式碼（有 SQL injection 與 XSS 漏洞，請勿使用）</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Data</span>.<span class="tok-type">SqlClient</span>;</span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Text</span>;</span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Web</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbookHandler</span> : <span class="tok-type">IHttpHandler</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">bool</span> <span class="tok-type">IsReusable</span> { <span class="tok-keyword">get</span> { <span class="tok-keyword">return</span> <span class="tok-keyword">false</span>; } }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-type">ProcessRequest</span>(<span class="tok-type">HttpContext</span> context)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">string</span> cs = <span class="tok-string">"（連線字串：示範用，實際不可寫死在程式碼中）"</span>;</span><span class="line">        <span class="tok-keyword">using</span> (<span class="tok-keyword">var</span> conn = <span class="tok-keyword">new</span> <span class="tok-type">SqlConnection</span>(cs))</span><span class="line">        {</span><span class="line">            conn.<span class="tok-type">Open</span>();</span><span class="line"></span><span class="line">            <span class="tok-comment">// ① 取得輸入 + ② 商業規則 + ③ 資料存取，全部混在一起</span></span><span class="line">            <span class="tok-keyword">if</span> (context.<span class="tok-type">Request</span>.<span class="tok-type">HttpMethod</span> == <span class="tok-string">"POST"</span>)</span><span class="line">            {</span><span class="line">                <span class="tok-keyword">string</span> name = context.<span class="tok-type">Request</span>.<span class="tok-type">Form</span>[<span class="tok-string">"Name"</span>];</span><span class="line">                <span class="tok-keyword">string</span> content = context.<span class="tok-type">Request</span>.<span class="tok-type">Form</span>[<span class="tok-string">"Content"</span>];</span><span class="line">                <span class="tok-keyword">if</span> (!<span class="tok-keyword">string</span>.<span class="tok-type">IsNullOrWhiteSpace</span>(content))</span><span class="line">                {</span><span class="line">                    <span class="tok-comment">// 危險：把使用者輸入直接拼進 SQL → SQL injection</span></span><span class="line">                    <span class="tok-keyword">var</span> insert = <span class="tok-keyword">new</span> <span class="tok-type">SqlCommand</span>(</span><span class="line">                        <span class="tok-string">"INSERT INTO Guestbooks(Name, Content) VALUES(N'"</span> + name + <span class="tok-string">"', N'"</span> + content + <span class="tok-string">"')"</span>, conn);</span><span class="line">                    insert.<span class="tok-type">ExecuteNonQuery</span>();</span><span class="line">                }</span><span class="line">            }</span><span class="line"></span><span class="line">            <span class="tok-comment">// ④ 產生畫面</span></span><span class="line">            <span class="tok-keyword">var</span> html = <span class="tok-keyword">new</span> <span class="tok-type">StringBuilder</span>(<span class="tok-string">"&lt;html&gt;&lt;body&gt;&lt;h1&gt;留言板&lt;/h1&gt;"</span>);</span><span class="line">            <span class="tok-keyword">var</span> select = <span class="tok-keyword">new</span> <span class="tok-type">SqlCommand</span>(<span class="tok-string">"SELECT Name, Content FROM Guestbooks"</span>, conn);</span><span class="line">            <span class="tok-keyword">using</span> (<span class="tok-keyword">var</span> reader = select.<span class="tok-type">ExecuteReader</span>())</span><span class="line">            {</span><span class="line">                <span class="tok-keyword">while</span> (reader.<span class="tok-type">Read</span>())</span><span class="line">                {</span><span class="line">                    <span class="tok-comment">// 危險：未編碼直接輸出 → XSS</span></span><span class="line">                    html.<span class="tok-type">Append</span>(<span class="tok-string">"&lt;p&gt;"</span> + reader[<span class="tok-string">"Name"</span>] + <span class="tok-string">"："</span> + reader[<span class="tok-string">"Content"</span>] + <span class="tok-string">"&lt;/p&gt;"</span>);</span><span class="line">                }</span><span class="line">            }</span><span class="line">            html.<span class="tok-type">Append</span>(<span class="tok-string">"&lt;form method='post'&gt;&lt;input name='Name'&gt;&lt;textarea name='Content'&gt;&lt;/textarea&gt;"</span>);</span><span class="line">            html.<span class="tok-type">Append</span>(<span class="tok-string">"&lt;button&gt;送出&lt;/button&gt;&lt;/form&gt;&lt;/body&gt;&lt;/html&gt;"</span>);</span><span class="line">            context.<span class="tok-type">Response</span>.<span class="tok-type">Write</span>(html.<span class="tok-type">ToString</span>());</span><span class="line">        }</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">反例：刻意寫錯的程式碼，用於找錯或說明問題，不可照抄；未編譯</figcaption></figure>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>把反例的每一段標上它的「關注點」：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>段落</th>
+<th>做的事</th>
+<th>關注點</th>
+<th>MVC 中應該在哪裡</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>context.Request.Form[&quot;Name&quot;]</code></td>
+<td>從 POST body 取出表單值</td>
+<td>取得輸入</td>
+<td>Controller 的 Action 參數（由 Model Binding 完成，M04）</td>
+</tr>
+<tr>
+<td><code>if (!string.IsNullOrWhiteSpace(content))</code></td>
+<td>檢查內容</td>
+<td>商業規則 / 驗證</td>
+<td>Model（驗證屬性、Guestbooks 類別，M03、M04）</td>
+</tr>
+<tr>
+<td><code>new SqlCommand(&quot;INSERT ...&quot;)</code></td>
+<td>寫入資料庫</td>
+<td>資料存取</td>
+<td>資料存取層（EF6 的 DbContext，D01），由 Service 或 Controller 呼叫</td>
+</tr>
+<tr>
+<td><code>html.Append(&quot;&lt;p&gt;&quot; + ...)</code></td>
+<td>產生 HTML</td>
+<td>呈現</td>
+<td>View（Razor，會自動編碼輸出，M05）</td>
+</tr>
+<tr>
+<td><code>context.Response.Write</code></td>
+<td>送出回應</td>
+<td>回應</td>
+<td>框架執行 ActionResult（M02）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>追蹤一次 POST 請求：</p>
+<ol>
+<li>瀏覽器送出 <code>POST</code>，body 為 <code>Name=...&amp;Content=...</code>（W01）。</li>
+<li><code>ProcessRequest</code> 讀出兩個值，檢查內容不為空白。</li>
+<li>用字串串接組出 SQL 並執行。若有人在名稱欄輸入 <code>'</code>（單引號），SQL 語法就會被破壞；精心設計的輸入甚至能執行任意 SQL。</li>
+<li>重新查詢全部留言，用字串串接成 HTML。若留言內容包含 <code>&lt;script&gt;</code>，瀏覽器會執行它（XSS）。（補充：ASP.NET 預設的請求驗證會拒絕表單中像 <code>&lt;script&gt;</code> 這樣的輸入並回應錯誤 <a href="../sources.html#MS52" class="cite">[MS52]</a>，Phase 3 以 examples/mvc5 實測為 HTTP 500（HT-09）。但它只擋下部分寫法，也擋不到從其他來源進入資料庫的內容，不能取代輸出編碼。）</li>
+<li>把 HTML 寫入回應。</li>
+</ol>
+<p>這段程式<strong>能運作</strong>，問題在於所有關注點糾纏在一起。M01 之後會逐步把它拆成 Controller、Model、View，並修掉兩個安全漏洞：EF6 以參數化查詢存取資料庫（D01；Phase 3 的 SQL 紀錄顯示值以 <code>@0</code>、<code>@p0</code> 等參數傳送，見 reports/evidence/mvc5-flow-post-edit.log），Razor 的 <code>@</code> 輸出預設會做 HTML 編碼（M05；HT-26 實測）。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「MVC 等於三層式架構。」</strong> 不等於。MVC 是呈現層內的職責分工模式；三層式架構（UI / 商業邏輯 / 資料存取）是整個應用程式的分層方式。兩者可以並用。詳見 <a href="../lessons/C01.html">C01</a>。</li>
+<li><strong>「用了 MVC 框架，程式就自動有好架構。」</strong> 框架只提供結構。把 SQL 寫在 Controller、把商業規則寫在 View，仍然是混雜程式碼，只是換了檔案。</li>
+<li><strong>「看網站畫面就能知道它是不是 MVC。」</strong> MVC 是程式碼的組織方式，從外部看不出來。<a href="../sources.html#S04" class="cite">[S04 §第二幕：痛改前非]</a></li>
+<li><strong>「分層越多越好。」</strong> 每一層都有理解與維護成本。小型專案過度分層，反而增加複雜度。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：在反例中，如果要把「內容最多 500 字」加進規則，需要改哪裡？如果還有「編輯留言」的處理常式呢？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：要改 <code>if</code> 判斷。若編輯功能是另一個混雜的處理常式，也必須再改一次；規則分散兩處，很容易只改到一處。拆出 Model 之後，規則只寫在一個地方（O03、M04）。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：名稱欄輸入 <code>a'); DELETE FROM Guestbooks; --</code>，組出來的 SQL 長什麼樣？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：<code>INSERT INTO Guestbooks(Name, Content) VALUES(N'a'); DELETE FROM Guestbooks; --', N'...')</code>。單引號提前結束字串，後面的 <code>DELETE</code> 成為獨立的 SQL 敘述，<code>--</code> 把其餘部分變成註解。這就是 SQL injection。解法是參數化查詢，不是自己過濾字元。</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：用一句話說明「關注點分離」和 O05 的「高內聚、低耦合」有什麼關係。</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：關注點分離是把不同職責放到不同模組的做法；做到之後，每個模組只關注一件事（高內聚），模組之間透過清楚的介面合作（低耦合）。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>混雜程式碼把取得輸入、規則、資料存取、呈現糾纏在一起，難改、難測、容易有安全漏洞。</li>
+<li>關注點分離：依職責拆分，讓每段程式碼只關心一件事。<a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a></li>
+<li>MVC 是一種分工方式（設計模式），不是建網站的必要條件；也不等於三層式架構。</li>
+<li>反例中的 SQL injection 與 XSS 將分別在 D01（EF6 參數化查詢）與 M05（Razor 輸出編碼）處理。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S04" class="cite">[S04]</a> Huli〈跟著小明一起搞懂技術名詞：MVC、SPA 與 SSR〉：從混雜的留言板重構成 MVC 的故事（原文範例為 PHP，本頁改寫為 C# 反例）。</li>
+<li><a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a> 依關注點分層的動機。</li>
+<li><a href="../sources.html#MS03" class="cite">[MS03]</a> View 不應執行商業邏輯或直接存取資料庫。</li>
+<li><a href="../sources.html#S07" class="cite">[S07]</a> 表單資料的取得方式與「不要信任使用者」原則。</li>
+<li><a href="../sources.html#MS52" class="cite">[MS52]</a> ASP.NET 的請求驗證（HttpRequestValidationException）。</li>
+<li>本頁的反例是刻意的錯誤示範（標示為示意片段），沒有編譯或執行；修正後的寫法由 examples/mvc5 驗證。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-separation-of-concerns.html">關注點分離</a></li>
+<li>下一單元：<a href="../lessons/M01.html">M01 MVC 概念</a></li>
+<li><a href="../lessons/O05.html">O05 物件協作</a>：同樣的拆分思維用在類別層級。</li>
+<li><a href="../lessons/C01.html">C01 架構比較</a>：MVC 與三層式架構。</li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="W01.html">Web 基礎</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-separation-of-concerns.html">關注點分離（SoC）</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="O05.html">物件協作</a></li><li><a class="rel-link" href="C01.html">架構比較</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="C01.html">架構比較</a></li><li><a class="rel-link" href="K-separation-of-concerns.html">關注點分離（SoC）</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="W01.html">Web 基礎</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S04">S04</a><span>跟著小明一起搞懂技術名詞：MVC、SPA 與 SSR</span></li><li><a class="sid" href="../sources.html#MS22">MS22</a><span>Common web application architectures</span></li><li><a class="sid" href="../sources.html#MS03">MS03</a><span>Adding a View to an MVC app</span></li><li><a class="sid" href="../sources.html#S07">S07</a><span>Sending form data</span></li><li><a class="sid" href="../sources.html#MS52">MS52</a><span>HttpRequestValidationException Class (System.Web)</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="W01.html"><span class="pg-label">← 上一篇</span><span class="pg-title">Web 基礎</span></a><a class="pg-next" rel="next" href="M01.html"><span class="pg-label">下一篇 →</span><span class="pg-title">MVC 概念</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例混雜的留言板反例">範例：混雜的留言板（反例）</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

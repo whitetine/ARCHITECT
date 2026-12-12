@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>K-partialview-ajax PartialView 與 AJAX｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="Partial View 是伺服器端產生 HTML 片段的範本；AJAX 是瀏覽器端 JavaScript 發出請求的方式。PartialView 不會自行發送 AJAX。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html" aria-current="page"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">PartialView 與 AJAX</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span>概念頁</span></p>
+<h1><span class="visually-hidden">K-partialview-ajax </span>PartialView 與 AJAX</h1>
+<p class="summary">Partial View 是伺服器端產生 HTML 片段的範本；AJAX 是瀏覽器端 JavaScript 發出請求的方式。PartialView 不會自行發送 AJAX。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2</dd></div></dl>
+</header>
+
+<details class="toc-inline"><summary>本頁目錄（5 節）</summary><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Partial View 像「印章」：可以在很多頁面蓋出同樣的一小塊內容。</li>
+<li>AJAX 像「傳紙條」：網頁不換頁，偷偷跟伺服器要一點東西回來。</li>
+</ul>
+<p>兩者常一起出現（紙條要回來的剛好是印章蓋出的一小塊），但它們是兩件事。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Partial View</th>
+<th>AJAX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>在哪裡執行</td>
+<td>伺服器</td>
+<td>瀏覽器（JavaScript）</td>
+</tr>
+<tr>
+<td>本質</td>
+<td>產生 HTML 片段的 Razor 範本</td>
+<td>非同步發出 HTTP 請求的方式 <a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></td>
+</tr>
+<tr>
+<td>MVC 5 API</td>
+<td><code>PartialView()</code> 回傳 <code>PartialViewResult</code> <a href="../sources.html#MS20" class="cite">[MS20]</a>；由框架呼叫 <code>ExecuteResult</code> 渲染 <a href="../sources.html#MS24" class="cite">[MS24]</a></td>
+<td>不是 MVC 的 API；由瀏覽器提供（例如 <code>fetch</code>）</td>
+</tr>
+<tr>
+<td>可以單獨使用嗎</td>
+<td>可以：在 View 中嵌入，完全沒有 AJAX</td>
+<td>可以：AJAX 也可以要 JSON，不一定要 Partial View</td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="code is-diagram" data-lang="text" data-code-status="none"><div class="code-head"><span class="code-lang">文字 / 圖解</span><button type="button" class="copy-btn" aria-label="複製這段 文字 / 圖解 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-text"><span class="line">情境 A（沒有 AJAX）：Index.cshtml 迴圈中嵌入 _GuestbookItem → 整頁一次產生</span><span class="line">情境 B（有 AJAX）：  JS fetch → Reply Action → PartialView("_ReplyItem") → JS 插入頁面</span></code></pre></figure>
+<p>兩個情境都在 examples/mvc5 實測：情境 A 是列表頁（HT-01）；情境 B 的伺服器端以帶 <code>X-Requested-With</code> 標頭的 HTTP 請求驗證，回應是沒有 <code>&lt;html&gt;</code> 的片段（HT-16）。<code>GET /Guestbooks/Replies/5</code> 不論有沒有 AJAX 標頭都回傳同一段片段（HT-20），可見「是不是 AJAX」由發出請求的一方決定，Partial View 本身不知道也不在乎。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>PartialView 會自動用 AJAX 更新畫面</strong>：不會；發請求、插入結果都要寫 JavaScript（AGENTS §2）。</li>
+<li><strong>伺服器能自動知道請求是不是 AJAX</strong>：<code>Request.IsAjaxRequest()</code> 只是檢查 <code>X-Requested-With: XMLHttpRequest</code> 標頭 <a href="../sources.html#MS32" class="cite">[MS32]</a> <a href="../sources.html#MS50" class="cite">[MS50]</a>；<code>fetch</code> 不會自動送出它，要自己加。</li>
+<li><strong>用 AJAX 就一定要回傳 PartialView</strong>：也可以回傳 JSON，由前端組畫面（要注意前端編碼）。</li>
+<li><strong>AJAX 請求不需要 CSRF 防護</strong>：會改資料的 AJAX POST 仍需 token（<a href="../lessons/K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a>）。</li>
+</ol>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS20" class="cite">[MS20]</a> <code>Controller.PartialView</code>。</li>
+<li><a href="../sources.html#MS24" class="cite">[MS24]</a> <code>PartialViewResult</code>。</li>
+<li><a href="../sources.html#S04" class="cite">[S04]</a> Ajax 的概念與使用情境。</li>
+<li><a href="../sources.html#MS32" class="cite">[MS32]</a> <code>IsAjaxRequest</code>；<a href="../sources.html#MS50" class="cite">[MS50]</a> 判斷依據（<code>X-Requested-With</code>）。行為證據：HT-01、HT-16、HT-18、HT-20。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M05.html">M05 View 深入</a></li>
+<li><a href="../lessons/M06.html">M06 非同步更新</a></li>
+<li><a href="../lessons/K-http-request-response.html">HTTP 請求與回應</a></li>
+<li><a href="../lessons/K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="K-razor.html">Razor 語法</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-razor.html">Razor 語法</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS20">MS20</a><span>Controller.PartialView Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS24">MS24</a><span>PartialViewResult Class (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS32">MS32</a><span>AjaxRequestExtensions.IsAjaxRequest(HttpRequestBase) Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><a class="sid" href="../sources.html#S04">S04</a><span>跟著小明一起搞懂技術名詞：MVC、SPA 與 SSR</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="K-modelstate-validation.html"><span class="pg-label">← 上一篇</span><span class="pg-title">ModelState 與伺服端驗證</span></a><a class="pg-next" rel="next" href="K-prg-redirecttoaction.html"><span class="pg-label">下一篇 →</span><span class="pg-title">RedirectToAction 與 PRG</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

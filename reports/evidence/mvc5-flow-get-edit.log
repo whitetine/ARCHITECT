@@ -1,0 +1,12 @@
+02:46:37.802 [瀏覽器 → 伺服器] GET /Guestbooks/Edit/2
+02:46:37.804 [MVC 框架] 已選擇 Action Guestbooks.Edit（GET），Model Binding 完成：id=2；ModelState.IsValid=True
+02:46:37.804 [EF6] Opened connection at 2026/12/9 上午 02:46:37 +08:00
+02:46:37.805 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:37.805 [EF6] -- p0: '2' (Type = Int32)
+02:46:37.805 [EF6] -- Executing at 2026/12/9 上午 02:46:37 +08:00
+02:46:37.806 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:37.806 [EF6] Closed connection at 2026/12/9 上午 02:46:37 +08:00
+02:46:37.807 [MVC 框架] Action 回傳 ViewResult
+02:46:37.807 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:37.812 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:37.813 [伺服器 → 瀏覽器] HTTP 200

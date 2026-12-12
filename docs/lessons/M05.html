@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>M05 View 深入｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="Razor 語法、@model 強型別 View、ViewBag 與 ViewData、Layout 與 _ViewStart、HTML Helper、Partial View，以及「View 能不能直接操作資料庫」。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html" aria-current="page"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">View 深入</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">M05</span></p>
+<h1><span class="visually-hidden">M05 </span>View 深入</h1>
+<p class="summary">Razor 語法、@model 強型別 View、ViewBag 與 ViewData、Layout 與 _ViewStart、HTML Helper、Partial View，以及「View 能不能直接操作資料庫」。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2（Razor 檢視引擎）/ C# 7.3</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 4 / 4</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-7-步razor-view">範例：Guestbook 演進第 7 步：Razor View</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>讀懂 Razor 中 <code>@</code> 的用法，並區分 HTML 與 C# 程式碼。</li>
+<li>用 <code>@model</code> 宣告強型別 View，說明它和 ViewBag 的差別與取捨。</li>
+<li>說明 Layout、<code>_ViewStart.cshtml</code>、<code>@RenderBody()</code>、<code>@RenderSection()</code> 如何組成共用版面。</li>
+<li>使用 <code>Html.LabelFor</code>、<code>TextBoxFor</code>、<code>ValidationMessageFor</code> 等 helper 建立表單，並說出它們產生的 <code>name</code> 為什麼重要。</li>
+<li>用 Partial View 拆出可重複使用的片段。</li>
+<li>回答常見疑問：<strong>View 能否直接操作資料庫？</strong></li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M04.html">M04 Controller 深入</a>：表單的 GET / POST 流程、ModelState。</li>
+<li><a href="../lessons/M03.html">M03 Model 深入</a>：ViewModel。</li>
+<li>基本 HTML 與 lambda 語法（<code>m =&gt; m.Name</code>，O05 介紹過 <code>e =&gt; e.CreatedAt</code>）。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>View 是「填空模板」：大部分是固定的 HTML，中間挖幾個洞，用 <code>@</code> 把資料填進去。</p>
+<ul>
+<li><strong>Layout</strong> 是所有頁面共用的外框（頁首、導覽列、頁尾），各頁只負責中間那塊。</li>
+<li><strong>Partial View</strong> 是可以重複使用的小模板，例如「一則留言的卡片」，列表頁和詳細頁都能用。</li>
+<li><strong><code>@model</code></strong> 是這個模板宣告「我需要什麼形狀的資料」，填錯形狀時編譯器（與 IntelliSense）會提醒你。</li>
+<li><strong>ViewBag</strong> 是一個「什麼都能放」的袋子，方便但沒有型別檢查。</li>
+</ul>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>Razor View</strong>：副檔名 <code>.cshtml</code> 的範本，以 <code>@</code> 在 HTML 中嵌入 C#。<code>return View()</code> 預設尋找 <code>Views/{Controller}/{Action}.cshtml</code>。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><strong><code>@model</code></strong>：宣告 View 預期的 Model 型別，例如 <code>@model MvcMovie.Models.Movie</code> 表示這個 View 預期接收 <code>Movie</code>。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><strong>ViewBag</strong>：一個 dynamic 物件，可以放入任何資料，Controller 放入、View 讀出。<a href="../sources.html#MS03" class="cite">[MS03]</a> 官方教學指出，之後會改用 view model 傳資料，view model 的做法通常比 ViewBag 更好。<a href="../sources.html#MS03" class="cite">[MS03 §Passing Data from the Controller to the View]</a></li>
+<li><strong>ViewData</strong>：以字串為鍵的字典（<code>ViewDataDictionary</code>）。ViewBag 是包在 ViewData 外面的 dynamic 物件，兩者存取同一份資料，只是寫法不同（<code>ViewData[&quot;Title&quot;]</code> 與 <code>ViewBag.Title</code>）。<a href="../sources.html#MS50" class="cite">[MS50]</a> 測試 UT-VD-01 證實：在 Controller 以 <code>ViewBag.Title</code> 寫入，可以從 <code>ViewData[&quot;Title&quot;]</code> 讀出，反之亦然。</li>
+<li><strong>Layout</strong>：<code>Views/Shared/_Layout.cshtml</code> 定義網站共用外框；<code>@RenderBody()</code> 是各頁內容顯示的位置；<code>Views/_ViewStart.cshtml</code> 設定所有 View 預設使用的 Layout。<a href="../sources.html#MS03" class="cite">[MS03 §Changing Views and Layout Pages]</a> 範本中的 <code>@RenderSection(&quot;scripts&quot;, required: false)</code> 讓各頁選擇性地提供腳本區段。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><strong>HTML Helper</strong>：<code>Html.LabelFor</code> 顯示欄位名稱，<code>Html.EditorFor</code> / <code>Html.TextBoxFor</code> / <code>Html.TextAreaFor</code> 產生輸入欄位，<code>Html.ValidationMessageFor</code> 顯示該欄位的驗證錯誤，<code>Html.ValidationSummary</code> 顯示錯誤摘要，<code>Html.ActionLink</code> 產生連到某個 Action 的連結。<a href="../sources.html#MS05" class="cite">[MS05]</a> 這些 helper 產生的 <code>name</code> 與 Model 屬性名稱相同，Model Binding 依此對應。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><strong>Partial View</strong>：只產生 HTML 片段、不套用 Layout 的 View。Controller 可以用 <code>PartialView()</code> 回傳 <code>PartialViewResult</code> <a href="../sources.html#MS20" class="cite">[MS20]</a>；View 之間也可以用 <code>@Html.Partial(&quot;名稱&quot;, model)</code> 嵌入。examples/mvc5 的列表頁以 <code>Html.Partial</code> 嵌入每則留言的卡片，實際執行正常（HT-01）；<code>Html.Partial</code> 尚無已核對的官方 API 頁，以實測為依據。</li>
+<li><strong>輸出編碼</strong>：Razor 的 <code>@運算式</code> 輸出時呼叫 <code>HttpUtility.HtmlEncode</code>，所以留言中的 <code>&lt;</code>、<code>&amp;</code>、<code>&quot;</code> 會被編碼成 <code>&amp;lt;</code>、<code>&amp;amp;</code>、<code>&amp;quot;</code>，顯示成文字而不是被當成標籤。<a href="../sources.html#MS50" class="cite">[MS50]</a> <code>@Html.Raw(...)</code> 傳回不經 HTML 編碼的標記 <a href="../sources.html#MS30" class="cite">[MS30]</a>，除非內容完全可信，否則不要使用。官方教學在不使用 View 的範例中，也示範以 <code>HttpUtility.HtmlEncode</code> 防止惡意輸入。<a href="../sources.html#MS02" class="cite">[MS02]</a> 實測：內容 <code>1 &lt; 2 &amp; &quot;3&quot; &gt; 0</code> 在列表頁的原始碼是 <code>1 &amp;lt; 2 &amp;amp; &amp;quot;3&amp;quot; &amp;gt; 0</code>（HT-26）。</li>
+<li><strong>請求驗證</strong>（ASP.NET 的另一道防線，不屬於 Razor）：含 <code>&lt;script&gt;</code> 這類「像 HTML 標籤」的表單值，在 Model Binding 讀取時就被 ASP.NET 拒絕（HttpRequestValidationException），根本不會存進資料庫（HT-09，見 <a href="../lessons/M04.html">M04</a> 與 <a href="../lessons/W02.html">W02</a>）。請求驗證只擋特定樣式，不能取代輸出編碼。</li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>W02 的反例用字串串接 HTML，有兩個問題：版面與程式糾纏、忘記編碼造成 XSS。Razor View 把呈現獨立出來：</p>
+<ul>
+<li>設計者只要懂 HTML 加少量 <code>@</code>，就能修改版面。</li>
+<li>共用版面只寫一次（Layout），不必每頁複製頁首頁尾。</li>
+<li>強型別 <code>@model</code> 讓欄位名稱打錯時能及早發現。</li>
+<li>預設輸出編碼降低 XSS 風險。</li>
+</ul>
+<p>同時，View 也有明確的界線：它不應執行商業邏輯，也不應直接與資料庫互動，只處理 Controller 提供的資料。<a href="../sources.html#MS03" class="cite">[MS03]</a></p>
+</section>
+<section>
+<h2 id="範例guestbook-演進第-7-步razor-view">範例：Guestbook 演進第 7 步：Razor View<a class="anchor" href="#範例guestbook-演進第-7-步razor-view" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以下程式碼與 examples/mvc5 同步（Razor 由 MvcBuildViews 在建置時編譯，並在 IIS Express 實際執行）。<code>_ViewStart.cshtml</code> 只有一行：<code>Layout = &quot;~/Views/Shared/_Layout.cshtml&quot;;</code>。</p>
+<figure class="code has-lines" data-lang="razor" data-code-status="verified"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-file">_Layout.cshtml</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line">&lt;!DOCTYPE html&gt;</span><span class="line"><span class="tok-tag">&lt;html</span> <span class="tok-attr">lang</span>=<span class="tok-string">"zh-Hant"</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;head</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;meta</span> <span class="tok-attr">charset</span>=<span class="tok-string">"utf-8"</span> <span class="tok-tag">/&gt;</span></span><span class="line">    <span class="tok-tag">&lt;meta</span> <span class="tok-attr">name</span>=<span class="tok-string">"viewport"</span> <span class="tok-attr">content</span>=<span class="tok-string">"width=device-width, initial-scale=1"</span> <span class="tok-tag">/&gt;</span></span><span class="line">    <span class="tok-tag">&lt;title</span><span class="tok-tag">&gt;</span><span class="tok-razor">@ViewBag.Title</span> - Guestbook（MVC 5 教學範例）<span class="tok-tag">&lt;/title</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;link</span> <span class="tok-attr">rel</span>=<span class="tok-string">"stylesheet"</span> <span class="tok-attr">href</span>=<span class="tok-string">"@Url.Content("</span><span class="tok-string">~/Content/site.css")"</span> <span class="tok-tag">/&gt;</span></span><span class="line"><span class="tok-tag">&lt;/head</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;body</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;header</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-tag">&lt;a</span> <span class="tok-attr">href</span>=<span class="tok-string">"@Url.Action("</span><span class="tok-string">Index",</span> <span class="tok-attr">"Guestbooks")"</span><span class="tok-tag">&gt;</span>Guestbook<span class="tok-tag">&lt;/a</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-tag">&lt;p</span> <span class="tok-attr">class</span>=<span class="tok-string">"simulated-user"</span><span class="tok-tag">&gt;</span></span><span class="line">            目前使用者（模擬）：demo-user-1。這只是教學用的固定值，不是正式的身分驗證；</span><span class="line">            正式環境應使用 ASP.NET Identity / OWIN。</span><span class="line">        <span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;/header</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;main</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-razor">@RenderBody</span>()</span><span class="line">    <span class="tok-tag">&lt;/main</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;script</span> <span class="tok-attr">src</span>=<span class="tok-string">"@Url.Content("</span><span class="tok-string">~/Scripts/guestbook.js")"</span><span class="tok-tag">&gt;</span><span class="tok-tag">&lt;/script</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;/body</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;/html</span><span class="tok-tag">&gt;</span></span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Views/Shared/_Layout.cshtml#View-Layout</code></figcaption></figure>
+<figure class="code has-lines" data-lang="razor" data-code-status="verified"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-file">Index.cshtml</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-razor">@model</span> List<span class="tok-tag">&lt;GuestbookListItemViewModel</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-razor">@{</span></span><span class="line">    ViewBag.Title = <span class="tok-string">"留言板"</span>;</span><span class="line">}</span><span class="line"><span class="tok-tag">&lt;h1</span><span class="tok-tag">&gt;</span>留言板<span class="tok-tag">&lt;/h1</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-razor">@Html.ActionLink</span>(<span class="tok-string">"新增留言"</span>, <span class="tok-string">"Create"</span>)<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line"></span><span class="line"><span class="tok-razor">@if</span> (Model.Count == 0)</span><span class="line">{</span><span class="line">    <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span>目前沒有留言。<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">}</span><span class="line"><span class="tok-razor">@foreach</span> (<span class="tok-keyword">var</span> item <span class="tok-keyword">in</span> Model)</span><span class="line">{</span><span class="line">    <span class="tok-razor">@Html.Partial</span>(<span class="tok-string">"_GuestbookItem"</span>, item)</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Index.cshtml#View-Index</code></figcaption></figure>
+<figure class="code has-lines" data-lang="razor" data-code-status="verified"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-file">_GuestbookItem.cshtml</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-razor">@model</span> GuestbookListItemViewModel</span><span class="line"><span class="tok-tag">&lt;article</span> <span class="tok-attr">class</span>=<span class="tok-string">"entry"</span> <span class="tok-attr">id</span>=<span class="tok-string">"entry-@Model.Id"</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;h2</span><span class="tok-tag">&gt;</span><span class="tok-razor">@Model.Name</span><span class="tok-tag">&lt;/h2</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-comment">@* @ 輸出的內容會先經過 HTML 編碼：留言中的 &lt;script&gt; 會變成 &amp;lt;script&amp;gt;，不會被瀏覽器執行 *@</span></span><span class="line">    <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-razor">@Model.Preview</span><span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;p</span> <span class="tok-attr">class</span>=<span class="tok-string">"meta"</span><span class="tok-tag">&gt;</span><span class="tok-razor">@Model.CreatedAtText</span><span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-razor">@if</span> (Model.CanEdit)</span><span class="line">    {</span><span class="line">        <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span></span><span class="line">            <span class="tok-razor">@Html.ActionLink</span>(<span class="tok-string">"編輯"</span>, <span class="tok-string">"Edit"</span>, <span class="tok-keyword">new</span> { id = Model.Id })</span><span class="line">            <span class="tok-razor">@Html.ActionLink</span>(<span class="tok-string">"刪除"</span>, <span class="tok-string">"Delete"</span>, <span class="tok-keyword">new</span> { id = Model.Id })</span><span class="line">        <span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">    }</span><span class="line">    <span class="tok-tag">&lt;section</span> <span class="tok-attr">class</span>=<span class="tok-string">"replies"</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-tag">&lt;h3</span><span class="tok-tag">&gt;</span>回覆<span class="tok-tag">&lt;/h3</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-tag">&lt;div</span> <span class="tok-attr">id</span>=<span class="tok-string">"replies-@Model.Id"</span><span class="tok-tag">&gt;</span></span><span class="line">            <span class="tok-razor">@Html.Partial</span>(<span class="tok-string">"_ReplyList"</span>, Model.Replies)</span><span class="line">        <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-tag">&lt;button</span> <span class="tok-attr">type</span>=<span class="tok-string">"button"</span> <span class="tok-attr">class</span>=<span class="tok-string">"load-replies"</span> <span class="tok-attr">data-url</span>=<span class="tok-string">"@Url.Action("</span><span class="tok-string">Replies",</span> <span class="tok-attr">new</span> <span class="tok-attr">{</span> <span class="tok-attr">id</span> = <span class="tok-string">Model.Id</span> <span class="tok-attr">})"</span></span><span class="line">                <span class="tok-attr">data-target</span>=<span class="tok-string">"replies-@Model.Id"</span><span class="tok-tag">&gt;</span>重新載入回覆（AJAX）<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-razor">@Html.Partial</span>(<span class="tok-string">"_ReplyForm"</span>, <span class="tok-keyword">new</span> GuestbookFormViewModel(), <span class="tok-keyword">new</span> ViewDataDictionary { { <span class="tok-string">"ParentId"</span>, Model.Id } })</span><span class="line">    <span class="tok-tag">&lt;/section</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;/article</span><span class="tok-tag">&gt;</span></span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_GuestbookItem.cshtml#View-GuestbookItem</code></figcaption></figure>
+<figure class="code has-lines" data-lang="razor" data-code-status="verified"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-file">Create.cshtml</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-razor">@model</span> GuestbookFormViewModel</span><span class="line"><span class="tok-razor">@{</span></span><span class="line">    ViewBag.Title = <span class="tok-string">"新增留言"</span>;</span><span class="line">}</span><span class="line"><span class="tok-tag">&lt;h1</span><span class="tok-tag">&gt;</span>新增留言<span class="tok-tag">&lt;/h1</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-razor">@using</span> (Html.BeginForm())</span><span class="line">{</span><span class="line">    <span class="tok-razor">@Html.AntiForgeryToken</span>()</span><span class="line">    <span class="tok-razor">@Html.ValidationSummary</span>(<span class="tok-keyword">true</span>)</span><span class="line">    <span class="tok-tag">&lt;div</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-razor">@Html.LabelFor</span>(m =&gt; m.Name)</span><span class="line">        <span class="tok-razor">@Html.TextBoxFor</span>(m =&gt; m.Name)</span><span class="line">        <span class="tok-razor">@Html.ValidationMessageFor</span>(m =&gt; m.Name)</span><span class="line">    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;div</span><span class="tok-tag">&gt;</span></span><span class="line">        <span class="tok-razor">@Html.LabelFor</span>(m =&gt; m.Content)</span><span class="line">        <span class="tok-razor">@Html.TextAreaFor</span>(m =&gt; m.Content)</span><span class="line">        <span class="tok-razor">@Html.ValidationMessageFor</span>(m =&gt; m.Content)</span><span class="line">    <span class="tok-tag">&lt;/div</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-tag">&lt;button</span> <span class="tok-attr">type</span>=<span class="tok-string">"submit"</span><span class="tok-tag">&gt;</span>送出<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="line">}</span><span class="line"><span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-razor">@Html.ActionLink</span>(<span class="tok-string">"回列表"</span>, <span class="tok-string">"Index"</span>)<span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Create.cshtml#View-Create</code></figcaption></figure>
+<p><code>@model List&lt;GuestbookListItemViewModel&gt;</code> 沒有寫命名空間，是因為 examples/mvc5 在 <code>Views/Web.config</code> 的 <code>&lt;namespaces&gt;</code> 加入了 <code>Guestbook.Mvc5.ViewModels</code>（以及 <code>Guestbook.Mvc5.Models</code>）；沒有這個設定時，要寫完整名稱 <code>@model List&lt;Guestbook.Mvc5.ViewModels.GuestbookListItemViewModel&gt;</code>。</p>
+<p>編輯頁 <code>Edit.cshtml</code> 和 <code>Create.cshtml</code> 幾乎相同（標題與按鈕文字不同），見 <a href="../lessons/M04.html">M04</a>。</p>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>列表頁</strong>（<code>GuestbooksController.Index</code> 回傳 <code>View(list)</code> 之後）：</p>
+<ol>
+<li>框架找到 <code>Views/Guestbooks/Index.cshtml</code>。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><code>_ViewStart.cshtml</code> 先執行，指定 Layout 為 <code>_Layout.cshtml</code>。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li>執行 <code>Index.cshtml</code>：<code>@{ ViewBag.Title = &quot;留言板&quot;; }</code> 是一段 C# 程式碼區塊，設定標題給 Layout 的 <code>&lt;title&gt;</code> 使用。</li>
+<li><code>@if</code>、<code>@foreach</code> 是 C#；<code>&lt;p&gt;目前沒有留言。&lt;/p&gt;</code> 是 HTML。Razor 依 <code>@</code> 與標籤自動切換兩種模式。</li>
+<li><code>@Html.Partial(&quot;_GuestbookItem&quot;, item)</code> 對每一則留言執行 Partial View，把 <code>item</code> 當作它的 Model。</li>
+<li>Partial View 中的 <code>@Model.Preview</code> 編碼後輸出；<code>CanEdit</code> 為 true 才產生「編輯」「刪除」連結。<code>Html.ActionLink(&quot;編輯&quot;, &quot;Edit&quot;, new { id = Model.Id })</code> 產生 <code>/Guestbooks/Edit/5</code> 這樣的連結。<a href="../sources.html#MS05" class="cite">[MS05]</a> 卡片中又以 <code>Html.Partial</code> 嵌入回覆清單 <code>_ReplyList</code> 與回覆表單 <code>_ReplyForm</code>（M06）；<code>new ViewDataDictionary { { &quot;ParentId&quot;, Model.Id } }</code> 把父留言 id 以 ViewData 傳給回覆表單。</li>
+<li><code>Index.cshtml</code> 的結果放到 Layout 的 <code>@RenderBody()</code> 位置，組成完整頁面。Layout 讀取 <code>ViewBag.Title</code>，所以瀏覽器分頁標題是「留言板 - Guestbook（MVC 5 教學範例）」。</li>
+</ol>
+<p><strong>表單頁</strong>（<code>Create.cshtml</code>）：</p>
+<ol>
+<li><code>Html.BeginForm()</code> 產生 <code>&lt;form action=&quot;/Guestbooks/Create&quot; method=&quot;post&quot;&gt;</code>（指向目前的 Action）。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><code>Html.AntiForgeryToken()</code> 產生隱藏欄位 <code>__RequestVerificationToken</code>（<a href="../lessons/K-csrf-antiforgery.html">CSRF</a>）。</li>
+<li><code>Html.LabelFor(m =&gt; m.Name)</code> 依 <code>[Display(Name = &quot;名稱&quot;)]</code> 產生 <code>&lt;label for=&quot;Name&quot;&gt;名稱&lt;/label&gt;</code>。</li>
+<li><code>Html.TextBoxFor(m =&gt; m.Name)</code> 產生 <code>&lt;input id=&quot;Name&quot; name=&quot;Name&quot; type=&quot;text&quot; ...&gt;</code>，<code>TextAreaFor</code> 產生 <code>&lt;textarea name=&quot;Content&quot; ...&gt;</code>；若是 POST 失敗後重新顯示，會填入使用者剛才的輸入。這個 <code>name</code> 正是 M04 中 Model Binding 對應 <code>GuestbookFormViewModel.Name</code> 的依據。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><code>ValidationMessageFor</code> 在 ModelState 有錯誤時顯示訊息（例如「請輸入名稱」）。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li>實際產生的 HTML 已由 HTTP 測試核對（HT-28）：Layout 標題、<code>form</code> 的 action 與 method、label、input / textarea 的 <code>name</code>、<code>__RequestVerificationToken</code> 隱藏欄位都如上所述。</li>
+</ol>
+<p><strong>與官方範本的差異</strong>：Visual Studio 的 MVC 5 範本在表單頁加上 <code>@section Scripts { @Scripts.Render(&quot;~/bundles/jqueryval&quot;) }</code>，由 jQuery Validation 做用戶端驗證，Layout 以 <code>@RenderSection(&quot;scripts&quot;, required: false)</code> 放置這一段。<a href="../sources.html#MS03" class="cite">[MS03]</a> <a href="../sources.html#MS06" class="cite">[MS06]</a> examples/mvc5 為了讓伺服端驗證清楚可見，<strong>刻意不使用</strong> jQuery 與用戶端驗證（<code>ClientValidationEnabled=false</code>），所以 Layout 沒有 <code>RenderSection</code>，產生的欄位也沒有 <code>data-val</code> 屬性（HT-28）。</p>
+<h3 id="常見疑問view-能否直接操作資料庫">常見疑問：View 能否直接操作資料庫？<a class="anchor" href="#常見疑問view-能否直接操作資料庫" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>技術上，Razor 可以執行任意 C# 程式碼，所以在 View 裡 <code>new GuestbookContext()</code> 查資料是<strong>寫得出來</strong>的；但<strong>不應該</strong>這樣做。官方教學明確指出，View 不應執行商業邏輯或直接與資料庫互動，只處理 Controller 提供的資料。<a href="../sources.html#MS03" class="cite">[MS03]</a> 這麼做會讓呈現與資料存取糾纏（回到 W02 的問題）、無法在 Controller 統一做授權與錯誤處理，也讓 View 無法單獨測試或替換。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「<code>.cshtml</code> 在瀏覽器執行。」</strong> Razor 在伺服器執行，瀏覽器收到的只有產生後的 HTML。</li>
+<li><strong>「ViewBag 比較方便，全部用 ViewBag 就好。」</strong> ViewBag 是 dynamic，打錯屬性名稱不會在編譯時發現；傳遞主要資料應使用強型別 Model / ViewModel。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><strong>「Partial View 會自己發送 AJAX。」</strong> 不會。Partial View 只是產生 HTML 片段的範本；AJAX 必須由瀏覽器端 JavaScript 發起（M06、<a href="../lessons/K-partialview-ajax.html">PartialView 與 AJAX</a>）。</li>
+<li><strong>「用 <code>@Html.Raw</code> 顯示留言比較漂亮。」</strong> 會讓使用者輸入的 HTML 與腳本原樣輸出，造成 XSS。</li>
+<li><strong>「欄位的 <code>id</code> 決定 Model Binding。」</strong> 決定的是 <code>name</code>；helper 會同時產生 <code>id</code> 與 <code>name</code>，但繫結看 <code>name</code>。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：在 <code>Index.cshtml</code> 把 <code>@Html.Partial(&quot;_GuestbookItem&quot;, item)</code> 改成直接寫 <code>&lt;h2&gt;@item.Name&lt;/h2&gt;...</code>，有什麼缺點？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：功能相同，但詳細頁、搜尋結果頁若也要顯示同樣的卡片，就得複製同一段 HTML，修改時容易遺漏。Partial View 讓這段呈現只寫一次。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：留言內容是 <code>a &lt; b &amp; &quot;c&quot;</code>，<code>@Model.Preview</code> 在瀏覽器上顯示什麼？HTML 原始碼是什麼？如果內容是 <code>&lt;b&gt;hi&lt;/b&gt;</code> 呢？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：畫面原樣顯示 <code>a &lt; b &amp; &quot;c&quot;</code>；原始碼是 <code>a &amp;lt; b &amp;amp; &amp;quot;c&amp;quot;</code>，這是 Razor 預設 HTML 編碼的效果（HT-26 以類似內容實測）。若內容是 <code>&lt;b&gt;hi&lt;/b&gt;</code>，在預設設定下根本存不進去：ASP.NET 請求驗證在繫結時就以 HttpRequestValidationException 拒絕（HT-09）；就算關閉請求驗證存進去了，Razor 仍會輸出 <code>&amp;lt;b&amp;gt;hi&amp;lt;/b&amp;gt;</code>，畫面顯示文字而不是粗體。</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：把 Create 表單的 <code>@Html.TextBoxFor(m =&gt; m.Name)</code> 改成手寫 <code>&lt;input name=&quot;UserName&quot;&gt;</code>，送出後會怎樣？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：表單送出 <code>UserName=...</code>，<code>GuestbookFormViewModel</code> 沒有 <code>UserName</code> 屬性，<code>Name</code> 繫結不到值而為 null，<code>[Required]</code> 驗證失敗，表單重新顯示並出現「請輸入名稱」。（同樣的結果可由 UT-MB-02 推得：缺少 <code>Name</code> 時 ModelState 含「請輸入名稱」。）</p>
+</blockquote>
+</details>
+<p><strong>練習 4</strong>：列表頁需要顯示「共 N 則留言」。應該在 View 裡寫 <code>@Model.Count</code>，還是在 View 裡查資料庫？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：用 <code>@Model.Count</code>（或在 ViewModel 加一個 <code>TotalCount</code> 屬性）。資料由 Controller / Service 準備好再交給 View，View 不查資料庫。<a href="../sources.html#MS03" class="cite">[MS03]</a></p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>Razor 以 <code>@</code> 在 HTML 中嵌入 C#，在伺服器執行；<code>return View()</code> 依慣例尋找 <code>Views/{Controller}/{Action}.cshtml</code>。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><code>@model</code> 宣告強型別；ViewBag 是 dynamic，傳主要資料優先用 ViewModel。<a href="../sources.html#MS03" class="cite">[MS03]</a> <a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li>Layout + <code>_ViewStart</code> + <code>@RenderBody()</code> 組成共用版面。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li>HTML helper 產生的 <code>name</code> 對應 Model 屬性，是 Model Binding 的基礎。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><code>@</code> 輸出預設 HTML 編碼 <a href="../sources.html#MS50" class="cite">[MS50]</a>；<code>Html.Raw</code> 不編碼 <a href="../sources.html#MS30" class="cite">[MS30]</a>。ViewBag 與 ViewData 是同一份資料。<a href="../sources.html#MS50" class="cite">[MS50]</a></li>
+<li>Partial View 是可重用的片段；它本身不會發 AJAX。</li>
+<li>View 技術上可以執行任何 C#，但不應存取資料庫或執行商業邏輯。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li>Guestbook 第 7 步：Layout、強型別列表、Partial View 卡片、含驗證訊息與 CSRF token 的表單。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS03" class="cite">[MS03]</a> Razor View、Layout、<code>_ViewStart</code>、ViewBag、View 的職責限制。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> <code>@model</code>、HTML helper、<code>BeginForm</code>、<code>ActionLink</code>。</li>
+<li><a href="../sources.html#MS06" class="cite">[MS06]</a> 用戶端驗證腳本。</li>
+<li><a href="../sources.html#MS20" class="cite">[MS20]</a> <code>PartialView()</code> 回傳 <code>PartialViewResult</code>。</li>
+<li><a href="../sources.html#MS02" class="cite">[MS02]</a> 以 <code>HttpUtility.HtmlEncode</code> 防止惡意輸入。</li>
+<li><a href="../sources.html#MS30" class="cite">[MS30]</a> <code>Html.Raw</code> 不經編碼。<a href="../sources.html#MS50" class="cite">[MS50]</a> Razor / Web Pages 3.2.9 原始碼：<code>@</code> 輸出經 <code>HttpUtility.HtmlEncode</code>；<code>HtmlHelper.ViewBag</code> 以 ViewData 為底。</li>
+<li>本頁程式碼與 examples/mvc5 同步；行為證據：HT-01、HT-09、HT-26、HT-28、UT-VD-01（reports/evidence/mvc5-latest.log）。</li>
+<li>限制：<code>Html.Partial</code> 只有實測、沒有已核對的官方 API 頁；MS14 為 Web Pages 文件，版本不符未 ingest。Controller 的 ViewBag 實作（<code>ControllerBase</code>）不在 MS50 節錄範圍內，以 UT-VD-01 實測為依據。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-razor.html">Razor 語法</a></li>
+<li><a href="../lessons/K-partialview-ajax.html">PartialView 與 AJAX</a></li>
+<li><a href="../lessons/K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li>
+<li><a href="../lessons/K-modelstate-validation.html">ModelState 與驗證</a></li>
+<li>下一單元：<a href="../lessons/M06.html">M06 非同步更新</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="M04.html">Controller 深入</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-razor.html">Razor 語法</a></li><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li><li><a class="rel-link" href="K-modelstate-validation.html">ModelState 與伺服端驗證</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li><li><a class="rel-link" href="K-modelstate-validation.html">ModelState 與伺服端驗證</a></li><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="K-razor.html">Razor 語法</a></li><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS03">MS03</a><span>Adding a View to an MVC app</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS02">MS02</a><span>Adding a New Controller</span></li><li><a class="sid" href="../sources.html#MS06">MS06</a><span>Adding Validation</span></li><li><a class="sid" href="../sources.html#MS20">MS20</a><span>Controller.PartialView Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS30">MS30</a><span>HtmlHelper.Raw Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="M04.html"><span class="pg-label">← 上一篇</span><span class="pg-title">Controller 深入</span></a><a class="pg-next" rel="next" href="M06.html"><span class="pg-label">下一篇 →</span><span class="pg-title">非同步更新</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-7-步razor-view">範例：Guestbook 演進第 7 步：Razor View</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

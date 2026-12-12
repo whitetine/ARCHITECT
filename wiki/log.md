@@ -1,0 +1,171 @@
+# ARCHITECT Wiki 操作日誌
+
+append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asia/Taipei 時區。查最近 5 筆：`grep "^## \[" wiki/log.md | tail -5`
+
+## [2026-12-06] plan | Phase 0 規格審查
+
+- 任務：審查 AGENTS.md 的衝突與缺漏，檢查來源可否存取，規劃 Wiki 分類、UI/UX、工作流程與分階段計畫。
+- 來源：MT01、MT02 可讀；S01 回傳 403；S02 可讀，取得系列 0–15 篇與 Ex1 的清單；S03 只取得標題；S04 的 Medium 版回傳 403，作者網站版可讀；S05 只取得 JS 空殼；MS01 可讀。
+- 檔案：無（Phase 0 不建立檔案）。
+- 驗證：本機環境檢查結果為 Python 3.12.4、git 2.51.1、VS Community 2022、.NET Framework 4.8。
+- 待辦：使用者決策 D1–D14（已於 Phase 1 指令中確認）。
+
+## [2026-12-06] setup | Phase 1 基礎建設
+
+- 任務：修訂 AGENTS.md（C1–C5、G1–G9、D1–D14）；建立目錄結構、README、decisions、.gitignore、requirements.txt；建立來源登錄、Wiki 機制、build/validate/sources_tool 與測試。
+- 來源：
+  - MT01、MT02 透過 gist raw 下載全文存入 raw/methodology/，計算 sha256 並完整閱讀，標為 verified；寫入 sources/notes/MT01.md、MT02.md。
+  - S02 與 S02-01～S02-08 共 9 頁皆回傳 HTTP 200，篇名與日期取自頁面 title 和 meta，標為 pending（尚未閱讀）。
+  - MS01～MS14 皆回傳 HTTP 200，標為 pending；授權依 GitHub repo LICENSE 查證為 CC-BY-4.0。
+  - S04 改用 life.huli.tw（HTTP 200），標為 pending。
+  - S01、S03、S05 標為 blocked。
+  - 不登錄 MVC Routing Overview（older-versions-1）。
+- 檔案：AGENTS.md（修訂）、README.md、decisions.md、.gitignore、requirements.txt、sources/registry.json、sources/notes/MT01.md、MT02.md、wiki/index.md、wiki/log.md、wiki/curriculum.yaml、wiki/_backlinks.json、wiki/_absorb_log.json、scripts/{wikilib,build,validate,sources_tool}.py、templates/{page.html,assets/style.css,wiki-article.md}、tests/（4 個測試檔、helpers、fixtures）、examples/mvc5/README.md、docs/（生成）、reports/validate-latest.md、reports/phase1-report.md。
+- 驗證：
+  - build（production 與 preview）成功。
+  - validate 為 PASS，errors 0、warnings 0。
+  - unittest 共 59 個，全部通過。
+  - 在全新 venv（pip 24.0）以 requirements.txt 重建，輸出逐位元組相同。
+  - 在 git dry-run 暫存副本中，raw/ 與 build/ 的檔案數皆為 0。
+  - 本機 http.server 實測 3 個網址皆回傳 200。
+- 問題與修正：
+  - requirements.txt 含中文註解時，pip 24.0 以 cp950 解碼失敗，已改為純 ASCII。
+  - 測試 test_generated_files_detected_as_stale 原本修改的欄位不會影響索引，已改為修改 related。
+- 待辦（Phase 2）：逐篇 ingest S02-01～S02-08、S04、MS 系列；等待使用者提供 S01、S03、S05；開始撰寫 O01～O05 草稿。
+
+## [2026-12-06] ingest | Phase 2 來源取得與核對
+
+- 任務：依三批 ingest 教學與官方來源。
+- 來源：
+  - S02（前言）與 S02-01～S02-08：取得完整 HTML、存入 raw/、計算 sha256、完整閱讀；授權未標示（unknown），只寫自撰摘要。
+  - S04（life.huli.tw 版本）：同上；範例為 PHP，只用於概念。
+  - MS01～MS07、MS09～MS13：取得並完整閱讀，CC-BY-4.0。
+  - 新增並 ingest MS15～MS24、S06、S07（MDN，CC-BY-SA-2.5）。
+  - MS08 延後（I25）、MS14 版本不符不 ingest（I11、I25），兩者維持 pending。
+  - S01、S03、S05 維持 blocked，未引用其內容。
+- 檔案：sources/registry.json、sources/notes/（新增 34 份自撰摘要）。
+- 修正：S02 前言、S02-01、S02-03、MS09、MS10 的筆記在核對原文後更正（見 phase2-report）。
+
+## [2026-12-06] absorb | Phase 2 撰寫 17 個單元與 20 個概念頁
+
+- 任務：跨來源整合撰寫 O01–O05、W01–W02、M01–M06、D01、C01、P01–P02（lesson）與 20 個概念頁（K-*）；全部 status: draft（I28）。
+- 來源：34 個 verified 來源全部至少被一篇文章引用；以 `sources_tool.py record-absorb` 記錄 34 筆吸收紀錄，重跑 MS05 確認冪等（仍為 34 筆）。
+- 檔案：wiki/oop/、wiki/web/、wiki/mvc/、wiki/data-access/、wiki/comparisons/、wiki/practice/ 共 37 篇；wiki/curriculum.yaml（只改 planned_sources，I30）；wiki/_absorb_log.json（工具寫入）；wiki/_backlinks.json、wiki/index.md（build 產生）。
+- 常見疑問 17 題皆已納入對應單元或概念頁；知識衝突 5 項並列處理（I26）。
+- 待辦：Phase 3 驗證標為 SELF 的行為（I27）與編譯全部範例。
+
+## [2026-12-06] lint | Phase 2 驗證規則、建置與測試
+
+- 任務：新增 lint 規則（I15–I18）、lesson 頁的程式碼提示、本頁章節與知識關聯區塊；更新 AGENTS §6、templates/wiki-article.md、decisions.md（I15–I30）。
+- 檔案：scripts/wikilib.py、scripts/validate.py、scripts/build.py、templates/assets/style.css、tests/test_phase2_rules.py（新增 22 項）、tests/test_registry.py、tests/fixtures/。
+- 驗證：
+  - `build.py`：production 0/37 篇（docs/ 只含首頁與來源頁）；preview 37/37 篇、39 頁。
+  - `validate.py --site build/preview`：PASS，errors 0、warnings 0；發布門檻 33/5（OOP 與 MVC 主線皆有）。
+  - unittest：83 項全部通過。
+- 問題與修正：sources.html 顯示 MS08、MS14 notes 中的 raw/ 檔名，觸發 SITE_RAW_LEAK；改寫 notes（I29）。
+- 待辦：使用者批次審核；Phase 3（examples/mvc5 實際建置、SELF 行為驗證）。
+
+## [2026-12-06] status | Phase 2 交付報告
+
+- 任務：撰寫 reports/phase2-report.md（完成事項、檔案、來源統計與對應、單元狀態、內容審查、知識衝突、真實測試結果、預覽方式、未驗證範例、限制與 Phase 3 建議）。
+- 驗證：最終 build（production 0/37、preview 37/37）、validate PASS（0/0）、unittest 83 項通過；本機 http.server 實測 5 個網址回傳 200。
+- 待辦：停止於 Phase 2，等待使用者批次審核；不進入 Phase 3。
+
+## [2026-12-08] ingest | Phase 3 新增官方來源 MS25～MS53
+
+- 任務：為 Phase 2 標為 SELF、待驗證的框架行為補上官方依據（2026-12-07～08 進行）。
+- 來源：MS25～MS29、MS35（EF6 交易、No-Tracking、Code First 慣例與 Data Annotations、關聯、攔截）；MS30～MS34、MS45、MS47（MVC 5.2 API 參考）；MS33、MS36、MS52（System.Web）；MS37～MS43、MS48、MS49（C# 參考）；MS44（LINQ to Entities 查詢執行）；MS46（Web API 2 驗證與授權概念）；MS50、MS51（ASP.NET Web Stack v3.2.9 原始碼節錄）；MS53（ASP.NET Core ControllerBase，只用於 C01 對照）。全部取得全文、計算 content_hash、撰寫 sources/notes/，再以 record-absorb 記錄吸收。
+- 檔案：sources/registry.json、sources/notes/MS25.md～MS53.md、wiki/_absorb_log.json（工具寫入）。
+- 驗證：registry 70 筆；official absorbed 51、pending 2（MS08、MS14）；teaching absorbed 12、blocked 3（S01、S03、S05）；validate 無 error。
+- 待辦：S01、S03、S05 仍需使用者提供內容。
+
+## [2026-12-08] verify | Phase 3 範例建置與執行
+
+- 任務：建立 examples/oop（主控台程式 + 預期編譯失敗練習）與 examples/mvc5（Guestbook.Mvc5 + Guestbook.Tests + tools/mvc5_verify.py）；新增 scripts/verify_examples.py；Wiki 程式碼區塊以 `src=` 與範例檔的 `#region wiki:` 同步（P3-I1～P3-I4）。
+- 環境：VS2022 Community、MSBuild 17.14.40.60911、Roslyn 4.14.0、.NET Framework 4.8.1 執行環境、IIS Express、LocalDB 2019；VS2019 未測。資料庫只使用 `ArchitectGuestbook_*`。
+- 驗證（2026-12-08 03:39 最後一次 `verify_examples.py all`）：oop 14/14 步驟、行為斷言 21/21、三個 compile-fail 檔案的錯誤碼（含 O03 跨組件）全部相符；mvc5 35/35 步驟、單元測試 39/39、HTTP 整合測試 28/28。證據：reports/evidence/。
+- 問題與修正：O05 排序錯誤（時間相同時順序相反）；W01 POST 回應寫成 200；M04 / P01 課堂舊寫法的實際行為（被 Bind 排除的 `[Required]` 屬性仍被驗證）；P02 刪除主留言的結果。詳見 reports/knowledge-validation.md。
+- 待辦：guestbook.js 與瀏覽器行為需在 Phase 4 以 Playwright 驗證。
+
+## [2026-12-08] absorb | Phase 3 逐篇技術審查與修正
+
+- 任務：37 篇文章逐篇核對技術敘述（138 項，PASS 98、FAIL 12、PARTIAL 15、NOT_RUN 9、NOT_APPLICABLE 4），FAIL 全部修正；知識衝突 #3、#5 結案，#1 未解決。
+- 檔案：wiki/ 下 37 篇文章、reports/knowledge-validation.md、reports/code-validation.md。
+- 狀態：36 篇 reviewed（其中 14 篇 `code_verified: true`），K-coupling-cohesion 維持 draft（內聚的一般性定義沒有已登錄來源），published 0。
+- 待辦：使用者批次審核。
+
+## [2026-12-08] lint | Phase 3 規則、建置與測試
+
+- 任務：wikilib / validate / build 新增程式碼同步規則（ART_CODE_SRC_DRIFT、ART_CODE_SRC_MISSING、ART_CODE_UNLABELED、ART_CODE_UNVERIFIED、ART_CODE_VERIFIED_CLAIM）與區塊狀態標示（含 JavaScript 的 synced-script）；更新 AGENTS.md §6、templates/wiki-article.md、README.md、decisions.md（P3-I1～P3-I14）、examples/*/README.md。
+- 驗證：`build.py --mode preview` 37/37 篇、39 頁；`build.py` production 0/37 篇（docs/ 只有首頁、來源頁、樣式與 .nojekyll）；`validate.py --site build/preview` PASS（errors 0、warnings 0）；unittest 101 項全部通過。
+- 待辦：無。
+
+## [2026-12-08] status | Phase 3 交付報告
+
+- 任務：撰寫 reports/phase3-report.md（18 項內容與 16 項驗收標準）。
+- 待辦：停止於 Phase 3，等待使用者批次審核；不進入 Phase 4，不執行 git 或部署。
+
+## [2026-12-09] verify | Phase 4 Task 1：Phase 3 遺留問題
+
+- 任務：K-coupling-cohesion 補上可靠來源 S08（SWEBOK Guide v4.0a，Chapter 3 §1；ingest、absorb）後改為 reviewed；新增 [NonAction] 與預設 Controller Factory 的單元測試（UT-NA-01、UT-CF-01～03）；新增 Playwright 瀏覽器測試 BT-01～08（guestbook.js、fetch 跟隨 302、PRG 重新整理、PartialView AJAX）；M04、K-bind-overposting、P01 的 Bind / OwnerId / Modified 結論加上「只適用本案例」的範圍說明；sketch 新增 `official`、`antipattern` 旗標，JavaScript 區塊新增 verified-browser。
+- 來源：S08（raw 原檔不公開；sources/notes/S08.md）。
+- 檔案：examples/mvc5/Guestbook.Tests/ControllerPipelineTests.cs、examples/mvc5/tools/mvc5_browser.py、Guestbook.Mvc5/Scripts/guestbook.js（修正第一則回覆插入後「尚無回覆。」未移除，由 BT-02 發現）、scripts/wikilib.py、scripts/build.py、requirements-dev.txt、sources/registry.json、wiki 文章 13 篇、reports/knowledge-validation.md、reports/code-validation.md。
+- 驗證：`verify_examples.py mvc5` PASS 43/43 步驟（單元測試 43、HTTP 28、瀏覽器 8）；unittest 102 OK；validate PASS（0/0）；reviewed 37、published 0。EDMX 與 Migrations 維持文件依據，未實際執行。
+- 待辦：Task 2～12。
+
+## [2026-12-10] build | Phase 4 網站 UI/UX 與建置整合
+
+- 任務：設計系統（templates/assets/style.css，tokens 與元件；reports/design-system.md）、版型（templates/page.html）、前端功能（templates/assets/app.js：主題、抽屜導覽、目錄高亮、回到頁首、複製、bigram 搜尋、知識庫篩選）、語法上色（scripts/highlight.py）、搜尋索引（scripts/searchindex.py）、Lab 定義（wiki/practice/labs.yaml）；scripts/build.py 重構，產生首頁、學習路線、知識庫、Lab、搜尋、來源與三欄文章頁，以及 assets/search-index.js、graph.json、labs.json。
+- 檔案：上列檔案、scripts/validate.py（搜尋索引與 graph.json 的未發布洩漏檢查）、tests/test_phase4_site.py（18 項）、tests/test_build.py 與 tests/test_phase3_sync.py（各調整一處斷言）、decisions.md（P4-D1～P4-D14）、AGENTS.md §6（旗標說明）、README.md。
+- 驗證：build preview 43 頁（37 篇）、production 6 頁（0 篇，搜尋索引 0 篇）；validate（含 --site build/preview）PASS 0/0；unittest 120 OK。
+- 待辦：使用者檢視網站畫面；文章仍未發布。
+
+## [2026-12-10] validate | Phase 4 網站瀏覽器測試
+
+- 任務：scripts/site_browser_test.py 以 /architect/ 子路徑提供網站，在 1920×1080、1440×900、768×1024、390×844 測試 22 項（載入、溢出、子路徑、斷鏈、搜尋 12 詞與邊界、主題、抽屜、複製、目錄、導覽、來源頁、篩選、鍵盤、對比估算、reduced-motion、語意結構、正式站隔離、截圖）。
+- 修正：手機水平溢出（引文、chip、來源清單）、抽屜焦點陷阱（收合的 details 內連結被當成可聚焦）、搜尋片段標記錯位（NFKC 改變字串長度）、淺色程式碼行號對比 4.03:1 → 5.02:1。
+- 驗證：PASS 22/22（Chromium 159.0.8154.6、Playwright 1.65.3）；證據 reports/evidence/site-browser-latest.{json,md}、screenshots/site-*.png。自動測試不等於完整符合 WCAG 2.1 AA；未以螢幕閱讀器實測。
+- 待辦：無。
+
+## [2026-12-10] build | Phase 4.1 網站視覺重構（Design System V2）
+
+- 任務：依使用者的人工驗收結果（首頁、設計感、文字、程式碼高亮、學習路線為 FAIL），以 Premium Minimalism × Swiss Technical Editorial × Visual Learning 方向重構網站外觀。分四輪進行，每輪都用 Playwright 截圖並檢視：
+  1. 首頁與學習路線
+  2. 文章與程式碼
+  3. 知識庫、搜尋、來源、Lab
+  4. 深淺色、手機、平板、可及性
+- 來源：無新增來源；Wiki 文章內容與發布狀態未變更（37 篇 reviewed、0 篇 published）。
+- 檔案：
+  - templates/assets/style.css（改寫）、templates/page.html
+  - scripts/build.py（首頁、學習路線、知識庫、Lab、文章標頭、程式碼區塊、預覽提示）
+  - scripts/site_screenshots.py、scripts/site_compare.py（新增）
+  - tests/test_build.py（未發布單元的斷言改在 learn.html）、scripts/site_browser_test.py（ST-03、ST-18 的 selector）
+  - reports/design-system.md（V2 與 V1）、decisions.md（P4.1-D1～D13）、README.md
+  - reports/phase4.1-{instruction,progress,report}.md
+- 驗證：
+  - build preview 43 頁、37 篇；production 6 頁、0 篇
+  - unittest 120 OK；validate（含 --site build/preview）PASS 0/0
+  - site_browser_test PASS 22/22
+  - 前後比較截圖：reports/evidence/phase4.1/compare/（8 張）
+- 待辦：使用者檢視網站畫面；不進入 Phase 5、不發布文章、不執行 git 或部署。
+
+## [2026-12-11] build | Phase 4.2 視覺減法與字體精修（Design System V2.1）
+- 任務：依使用者回饋（資訊過多、文字雜亂、輔助文字過小），延續 V2 做減法：移除開發批次、Phase 編號、概念頁 ID、先修層級等內部資訊；去掉重複的審核狀態、版本、章節編號與英文眉標；建立 Typography V2.1 與 10px 絕對下限。
+- 來源：無新增來源；Wiki 文章內容與發布狀態未變更（37 篇 reviewed、0 篇 published）。
+- 檔案：scripts/build.py、templates/assets/style.css、templates/assets/app.js、templates/page.html、scripts/site_browser_test.py（ST-23 最小字級；ST-05、ST-16 調整）、scripts/site_font_audit.py（新增）、scripts/site_screenshots.py、scripts/site_compare.py、tests/test_phase3_sync.py、AGENTS.md（§1 副標、§9 字級與資訊呈現）、README.md、decisions.md（P4.2-D1～D12）、reports/design-system.md（Part 0）、reports/phase4.2-{progress,report}.md
+- 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 23/23；字級稽核修改前最小 7.88px（<10px 354 個）→ 修改後最小 12px（<12px 0 個）；複製按鈕 79.8 × 44px；前後比較 reports/evidence/phase4.2/compare/（8 張）
+- 待辦：使用者確認；不進入 Phase 5、不發布文章、不執行 git 或部署。
+
+## [2026-12-11] build | 首頁 3D 書架（Bookshelf）
+- 任務：首頁「五個階段」清單改為五冊 CSS 3D 書（Vol. 01～05）；移入或鍵盤聚焦時浮起並翻開封面，觸控點擊直接前往；支援 reduced-motion、深淺色與手機 2 欄。
+- 來源：無新增來源。參考的 CodePen「3D Book Shelf」無法取得（403；瀏覽器開啟被權限拒絕），授權未知，因此獨立實作、未複製、未嵌入。Wiki 文章內容與發布狀態未變更（37 篇 reviewed、0 篇 published）。
+- 檔案：scripts/build.py（BOOK_ART、book_html、首頁階段區段、JOURNEY 第 5 冊英文）、templates/assets/style.css（§15 Bookshelf，移除 .journey*）、scripts/site_browser_test.py（ST-24、ST-21 書架隔離、FONT_JS 3D 透視量測）、reports/design-system.md（0.4）、decisions.md（BS-D1～BS-D9）、reports/bookshelf-refinement.md
+- 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 24/24；字級稽核最小 12px（<10px 0、<12px 0）；截圖 reports/evidence/bookshelf/{before,after,compare}/
+- 待辦：使用者在瀏覽器檢視動畫與實際效果；不進入 Phase 5、不發布文章、不執行 git 或部署。
+
+## [2026-12-12] build | Design System V3.0 與互動書本
+- 任務：使用者選定 Swiss Editorial × Modern Library × Japanese Minimalism × Neo Bauhaus 方向：更新 Light／Dark Edition 色彩、品牌標誌、按鈕、導覽、程式碼區塊等全站細節；首頁五冊書改為可完整攤開（左頁冊名與簡介、右頁章節目錄連結），書下方保留「前往學習階段」；支援滑鼠移入、鍵盤、觸控、reduced-motion。2026-12-11 實作與測試，因使用額度中斷，2026-12-12 補完截圖、影片檢查與文件。
+- 來源：無新增來源。Wiki 文章內容與發布狀態未變更（37 篇 reviewed、0 篇 published）；正式站書內目錄只列 curriculum 單元名稱並標示「尚未發布」。
+- 檔案：templates/assets/style.css（V3 tokens、§15 書本）、templates/assets/app.js（書本狀態）、templates/page.html（品牌標誌）、scripts/build.py（book_html、book_toc、BOOK_ART）、scripts/site_browser_test.py（ST-24 改寫、ST-25 新增、FONT_JS 祖先透明度）、scripts/site_font_audit.py（輸出資料夾參數）、reports/design-system.md（Part V3）、decisions.md（V3-D1～V3-D13）、AGENTS.md（§9）、README.md、reports/design-v3-{progress,report}.md
+- 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 25/25；字級稽核 39,720 個元素最小 12px；Firefox／WebKit 未安裝、未驗證；證據 reports/evidence/design-v3/{before,round2,after,compare,video}/
+- 待辦：使用者檢視實際網站與翻書動畫、驗收美術風格；不進入 Phase 5、不發布文章、不執行 git 或部署。

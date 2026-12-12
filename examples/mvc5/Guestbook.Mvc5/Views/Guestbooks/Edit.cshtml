@@ -1,0 +1,24 @@
+@* #region wiki:View-Edit *@
+@model GuestbookFormViewModel
+@{
+    ViewBag.Title = "編輯留言";
+}
+<h1>編輯留言</h1>
+@using (Html.BeginForm())
+{
+    @Html.AntiForgeryToken()
+    @Html.ValidationSummary(true)
+    <div>
+        @Html.LabelFor(m => m.Name)
+        @Html.TextBoxFor(m => m.Name)
+        @Html.ValidationMessageFor(m => m.Name)
+    </div>
+    <div>
+        @Html.LabelFor(m => m.Content)
+        @Html.TextAreaFor(m => m.Content)
+        @Html.ValidationMessageFor(m => m.Content)
+    </div>
+    <button type="submit">儲存</button>
+}
+<p>@Html.ActionLink("回列表", "Index")</p>
+@* #endregion *@

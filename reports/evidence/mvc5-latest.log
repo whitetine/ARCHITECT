@@ -1,0 +1,215 @@
+# 範例驗證證據：mvc5
+# 開始：2026-12-09T02:45:55+08:00
+# 結束：2026-12-09T02:46:57+08:00
+# 結果：PASS（43/43 步驟成功）
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" -version -nologo
+17.14.40.60911
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" -version
+4.14.0-3.25412.6 (c167adef)
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" <ROOT>\examples\mvc5\Guestbook.Mvc5.sln /t:Restore /nologo /v:minimal
+
+  正在判斷要還原的專案...
+  所有專案都在最新狀態，可進行還原。
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" <ROOT>\examples\mvc5\Guestbook.Mvc5.sln /t:Rebuild /p:Configuration=Release /nologo /v:minimal
+
+  Guestbook.Mvc5 -> <ROOT>\examples\mvc5\Guestbook.Mvc5\bin\Guestbook.Mvc5.dll
+  Guestbook.Tests -> <ROOT>\examples\mvc5\Guestbook.Tests\bin\Release\Guestbook.Tests.exe
+[exit code 0]
+
+$ <ROOT>\examples\mvc5\Guestbook.Tests\bin\Release\Guestbook.Tests.exe   (cwd=<ROOT>\examples\mvc5\Guestbook.Tests\bin\Release)
+INFO database=ArchitectGuestbook_UnitTest recreated
+PASS UT-SVC-01 Create：伺服器設定 OwnerId/CreatedAt，SaveChanges 後 Id 回填
+PASS UT-SVC-02 ListForUser：主留言新到舊（時間相同以 Id 決定）、回覆舊到新、沒有回覆時為空清單
+PASS UT-SVC-03 ListForUser：CanEdit 依目前使用者決定；預覽截斷 30 字
+PASS UT-SVC-04 CanModify：只有 OwnerId 相同才可修改
+PASS UT-SVC-05 Update：只改 Name/Content/UpdatedAt，OwnerId/CreatedAt/ParentId 不變
+PASS UT-SVC-06 CreateReply：ParentId 由參數決定、OwnerId 由伺服器決定
+PASS UT-SVC-07 CreateReply：回覆的回覆丟出 ReplyNotAllowedException，且未新增任何資料
+PASS UT-SVC-08 Delete：刪除主留言連同回覆，不影響其他留言
+PASS UT-SVC-09 Delete：刪除回覆只刪那一則
+PASS UT-SVC-10 ListReplies：只列出指定主留言的回覆
+PASS UT-VM-01 GuestbookFormViewModel 的 DataAnnotations：必填與長度
+  evidence: table=dbo.Guestbooks, Id identity PK, Name nvarchar(20), Content nvarchar(500), OwnerId NOT NULL, ParentId NULL
+PASS UT-EF-01 Code First 慣例：Id 為識別主鍵；字串長度；OwnerId 必填；ParentId 可為 null
+  evidence: FK Guestbooks.ParentId -> Guestbooks.Id, delete rule = NO_ACTION
+PASS UT-EF-02 自我參照外鍵存在，且刪除規則為 NO ACTION（不級聯）
+PASS UT-EF-03 Add 只改變追蹤狀態（Added），SaveChanges 前資料庫沒有資料
+PASS UT-EF-04 延遲執行：建立查詢不送 SQL，ToList 才送出 SELECT
+PASS UT-EF-05 Find：同一個 context 第二次 Find 同一主鍵不再查詢資料庫
+PASS UT-EF-06 AsNoTracking：修改查出的物件後 SaveChanges 不會寫入
+  evidence: UPDATE [dbo].[Guestbooks]  SET [Name] = @0, [UpdatedAt] = @1
+PASS UT-EF-07 追蹤中的實體：UPDATE 只包含有變更的欄位
+  evidence: UPDATE [dbo].[Guestbooks]  SET [Name] = @0, [Content] = @1, [CreatedAt] = @2, [UpdatedAt] = NULL, [OwnerId] = @3, [ParentId] = NULL
+PASS UT-EF-08 對照：Attach 後設為 Modified，UPDATE 包含所有欄位（含 OwnerId、CreatedAt）
+  evidence: transaction started=True, DELETE count=3, committed=True
+PASS UT-EF-09 Delete 的 SQL：一次交易內，先刪回覆再刪主留言
+  evidence: DbUpdateException / SqlException number=547
+PASS UT-EF-10 只刪主留言（不刪回覆）→ 外鍵衝突，什麼都沒刪除
+  evidence: replyDeletesSent=3, rolledBack=False, log mentions failure=True
+PASS UT-EF-11 交易一致性：刪除中途失敗時，已送出的回覆 DELETE 也被復原
+  evidence: Name -> 欄位 Name 必須是最大長度為 20 的字串。
+PASS UT-EF-12 SaveChanges 會檢查實體的 DataAnnotations（超過長度丟出 DbEntityValidationException）
+  evidence: Name=小明, Content=嗨, ModelState.IsValid=True
+PASS UT-MB-01 ViewModel 作為輸入邊界：表單多送的 OwnerId、Id、CreatedAt 沒有屬性可繫結
+  evidence: Name=請輸入名稱; Content=留言最多 500 字
+PASS UT-MB-02 驗證在繫結時就完成：Action 執行前 ModelState 已含 [Required] 錯誤
+  evidence: Id=5, OwnerId=null, CreatedAt=0001-01-01
+PASS UT-MB-03 Bind(Include="Id,Name,Content")：表單送來的 OwnerId 不會被繫結
+  evidence: ModelState.IsValid=False; OwnerId=OwnerId 欄位是必要項。
+PASS UT-MB-04 Bind 的限制：被排除的 [Required] OwnerId 仍會被驗證，ModelState 因此無效
+  evidence: OwnerId=null, CreatedAt=0001-01-01, ModelState.IsValid=False; OwnerId=OwnerId 欄位是必要項。
+PASS UT-MB-05 Bind(Include) 對 Create 有效：只繫結 Name、Content，其餘由伺服器設定
+  evidence: ModelState.IsValid=False; Name=請輸入名稱
+PASS UT-MB-07 Database First 的 partial class + MetadataType：驗證屬性在 Model Binding 時生效
+  evidence: ViewBag.Title → ViewData["Title"]=留言板；ViewData["Count"] → ViewBag.Count=3
+PASS UT-VD-01 Controller 的 ViewBag 與 ViewData 是同一份資料（不同寫法）
+  evidence: MissingMethodException：這個物件沒有定義無參數的建構函式。 Object type 'Guestbook.Tests.ModelBindingTests+OnlyCtorWithArgs'.
+PASS UT-MB-06 沒有無參數建構式的模型：DefaultModelBinder 建立物件時丟出 MissingMethodException
+  evidence: JsonRequestBehavior=DenyGet；GET 執行結果：InvalidOperationException
+PASS UT-JS-01 Controller.Json(...) 預設 DenyGet：以 GET 執行 JsonResult 會丟出 InvalidOperationException
+  evidence: ~/ → controller=Guestbooks, action=Index, id=；~/Guestbooks/Edit/5 → controller=Guestbooks, action=Edit, id=5
+PASS UT-RT-01 預設路由：/ → Guestbooks/Index；/Guestbooks/Edit/5 → Edit、id=5
+  evidence: ~/Guestbooks/Edit/abc → controller=Guestbooks, action=Edit, id=abc
+PASS UT-RT-02 Routing 不檢查型別：/Guestbooks/Edit/abc 仍比對成功，id 為字串 abc
+  evidence: 主留言 id（已載入）→ SELECT 1 次、UPDATE 1 次、INSERT 1 次；回覆 id（未載入）→ SELECT 2 次
+  evidence: 第一個 SELECT 含 TOP (10)=True；UPDATE 欄位：UPDATE [dbo].[Guestbooks]  SET [Content] = @0, [UpdatedAt] = @1  WHERE ([Id] = @2)  
+PASS UT-EF-13 D01 範例：ToList 才送 SELECT；已載入的實體 Find 不再查詢；SaveChanges 一次送出 UPDATE（只含變更欄位）與 INSERT
+  evidence: 送出 SELECT｜UPDATE｜DELETE；剩餘筆數=1；回覆的 ParentId=NULL
+PASS UT-EF-15 回覆已被 context 載入時只 Remove 主留言：EF6 把回覆的 ParentId 設為 null（回覆變成主留言），不會出現外鍵錯誤
+  evidence: Rename 之後資料庫的 Name=小明；Delete=True、再刪一次=False；剩餘筆數=0
+PASS UT-EF-16 D01 練習 2、4：Rename 沒有 SaveChanges，資料庫不變；Delete 可刪除沒有回覆的留言，找不到時傳回 false
+  evidence: Find(999999)=null；Remove(null) → ArgumentNullException
+PASS UT-EF-17 Find 找不到時傳回 null；把 null 交給 Remove 會丟出 ArgumentNullException
+第一則
+第二則
+  evidence: 送出的命令數=3（SELECT…｜SELECT…｜SELECT…）
+PASS UT-EF-14 D01 練習 1：Count、FirstOrDefault、foreach 各送出一次查詢，共 3 次
+  evidence: InvokeAction("Visible")=True（執行次數 1）；InvokeAction("Helper")=False（執行次數 0）
+PASS UT-NA-01 [NonAction]：public 方法加上 [NonAction] 後，ControllerActionInvoker 找不到它（InvokeAction=false）；一般 public 方法可以執行
+  evidence: InvalidOperationException：An error occurred when trying to create a controller of type 'Guestbook.Tests.ControllerPipelineTests+NeedsServiceController'. Make sure that the controller has a parameterless public constructor.｜內層：MissingMethodException
+PASS UT-CF-01 預設 Controller Factory：Controller 只有帶參數建構式 → InvalidOperationException（內層 MissingMethodException）
+  evidence: 建立 PlainController
+PASS UT-CF-02 預設 Controller Factory：有無參數建構式的 Controller 可以建立
+  evidence: 自訂 resolver 建立 NeedsServiceController，Service=由 resolver 提供
+PASS UT-CF-03 設定自訂 DependencyResolver 後，帶參數建構式的 Controller 可以建立（測試結束後還原）
+RESULT passed=43 failed=0
+[exit code 0]
+
+$ "C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\sqlcmd.exe" -S (localdb)\MSSQLLocalDB -d master -b -Q "IF DB_ID('ArchitectGuestbook_HttpTest') IS NOT NULL BEGIN ALTER DATABASE [ArchitectGuestbook_HttpTest] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [ArchitectGuestbook_HttpTest]; END"
+
+[exit code 0]
+
+$ "C:\Program Files\IIS Express\iisexpress.exe" /config:<HOME>\AppData\Local\Temp\architect-mvc5-2qu6b226\iisexpress\config\applicationhost.config /site:ArchitectHttpTest /systray:false   （背景執行）
+
+# IIS Express 啟動: OK — http://localhost:18080/（暫存網站：site，資料庫 ArchitectGuestbook_HttpTest）
+
+# HT-01 GET / 顯示主留言與回覆（含沒有回覆的留言）: OK — HTTP 200
+
+# HT-02 Code First 依初始器建立資料庫與種子資料: OK — 資料數 3；我的=2、別人的=1、回覆=3
+
+# HT-03 POST Create：302 重新導向（PRG），新增一筆: OK — HTTP 302，Location: /
+
+# HT-04 POST Create：表單的 OwnerId/CreatedAt/Id 與查詢字串 userId 不影響資料: OK — OwnerId=demo-user-1，CreatedAt 年=2026，Id=4
+
+# HT-05 PRG 第二步：瀏覽器以 GET 取得列表，看到新留言: OK — HTTP 200
+
+# HT-06 POST Create 缺少 AntiForgery token → 被拒絕，未新增: OK — HTTP 500（ValidateAntiForgeryToken 擲出 HttpAntiForgeryException）
+
+# HT-07 POST Create 驗證失敗 → 200 重新顯示表單與錯誤訊息，未新增: OK — HTTP 200
+
+# HT-08 驗證失敗時保留使用者輸入（ModelState 的嘗試值）: OK — 符合預期
+
+# HT-28 GET Create 的 HTML：Layout 標題、form action/method、Label/TextBox/TextArea 的 name、AntiForgery 欄位、無 data-val: OK — HTTP 200；title✓、form✓、label✓、input✓、textarea✓、token✓、no-data-val✓、layout-once✓
+
+# HT-09 POST 含 <script> 的內容 → ASP.NET 請求驗證拒絕（HttpRequestValidationException），未新增: OK — HTTP 500
+
+# HT-26 Razor @ 輸出自動 HTML 編碼（< & " > 被編碼）: OK — 符合預期
+
+# HT-10 GET Edit：缺少 id → 400；不存在 → 404；別人的留言 → 403: OK — 400/404/403
+
+# HT-27 GET /Guestbooks/Edit/abc → id 繫結為 null、ModelState.IsValid=False，Action 回應 400: OK — HTTP 400；Model Binding 完成：id=null；ModelState.IsValid=False
+
+# HT-11 GET Edit：200，表單帶入既有資料，資料庫未變更: OK — HTTP 200；流程紀錄 12 行
+
+# HT-12 POST Edit：302 重新導向；只改 Name/Content/UpdatedAt: OK — HTTP 302，Location: /；資料列 改過的名字|demo-user-1|2026-12-09 02:16:30.267|set
+
+# HT-13 POST Edit 的 SQL：UPDATE 只包含 Name、Content、UpdatedAt: OK — 02:46:38.012 [EF6] UPDATE [dbo].[Guestbooks] ⏎ SET [Name] = @0, [Content] = @1, [UpdatedAt] = @2 ⏎ WHERE ([Id] = @3)
+
+# HT-14 POST Edit：別人的留言 → 403；驗證失敗 → 200 重新顯示且未更新: OK — 403/200
+
+# HT-25 POST /Edit/{自己的 id} 附表單 Id={別人的 id} → Action 收到表單的 id；授權以實際 id 判斷 → 403，未修改: OK — HTTP 403；id=1, input=GuestbookFormViewModel{Name=
+
+# HT-15 POST Edit：不存在的 id → 404: OK — HTTP 404
+
+# HT-16 POST Reply（AJAX）：200，回傳 _ReplyItem 片段（沒有 Layout）: OK — HTTP 200
+
+# HT-17 Reply 的 ParentId 由網址決定、OwnerId 由伺服器決定（忽略表單欄位）: OK — ParentId=2，OwnerId=demo-user-1
+
+# HT-18 POST Reply（非 AJAX）：302 重新導向（PRG）: OK — HTTP 302，Location: /
+
+# HT-19 Reply：回覆的回覆 → 400；驗證失敗 → 400 + 表單片段；主留言不存在 → 404；缺 token → 500；皆未新增: OK — 400/400/404/500
+
+# HT-20 GET Replies：PartialView 片段（無 Layout）；不帶 AJAX 標頭也相同；對回覆查詢 → 404: OK — 200/200/404
+
+# HT-21 GET Delete：缺少 id → 400；確認頁 200 且未刪除: OK — 400/200
+
+# HT-22 POST Delete：別人的留言 → 403；缺 token → 500；皆未刪除: OK — 403/500
+
+# HT-23 POST Delete：302；主留言與它的回覆一起刪除，其他資料不變: OK — HTTP 302；刪除前回覆 2 則；其他資料 4 筆，剩下 4 筆
+
+# HT-24 不存在的 Action → 404: OK — HTTP 404
+
+# HTTP 整合測試：28/28 通過
+
+# 瀏覽器：Chromium 159.0.8154.6（Playwright，headless）
+
+# BT-01 首頁載入：guestbook.js 已載入，有回覆表單與重新載入按鈕: OK — script=True；回覆表單 3 個；按鈕 3 個
+
+# BT-02 guestbook.js 以 fetch 送出回覆：不換頁、插入 _ReplyItem 片段、移除「尚無回覆。」、表單清空、資料庫 +1: OK — HTTP 200；X-Requested-With=XMLHttpRequest；同一份文件=True；清單 0→1；表單 Name 清空=True；資料數 4→5；「尚無回覆。」提示仍在頁面上的數量=0
+
+# BT-03 回覆驗證失敗：400，以含錯誤訊息的表單片段取代原表單，資料庫不變: OK — HTTP 400；錯誤訊息 ['請輸入名稱', '請輸入留言內容']；資料數 5→5
+
+# BT-04 PartialView AJAX 載入：fetch GET Replies，回傳片段取代容器內容: OK — HTTP 200；X-Requested-With=XMLHttpRequest；舊內容已被取代=True；片段含 BT-02 的回覆=True
+
+# BT-05 fetch 遇到 302：預設自動跟隨並拿到整頁 HTML；redirect: manual 得到 opaqueredirect: OK — follow：status=200、redirected=True、url=/、整頁 HTML=True（含 Layout 標題=True）；manual：type=opaqueredirect、status=0；資料數 5→7（兩次 POST 都已寫入）
+
+# BT-06 PRG：POST Create → 302 → GET /；重新整理只送 GET，沒有重送 POST: OK — 送出後網址 /；資料數 7→8；重新整理的文件請求 [('GET', '/')]（navigation type=reload）；重新整理後資料數 8
+
+# BT-07 對照：POST 後直接回傳 200 的頁面，重新整理會再送出 POST: OK — 驗證失敗後網址 /Guestbooks/Create；重新整理的文件請求 [('POST', '/Guestbooks/Create')]；新出現的對話框 0 個；重新整理完成（headless Chromium 由 Playwright 驅動；一般瀏覽器會先顯示「確認重新提交表單」提示，本測試無法觀察該提示）
+
+# BT-08 沒有 JavaScript 例外、沒有 alert 對話框、沒有非預期的 console error: OK — pageerror=[]；dialog=[]；其他 console error=[]；網路狀態 console 訊息 1 則（BT-03 的 400 等預期回應）
+
+# 瀏覽器測試：8/8 通過
+
+# IIS Express 輸出（節錄）
+nt: http://localhost:18080/Guestbooks/Reply/5 with HTTP status 400.0
+�}�l���n�D: "GET" http://localhost:18080/Guestbooks/Replies/5
+Response sent: http://localhost:18080/Guestbooks/Replies/5 with HTTP status 200.0
+�}�l���n�D: "POST" http://localhost:18080/Guestbooks/Reply/5
+Response sent: http://localhost:18080/Guestbooks/Reply/5 with HTTP status 302.0
+�}�l���n�D: "GET" http://localhost:18080/
+Response sent: http://localhost:18080/ with HTTP status 200.0
+�}�l���n�D: "POST" http://localhost:18080/Guestbooks/Reply/5
+Response sent: http://localhost:18080/Guestbooks/Reply/5 with HTTP status 302.0
+�}�l���n�D: "GET" http://localhost:18080/Guestbooks/Create
+Response sent: http://localhost:18080/Guestbooks/Create with HTTP status 200.0
+�}�l���n�D: "POST" http://localhost:18080/Guestbooks/Create
+Response sent: http://localhost:18080/Guestbooks/Create with HTTP status 302.0
+�}�l���n�D: "GET" http://localhost:18080/
+Response sent: http://localhost:18080/ with HTTP status 200.0
+�}�l���n�D: "GET" http://localhost:18080/
+Response sent: http://localhost:18080/ with HTTP status 200.0
+�}�l���n�D: "GET" http://localhost:18080/Guestbooks/Create
+Response sent: http://localhost:18080/Guestbooks/Create with HTTP status 200.0
+�}�l���n�D: "POST" http://localhost:18080/Guestbooks/Create
+Response sent: http://localhost:18080/Guestbooks/Create with HTTP status 200.0
+�}�l���n�D: "POST" http://localhost:18080/Guestbooks/Create
+Response sent: http://localhost:18080/Guestbooks/Create with HTTP status 200.0
+

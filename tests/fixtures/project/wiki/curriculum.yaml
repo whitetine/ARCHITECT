@@ -1,0 +1,7 @@
+tracks:
+  - {id: oop, title: 物件導向基礎, dir: oop}
+  - {id: mvc, title: ASP.NET MVC 5, dir: mvc}
+lessons:
+  - {id: O01, track: oop, title: 物件導向入門, scope: fixture, prerequisites: [], planned_sources: [S91]}
+  - {id: O02, track: oop, title: 類別與物件, scope: fixture, prerequisites: [O01], planned_sources: [S97]}
+  - {id: M01, track: mvc, title: MVC 概念, scope: fixture, prerequisites: [O02], planned_sources: [S94]}

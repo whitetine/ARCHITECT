@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>K-prg-redirecttoaction RedirectToAction 與 PRG｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="RedirectToAction 回傳「重新導向」結果，讓瀏覽器自己再送一次 GET；POST 成功後重新導向（Post/Redirect/Get）可避免重新整理時重送表單。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html" aria-current="page"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">RedirectToAction 與 PRG</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span>概念頁</span></p>
+<h1><span class="visually-hidden">K-prg-redirecttoaction </span>RedirectToAction 與 PRG</h1>
+<p class="summary">RedirectToAction 回傳「重新導向」結果，讓瀏覽器自己再送一次 GET；POST 成功後重新導向（Post/Redirect/Get）可避免重新整理時重送表單。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2</dd></div></dl>
+</header>
+
+<details class="toc-inline"><summary>本頁目錄（5 節）</summary><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>你到櫃台交了申請表（POST），櫃員不是直接把結果念給你聽，而是說：「辦好了，請到 3 號窗口看結果。」你自己走過去（瀏覽器發出新的 GET）。之後你在 3 號窗口按「重新整理」，只是再看一次結果，不會再交一次申請表。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>RedirectToAction</code> 是 Controller 的方法，回傳 <code>RedirectToRouteResult</code>；多載可指定 action 名稱、controller 名稱與路由值（例如 <code>new { id = 5 }</code>）。<a href="../sources.html#MS19" class="cite">[MS19]</a></li>
+<li>官方 POST Edit 範例在 <code>SaveChanges</code> 之後 <code>return RedirectToAction(&quot;Index&quot;)</code>；驗證失敗時則 <code>return View(movie)</code>，不重新導向。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><code>RedirectToRouteResult</code> 執行時以路由產生網址，再呼叫 <code>Response.Redirect</code> <a href="../sources.html#MS34" class="cite">[MS34]</a> <a href="../sources.html#MS50" class="cite">[MS50]</a>；<code>Response.Redirect</code> 回應 HTTP 302 與 <code>Location</code> 標頭。<a href="../sources.html#MS36" class="cite">[MS36]</a></li>
+<li><strong>PRG（Post/Redirect/Get）</strong>（SELF 整理）：POST 處理成功 → 回應重新導向 → 瀏覽器 GET 結果頁。</li>
+</ul>
+<figure class="code is-diagram" data-lang="text" data-code-status="none"><div class="code-head"><span class="code-lang">文字 / 圖解</span><button type="button" class="copy-btn" aria-label="複製這段 文字 / 圖解 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-text"><span class="line">瀏覽器                         伺服器</span><span class="line">  │ POST /Guestbooks/Edit/5     │</span><span class="line">  │ ──────────────────────────▶ │ 驗證、授權、SaveChanges</span><span class="line">  │ ◀────────────────────────── │ HTTP 302，Location: /</span><span class="line">  │ GET /                       │</span><span class="line">  │ ──────────────────────────▶ │ Index() 查詢並回傳列表</span><span class="line">  │ ◀────────────────────────── │ 200 + HTML</span><span class="line">  │（使用者按重新整理 → 重送的是 GET /，無副作用）</span></code></pre></figure>
+<p><strong>狀態碼（知識衝突 #5 已解決）</strong>：<code>RedirectToAction</code> 產生的是 HTTP <strong>302</strong>（<code>RedirectToActionPermanent</code> 才是 301）。<a href="../sources.html#MS36" class="cite">[MS36]</a> <a href="../sources.html#MS50" class="cite">[MS50]</a> HTTP 測試實測 POST Create、POST Edit、POST Delete 成功後都回應 302（HT-03、HT-12、HT-23）。examples/mvc5 的預設路由是 Guestbooks / Index，所以 <code>RedirectToAction(&quot;Index&quot;)</code> 產生的網址是 <code>/</code>，不是 <code>/Guestbooks</code>。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>RedirectToAction 會在伺服器內直接執行另一個 Action</strong>：不會；它只產生重新導向結果，下一個 Action 由瀏覽器的新請求觸發。<a href="../sources.html#MS19" class="cite">[MS19]</a></li>
+<li><strong>重新導向後 ModelState、區域變數還在</strong>：新請求是全新的 Controller 物件（MVC 5 的 Controller factory 每個請求建立一個 Controller <a href="../sources.html#MS50" class="cite">[MS50]</a>），前一個請求的區域變數與 ModelState 都不存在（需要跨請求傳訊息時，MVC 5 常用 TempData，本課程暫不展開）。</li>
+<li><strong>驗證失敗也應該重新導向</strong>：驗證失敗要 <code>return View(input)</code>，保留使用者輸入與錯誤訊息。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li><strong><code>return View(&quot;Index&quot;)</code> 與 <code>RedirectToAction(&quot;Index&quot;)</code> 效果相同</strong>：前者在同一個 POST 回應中直接產生 Index 的 HTML（狀態碼 200），網址仍是 POST 的網址；使用者按重新整理時，瀏覽器會再送出一次 POST。Phase 4 以真實瀏覽器實測：POST 後直接回傳 200 的頁面，重新整理送出的文件請求是 <code>POST /Guestbooks/Create</code>（BT-07）；經過 PRG 的頁面，重新整理只送出 <code>GET /</code>，資料筆數不變（BT-06）。（Chromium，Playwright headless；一般瀏覽器在重送前會顯示「確認重新提交表單」之類的提示，headless 測試無法觀察這個提示）</li>
+</ol>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS19" class="cite">[MS19]</a> RedirectToAction 的多載與回傳型別。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> POST Edit 成功後重新導向、失敗時重新顯示表單。</li>
+<li><a href="../sources.html#MS34" class="cite">[MS34]</a> <code>RedirectToRouteResult</code>；<a href="../sources.html#MS36" class="cite">[MS36]</a> <code>Response.Redirect</code> 回應 302。<a href="../sources.html#MS50" class="cite">[MS50]</a> MVC 5.2.9 原始碼：<code>RedirectToRouteResult.ExecuteResult</code>。</li>
+<li>行為證據：HT-03、HT-05、HT-12、HT-18、HT-23（reports/evidence/mvc5-latest.log）。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M04.html">M04 Controller 深入</a></li>
+<li><a href="../lessons/M02.html">M02 請求生命週期</a></li>
+<li><a href="../lessons/P01.html">P01 留言板實作</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS19">MS19</a><span>Controller.RedirectToAction Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS34">MS34</a><span>RedirectToRouteResult Class (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS36">MS36</a><span>HttpResponse.Redirect Method (System.Web)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-09</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="K-partialview-ajax.html"><span class="pg-label">← 上一篇</span><span class="pg-title">PartialView 與 AJAX</span></a><a class="pg-next" rel="next" href="K-razor.html"><span class="pg-label">下一篇 →</span><span class="pg-title">Razor 語法</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

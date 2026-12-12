@@ -1,0 +1,48 @@
+== O01 程序式（wiki:O01-procedural） ==
+小明：大家好，這是我的第一…
+小華：Hi
+
+== O01 物件導向（wiki:O01-oop） ==
+小明：大家好，這是我的第一…
+小華：Hi
+
+== O01 練習：兩個變數參考同一個物件（wiki:O01-alias） ==
+B：1234567890…
+
+== O02 類別與物件（wiki:O02-guestbooks） ==
+小明：大家好，這是我的第一…
+匿名：路過看看
+2
+
+== O02 值型別與參考型別（wiki:O02-value-reference） ==
+struct：v1.X = 1，v2.X = 99
+class：o1.X = 99，o2.X = 99
+
+== K-constructor 建構順序（wiki:K-constructor-order） ==
+衍生類別的欄位初始設定式
+基底類別的欄位初始設定式
+基底類別建構式
+衍生類別建構式
+物件初始設定式（設定 Note）
+
+== O04 抽象類別與多型（wiki:O04-formatters） ==
+留言 → 小明（<DATE>）：大家好，這是我的第一則留言！
+留言預覽 → 小明：大家好，這…
+
+== O04 override 與 new（wiki:O04-override-new） ==
+汪
+動物
+狗
+
+== O04 多載與覆寫（wiki:O04-overload-override） ==
+int 版本：3
+string 版本：三
+緊急公告
+
+== O04 介面（wiki:O04-interface） ==
+寄信：有新留言
+簡訊：有新留言
+
+== O05 組合與職責分離（wiki:O05-service） ==
+小華：第二則
+小明：第一則

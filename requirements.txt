@@ -1,0 +1,7 @@
+# ARCHITECT build dependencies (pinned; see AGENTS.md section 10).
+# Keep this file ASCII-only: pip 24.0 bundled with Python 3.12.4 decodes it
+# with the system code page (cp950 on Traditional Chinese Windows).
+# Pinned from `pip freeze` after installing on Python 3.12.4, 2026-12-06.
+markdown-it-py==4.3.0
+mdurl==0.1.2
+PyYAML==6.0.4

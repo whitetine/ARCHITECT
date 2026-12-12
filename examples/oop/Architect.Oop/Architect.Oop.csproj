@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="15.0" DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">AnyCPU</Platform>
+    <ProjectGuid>{6F3B1C2A-7A41-4C1E-9D8B-0A1B2C3D4E51}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>Architect.Oop</RootNamespace>
+    <AssemblyName>Architect.Oop</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <!-- 教學基準：C# 7.3（.NET Framework 4.8 專案的預設語言版本），明確寫出以免被新版編譯器放寬 -->
+    <LangVersion>7.3</LangVersion>
+    <!-- 每個單元的範例各有一個 Main（與 Wiki 程式碼一致），程式進入點固定為 Runner -->
+    <StartupObject>Architect.Oop.Runner</StartupObject>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">
+    <DebugSymbols>true</DebugSymbols>
+    <DebugType>full</DebugType>
+    <Optimize>false</Optimize>
+    <OutputPath>bin\Debug\</OutputPath>
+    <DefineConstants>DEBUG;TRACE</DefineConstants>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|AnyCPU' ">
+    <DebugType>pdbonly</DebugType>
+    <Optimize>true</Optimize>
+    <OutputPath>bin\Release\</OutputPath>
+    <DefineConstants>TRACE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="System" />
+    <Reference Include="System.Core" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="Runner.cs" />
+    <Compile Include="Checks.cs" />
+    <Compile Include="O01\ProceduralGuestbook.cs" />
+    <Compile Include="O01\OopGuestbook.cs" />
+    <Compile Include="O02\Guestbooks.cs" />
+    <Compile Include="O02\ValueAndReference.cs" />
+    <Compile Include="O02\ConstructorOrder.cs" />
+    <Compile Include="O02\ExerciseAnswers.cs" />
+    <Compile Include="O03\Guestbooks.cs" />
+    <Compile Include="O03\IGuestbookStore.cs" />
+    <Compile Include="O03\ExerciseAnswers.cs" />
+    <Compile Include="O04\Formatters.cs" />
+    <Compile Include="O04\OverrideVsNew.cs" />
+    <Compile Include="O04\OverloadVsOverride.cs" />
+    <Compile Include="O04\Notifiers.cs" />
+    <Compile Include="O05\GuestbookManager.cs" />
+    <Compile Include="O05\GuestbookService.cs" />
+  </ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>

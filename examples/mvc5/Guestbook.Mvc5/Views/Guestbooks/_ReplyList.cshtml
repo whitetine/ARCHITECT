@@ -1,0 +1,13 @@
+@* #region wiki:View-ReplyList *@
+@model List<ReplyItemViewModel>
+<ul class="reply-list">
+    @foreach (var reply in Model)
+    {
+        @Html.Partial("_ReplyItem", reply)
+    }
+</ul>
+@if (Model.Count == 0)
+{
+    <p class="empty">尚無回覆。</p>
+}
+@* #endregion *@

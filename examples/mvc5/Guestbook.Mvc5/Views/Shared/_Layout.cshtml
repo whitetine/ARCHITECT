@@ -1,0 +1,25 @@
+@* Wiki 對照：M05（wiki:View-Layout） *@
+@* #region wiki:View-Layout *@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewBag.Title - Guestbook（MVC 5 教學範例）</title>
+    <link rel="stylesheet" href="@Url.Content("~/Content/site.css")" />
+</head>
+<body>
+    <header>
+        <a href="@Url.Action("Index", "Guestbooks")">Guestbook</a>
+        <p class="simulated-user">
+            目前使用者（模擬）：demo-user-1。這只是教學用的固定值，不是正式的身分驗證；
+            正式環境應使用 ASP.NET Identity / OWIN。
+        </p>
+    </header>
+    <main>
+        @RenderBody()
+    </main>
+    <script src="@Url.Content("~/Scripts/guestbook.js")"></script>
+</body>
+</html>
+@* #endregion *@

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>W01 Web 基礎｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="瀏覽器與伺服器如何對話：Client/Server、HTTP 請求與回應、URL、GET 與 POST，以及表單資料如何以 name=value 送出。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-web">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html" aria-current="page"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-web">Web 基礎</a></li><li><span aria-current="page">Web 基礎</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">W01</span></p>
+<h1><span class="visually-hidden">W01 </span>Web 基礎</h1>
+<p class="summary">瀏覽器與伺服器如何對話：Client/Server、HTTP 請求與回應、URL、GET 與 POST，以及表單資料如何以 name=value 送出。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>HTTP/1.1 概念與 HTML 表單（與伺服器框架無關）</dd></div></dl>
+</header>
+
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例留言表單的兩種送法">範例：留言表單的兩種送法</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>說出 Client（客戶端）與 Server（伺服器）的角色，以及「請求一律由客戶端發起」的意思。</li>
+<li>讀懂一個 HTTP Request 與 Response 的組成：方法、路徑、標頭、本文、狀態碼。</li>
+<li>把一個 URL 拆成協定、主機、路徑、查詢字串。</li>
+<li>說明 GET 與 POST 的差異，以及表單如何把欄位變成 <code>name=value</code> 送出。</li>
+<li>知道 HTTP 是無狀態的，以及 cookie 的用途。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>會寫簡單的 HTML（<code>&lt;form&gt;</code>、<code>&lt;input&gt;</code>、<code>&lt;a&gt;</code>）。</li>
+<li>不需要任何後端經驗。本單元與 C# 無關，可以和 O01–O05 同時學習。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Web 像寄信與回信：</p>
+<ul>
+<li>瀏覽器（Client）寫一封信（<strong>Request</strong>）寄給網站伺服器（Server），信封上寫著要什麼（方法與路徑），信裡可以附資料（本文）。</li>
+<li>伺服器讀信、做事，回一封信（<strong>Response</strong>），信封上寫著結果（狀態碼，例如 200 成功、404 找不到），信裡通常是一份 HTML。</li>
+<li>伺服器<strong>不會主動寫信給你</strong>，一定是你先寄信。</li>
+<li>伺服器記性很差：每封信都當成第一次見面（<strong>無狀態</strong>）。要讓它認得你，瀏覽器每次寄信都附上一張識別證（<strong>cookie</strong>）。</li>
+</ul>
+<blockquote>
+<p>比喻的限制：真實的 HTTP 訊息是透過網路連線傳送的文字（或二進位格式），一來一回通常只需要幾毫秒；而且瀏覽器載入一個頁面時，會為圖片、CSS、JavaScript 再送出許多請求。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>HTTP</strong>：用來取得資源（例如 HTML 文件）的協定，屬於 client-server 協定：請求由接收方，也就是客戶端（通常是瀏覽器）發起。<a href="../sources.html#S06" class="cite">[S06]</a></li>
+<li><strong>訊息（message）</strong>：客戶端與伺服器以個別的訊息交換資料；客戶端送出的是 request，伺服器的回答是 response。<a href="../sources.html#S06" class="cite">[S06 §HTTP Messages]</a></li>
+<li><strong>Request 的組成</strong>：HTTP 方法（GET、POST…）、資源路徑、協定版本、選用的 headers，以及（POST 等方法的）body。<a href="../sources.html#S06" class="cite">[S06 §Requests]</a></li>
+<li><strong>Response 的組成</strong>：協定版本、狀態碼與說明文字、headers，以及選用的 body。<a href="../sources.html#S06" class="cite">[S06 §Responses]</a></li>
+<li><strong>無狀態（stateless）</strong>：同一條連線上的兩個請求之間沒有關聯；需要「記住使用者」時，用 cookies 建立 session。<a href="../sources.html#S06" class="cite">[S06 §HTTP is stateless, but not sessionless]</a></li>
+<li><strong>表單送出</strong>：<code>&lt;form&gt;</code> 的 <code>action</code> 屬性決定資料送往哪個 URL，<code>method</code> 屬性決定用 GET 或 POST。<a href="../sources.html#S07" class="cite">[S07 §The action attribute]</a> <a href="../sources.html#S07" class="cite">[S07 §The method attribute]</a></li>
+<li><strong>GET</strong>：表單資料附加在 URL 的查詢字串（query string），以 <code>name=value</code> 配對、用 <code>&amp;</code> 串接。<a href="../sources.html#S07" class="cite">[S07 §The GET method]</a></li>
+<li><strong>POST</strong>：資料放在 request body，<code>Content-Type</code> 為 <code>application/x-www-form-urlencoded</code>。<a href="../sources.html#S07" class="cite">[S07 §The POST method]</a></li>
+<li><strong>安全原則</strong>：伺服端永遠不要信任使用者送來的資料。<a href="../sources.html#S07" class="cite">[S07 §Be paranoid: Never trust your users]</a> GET 應該是安全、沒有副作用的操作；在 GET 中修改資料是安全風險，也違反 HTTP 最佳實務。<a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>MVC 的每一個概念都建立在 HTTP 上：</p>
+<ul>
+<li>Routing（M02）是「看 URL 的路徑決定交給哪個 Action」。</li>
+<li>Model Binding（M04）是「把 query string 或 POST body 裡的 <code>name=value</code> 轉成 C# 物件」。</li>
+<li>GET Edit 與 POST Edit 分成兩個方法（M04），因為它們是兩種不同的 HTTP 請求。</li>
+<li><code>RedirectToAction</code>（M04）是要求瀏覽器「再送一次新的請求」。</li>
+</ul>
+<p>不懂 HTTP，就會把這些框架行為當成魔法。</p>
+</section>
+<section>
+<h2 id="範例留言表單的兩種送法">範例：留言表單的兩種送法<a class="anchor" href="#範例留言表單的兩種送法" aria-hidden="true" tabindex="-1">#</a></h2>
+<figure class="code has-lines" data-lang="html" data-code-status="none"><div class="code-head"><span class="code-lang">HTML</span><button type="button" class="copy-btn" aria-label="複製這段 HTML 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-html"><span class="line"><span class="tok-comment">&lt;!-- 自製範例：同一個表單，method 分別為 get 與 post --&gt;</span></span><span class="line"><span class="tok-tag">&lt;form</span> <span class="tok-attr">action</span>=<span class="tok-string">"/Guestbooks/Create"</span> <span class="tok-attr">method</span>=<span class="tok-string">"post"</span><span class="tok-tag">&gt;</span></span><span class="line">  <span class="tok-tag">&lt;label</span> <span class="tok-attr">for</span>=<span class="tok-string">"Name"</span><span class="tok-tag">&gt;</span>名稱<span class="tok-tag">&lt;/label</span><span class="tok-tag">&gt;</span></span><span class="line">  <span class="tok-tag">&lt;input</span> <span class="tok-attr">id</span>=<span class="tok-string">"Name"</span> <span class="tok-attr">name</span>=<span class="tok-string">"Name"</span> <span class="tok-attr">value</span>=<span class="tok-string">"小明"</span><span class="tok-tag">&gt;</span></span><span class="line">  <span class="tok-tag">&lt;label</span> <span class="tok-attr">for</span>=<span class="tok-string">"Content"</span><span class="tok-tag">&gt;</span>內容<span class="tok-tag">&lt;/label</span><span class="tok-tag">&gt;</span></span><span class="line">  <span class="tok-tag">&lt;textarea</span> <span class="tok-attr">id</span>=<span class="tok-string">"Content"</span> <span class="tok-attr">name</span>=<span class="tok-string">"Content"</span><span class="tok-tag">&gt;</span>你好 &amp;amp; 歡迎<span class="tok-tag">&lt;/textarea</span><span class="tok-tag">&gt;</span></span><span class="line">  <span class="tok-tag">&lt;button</span> <span class="tok-attr">type</span>=<span class="tok-string">"submit"</span><span class="tok-tag">&gt;</span>送出<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;/form</span><span class="tok-tag">&gt;</span></span></code></pre></figure>
+<p>送出後，瀏覽器發出的請求（簡化示意，省略部分 headers）：</p>
+<figure class="code has-lines" data-lang="http" data-code-status="none"><div class="code-head"><span class="code-lang">HTTP</span><button type="button" class="copy-btn" aria-label="複製這段 HTTP 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-http"><span class="line"><span class="tok-keyword">POST</span><span class="tok-string"> /Guestbooks/Create</span><span class="tok-type"> HTTP/1.1</span></span><span class="line"><span class="tok-attr">Host</span>: localhost:51480</span><span class="line"><span class="tok-attr">Content-Type</span>: application/x-www-form-urlencoded</span><span class="line"><span class="tok-attr">Cookie</span>: （若網站設定過 cookie，瀏覽器會自動附上）</span><span class="line"></span><span class="line">Name=%E5%B0%8F%E6%98%8E&amp;Content=%E4%BD%A0%E5%A5%BD+%26+%E6%AD%A1%E8%BF%8E</span></code></pre></figure>
+<p>若改成 <code>method=&quot;get&quot;</code>，資料改附在 URL 上，沒有 body：</p>
+<figure class="code" data-lang="http" data-code-status="none"><div class="code-head"><span class="code-lang">HTTP</span><button type="button" class="copy-btn" aria-label="複製這段 HTTP 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-http"><span class="line"><span class="tok-keyword">GET</span><span class="tok-string"> /Guestbooks/Create?Name=%E5%B0%8F%E6%98%8E&amp;Content=%E4%BD%A0%E5%A5%BD+%26+%E6%AD%A1%E8%BF%8E</span><span class="tok-type"> HTTP/1.1</span></span><span class="line"><span class="tok-attr">Host</span>: localhost:51480</span></code></pre></figure>
+<p>伺服器的回應取決於伺服器程式怎麼寫。本課程的 Guestbook（examples/mvc5）在 POST 新增成功後<strong>不直接回傳 HTML</strong>，而是回傳重新導向（M04 的 PRG）；瀏覽器收到後自動再送出一個 GET，第二個回應才是 HTML。Phase 3 以真實 HTTP 請求測得（HT-03、HT-05）：</p>
+<figure class="code has-lines" data-lang="http" data-code-status="none"><div class="code-head"><span class="code-lang">HTTP</span><button type="button" class="copy-btn" aria-label="複製這段 HTTP 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-http"><span class="line"><span class="tok-type">HTTP/1.1</span><span class="tok-number"> 302</span> Found</span><span class="line"><span class="tok-attr">Location</span>: /</span><span class="line"></span><span class="line">（瀏覽器自動送出：GET / HTTP/1.1）</span><span class="line"></span><span class="line">HTTP/1.1 200 OK</span><span class="line">Content-Type: text/html; charset=utf-8</span><span class="line"></span><span class="line">&lt;!DOCTYPE html&gt;&lt;html&gt;...留言列表...&lt;/html&gt;</span></code></pre></figure>
+<p>（只列出重要的行；真實回應還有其他 headers。）</p>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>使用者按下送出</strong>：瀏覽器找出表單內所有有 <code>name</code> 屬性的欄位，組成 <code>Name=小明</code>、<code>Content=你好 &amp; 歡迎</code>。</li>
+<li><strong>編碼</strong>：中文與 <code>&amp;</code> 等特殊字元必須編碼，否則 <code>&amp;</code> 會被誤認成分隔符號。上例中，「小明」變成 <code>%E5%B0%8F%E6%98%8E</code>（UTF-8 位元組的百分比編碼），<code>&amp;</code> 變成 <code>%26</code>，空白變成 <code>+</code>。這一步由瀏覽器自動完成。</li>
+<li><strong>組成請求</strong>：依 <code>method</code> 決定資料放在 URL（GET）或 body（POST）；依 <code>action</code> 決定路徑 <code>/Guestbooks/Create</code>。</li>
+<li><strong>送出</strong>：瀏覽器把請求送到伺服器，並自動附上該網站的 cookie。</li>
+<li><strong>伺服器處理</strong>：伺服器解碼出 <code>Name</code> 與 <code>Content</code>，執行程式（在 MVC 5 中，就是 Routing 找到 Controller 的 Action，再由 Model Binding 把值交給 Action 參數，見 M02、M04）。</li>
+<li><strong>回應</strong>：伺服器回傳狀態碼與內容。可能直接是 HTML（200），也可能是要求瀏覽器改去另一個網址的重新導向（302 與 <code>Location</code> 標頭）<a href="../sources.html#MS36" class="cite">[MS36]</a>；後者由瀏覽器自動跟隨。</li>
+</ol>
+<p>注意 <code>name</code> 屬性的關鍵地位：<strong>沒有 <code>name</code> 的欄位不會被送出</strong>。M04 會看到，MVC 5 正是依 <code>name</code> 對應到 C# 屬性名稱。<a href="../sources.html#MS05" class="cite">[MS05]</a></p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「POST 比 GET 安全，因為資料看不到。」</strong> POST 的資料只是不在網址列，仍然以明文出現在請求中（除非使用 HTTPS 加密），也可以被攔截或偽造。選擇 GET 或 POST 的依據是<strong>語意</strong>：讀取用 GET，會改變資料的操作用 POST。密碼等敏感資料不要用 GET 送，因為會出現在網址、瀏覽紀錄與伺服器日誌中。<a href="../sources.html#S07" class="cite">[S07]</a></li>
+<li><strong>「伺服器會記得我上一頁做了什麼。」</strong> HTTP 本身無狀態，伺服器「記得你」靠的是 cookie 與 session 等機制。<a href="../sources.html#S06" class="cite">[S06]</a></li>
+<li><strong>「前端驗證過了，伺服器就不用驗證。」</strong> 任何人都可以不經過你的網頁，直接送出請求。伺服端一定要驗證。<a href="../sources.html#S07" class="cite">[S07]</a></li>
+<li><strong>「網址就是檔案路徑。」</strong> 在 MVC 中，<code>/Guestbooks/Create</code> 不對應任何實體檔案，而是由 Routing 對應到程式中的方法（M02）。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：把 <code>https://example.com:8080/Guestbooks/Edit/5?from=home</code> 拆開。</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：協定 <code>https</code>、主機 <code>example.com</code>、連接埠 <code>8080</code>、路徑 <code>/Guestbooks/Edit/5</code>、查詢字串 <code>from=home</code>。M02 會看到，MVC 5 預設路由會把路徑解讀成 Controller=<code>Guestbooks</code>、Action=<code>Edit</code>、id=<code>5</code>。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：刪除留言的按鈕應該用 <code>&lt;a href=&quot;/Guestbooks/Delete/5&quot;&gt;</code> 還是 <code>&lt;form method=&quot;post&quot;&gt;</code>？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：用 POST 表單。刪除會改變資料，不應該用 GET。<a href="../sources.html#MS05" class="cite">[MS05]</a> 搜尋引擎爬蟲、瀏覽器預先載入都可能觸發 GET 連結，造成資料被誤刪。</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：表單中有 <code>&lt;input value=&quot;abc&quot;&gt;</code>（沒有 name），送出後伺服器收得到嗎？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：收不到。只有具 <code>name</code> 屬性的控制項會被組成 <code>name=value</code> 送出。<a href="../sources.html#S07" class="cite">[S07]</a></p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>HTTP 是 client-server 協定，請求一律由客戶端發起；request 與 response 是獨立的訊息。</li>
+<li>Request：方法、路徑、版本、headers、body；Response：版本、狀態碼、headers、body。</li>
+<li>HTTP 無狀態，cookie 讓伺服器能辨識同一個使用者。</li>
+<li>表單以 <code>name=value&amp;...</code> 送出；GET 放在 URL，POST 放在 body。</li>
+<li>讀取用 GET，改變資料用 POST；伺服端永遠要驗證輸入。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S06" class="cite">[S06]</a> MDN〈An overview of HTTP〉（CC-BY-SA 2.5）：HTTP 的定位、訊息組成、無狀態與 cookie。</li>
+<li><a href="../sources.html#S07" class="cite">[S07]</a> MDN〈Sending form data〉（CC-BY-SA 2.5）：action、method、GET / POST 的資料位置與安全原則。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> GET 應安全、不應修改資料。</li>
+<li><a href="../sources.html#MS36" class="cite">[MS36]</a> <code>HttpResponse.Redirect</code> 送出 302 與 Location。</li>
+<li>範例中的請求訊息為本專案示意（SELF），實際 headers 會依瀏覽器與伺服器而不同。POST 新增後的 302 與後續 GET 的 200，已在 Phase 3 以 IIS Express 上的 examples/mvc5 與真實 HTTP 請求驗證（reports/evidence/mvc5-latest.log 的 HT-03～HT-05）；本頁未使用瀏覽器開發者工具擷取。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-http-request-response.html">HTTP 請求與回應</a></li>
+<li>下一單元：<a href="../lessons/W02.html">W02 為何需要架構</a></li>
+<li>後續應用：<a href="../lessons/M02.html">M02 請求生命週期</a>、<a href="../lessons/K-model-binding.html">Model Binding</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li><li><a class="rel-link" href="W02.html">為何需要架構</a></li><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="K-model-binding.html">Model Binding（模型繫結）</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="O05.html">物件協作</a></li><li><a class="rel-link" href="W02.html">為何需要架構</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S06">S06</a><span>An overview of HTTP</span></li><li><a class="sid" href="../sources.html#S07">S07</a><span>Sending form data</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS36">MS36</a><span>HttpResponse.Redirect Method (System.Web)</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="O05.html"><span class="pg-label">← 上一篇</span><span class="pg-title">物件協作</span></a><a class="pg-next" rel="next" href="W02.html"><span class="pg-label">下一篇 →</span><span class="pg-title">為何需要架構</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例留言表單的兩種送法">範例：留言表單的兩種送法</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

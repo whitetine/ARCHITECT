@@ -1,0 +1,128 @@
+# 教學路線與先修關係的唯一來源（single source of truth）。
+# build.py 依此產生 wiki/index.md 的路線區段與網站首頁路線；validate.py 檢查 ID 唯一、先修存在、無循環。
+# planned_sources 只列「預計」參考的來源 ID，不代表已閱讀或已吸收。
+# 已發布的 lesson ID 不得重用（AGENTS.md §5）。
+
+tracks:
+  - id: oop
+    title: 物件導向基礎
+    dir: oop
+  - id: web
+    title: Web 基礎
+    dir: web
+  - id: mvc
+    title: ASP.NET MVC 5
+    dir: mvc
+  - id: data-access
+    title: 資料存取（EF6）
+    dir: data-access
+  - id: comparisons
+    title: 架構比較
+    dir: comparisons
+  - id: practice
+    title: 實作與評量
+    dir: practice
+
+lessons:
+  - id: O01
+    track: oop
+    title: 物件導向入門
+    scope: 程序式與物件導向、Class / Object
+    prerequisites: []
+    planned_sources: [S02, S02-01, MS13, MS12, S01]
+  - id: O02
+    track: oop
+    title: 類別與物件
+    scope: 欄位、屬性、方法、建構子、實例化、this
+    prerequisites: [O01]
+    planned_sources: [S02-01, S02-02, S02-03, MS13, MS12]
+  - id: O03
+    track: oop
+    title: 封裝與抽象
+    scope: 存取修飾詞、狀態約束、介面抽象
+    prerequisites: [O02]
+    planned_sources: [S02-03, S02-06, S02-07, MS12, MS13]
+  - id: O04
+    track: oop
+    title: 繼承與多型
+    scope: is-a、virtual/override、介面實作
+    prerequisites: [O03]
+    planned_sources: [S02-04, S02-05, S02-06, S02-07, MS12, MS13]
+  - id: O05
+    track: oop
+    title: 物件協作
+    scope: has-a、組合、依賴、耦合與內聚
+    prerequisites: [O04]
+    planned_sources: [S02-08, S02-04, S02-07, MS22]
+  - id: W01
+    track: web
+    title: Web 基礎
+    scope: Client/Server、HTTP、URL、GET/POST、Request/Response
+    prerequisites: []
+    planned_sources: [S06, S07, MS05]
+  - id: W02
+    track: web
+    title: 為何需要架構
+    scope: 混雜程式碼的重構、關注點分離
+    prerequisites: [W01]
+    planned_sources: [S04, MS22, MS03, S07]
+  - id: M01
+    track: mvc
+    title: MVC 概念
+    scope: Model/View/Controller 職責與邊界
+    prerequisites: [O05, W02]
+    planned_sources: [S04, MS01, MS02, MS03, MS18, MS22, S03]
+  - id: M02
+    track: mvc
+    title: 請求生命週期
+    scope: Routing、Controller、Action、ActionResult、View
+    prerequisites: [M01]
+    planned_sources: [MS01, MS02, MS03, MS05, MS19, MS23, MS24]
+  - id: M03
+    track: mvc
+    title: Model 深入
+    scope: Domain Model、Entity、ViewModel、Service、資料存取
+    prerequisites: [M02]
+    planned_sources: [MS04, MS05, MS06, MS15, MS18, MS22, MS08]
+  - id: M04
+    track: mvc
+    title: Controller 深入
+    scope: GET/POST、Model Binding、ModelState、Bind、PRG
+    prerequisites: [M03]
+    planned_sources: [MS02, MS05, MS06, MS07, MS11, MS16, MS19, MS21, MS23]
+  - id: M05
+    track: mvc
+    title: View 深入
+    scope: Razor、@model、ViewData/ViewBag、Layout、PartialView
+    prerequisites: [M04]
+    planned_sources: [MS03, MS05, MS06, MS20]
+  - id: M06
+    track: mvc
+    title: 非同步更新
+    scope: AJAX、PartialViewResult、JSON、SSR/SPA 的區別
+    prerequisites: [M05]
+    planned_sources: [S04, MS20, MS24, MS07]
+  - id: D01
+    track: data-access
+    title: 資料存取
+    scope: DbContext、DbSet、LINQ、Change Tracking、SaveChanges；Code First 與 Database First 差異
+    prerequisites: [M03]
+    planned_sources: [MS04, MS09, MS10, MS11, MS15, MS16, MS17, MS08]
+  - id: C01
+    track: comparisons
+    title: 架構比較
+    scope: MVC vs 三層式架構；MVC 5 vs ASP.NET Core MVC
+    prerequisites: [M01]
+    planned_sources: [MS22, MS18, MS17, MS01]
+  - id: P01
+    track: practice
+    title: 留言板實作
+    scope: CRUD、表單驗證、編輯、刪除、回覆、安全性
+    prerequisites: [M05, D01]
+    planned_sources: [MS05, MS06, MS07, MS11, MS16, MS19, MS21, S05]
+  - id: P02
+    track: practice
+    title: 綜合評量
+    scope: 追蹤資料流、找錯、重構、情境題
+    prerequisites: [P01, M06, C01]
+    planned_sources: [MS05, MS07, MS11, MS16, MS19, MS20, MS22]

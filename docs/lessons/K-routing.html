@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>K-routing Routing（路由）｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="Routing 依 URL 樣式決定由哪個 Controller 的哪個 Action 處理請求；MVC 5 的預設樣式是 {controller}/{action}/{id}。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html" aria-current="page"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">Routing（路由）</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span>概念頁</span></p>
+<h1><span class="visually-hidden">K-routing </span>Routing（路由）</h1>
+<p class="summary">Routing 依 URL 樣式決定由哪個 Controller 的哪個 Action 處理請求；MVC 5 的預設樣式是 {controller}/{action}/{id}。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 1 / 1</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（5 節）</summary><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Routing 是收發室：看信封上的地址（URL 路徑），決定這封信交給哪個部門（Controller）的哪個窗口（Action），順便把地址中的編號（id）抄下來交給窗口。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>MVC 5 的預設路由在 <code>App_Start/RouteConfig.cs</code> 以 <code>routes.MapRoute</code> 註冊：URL 樣式 <code>{controller}/{action}/{id}</code>，預設 <code>controller = &quot;Home&quot;</code>、<code>action = &quot;Index&quot;</code>、<code>id = UrlParameter.Optional</code>。<a href="../sources.html#MS02" class="cite">[MS02]</a></li>
+<li>對應規則：<code>/[Controller]/[ActionName]/[Parameters]</code>；未指定 Action 時使用 <code>Index</code>。<a href="../sources.html#MS02" class="cite">[MS02]</a></li>
+<li>路由片段（例如 <code>{id}</code>）的值會對應到同名的 Action 參數。<a href="../sources.html#MS02" class="cite">[MS02]</a> 路由比對出的值是<strong>字串</strong>；轉成 <code>int</code> 是之後 Model Binding 的工作，而且表單或查詢字串中的同名值也會參與（表單優先於路由值，路由值優先於查詢字串）。<a href="../sources.html#MS51" class="cite">[MS51]</a></li>
+</ul>
+<p>examples/mvc5 的路由設定（預設 Controller 改成 Guestbooks）：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">RouteConfig.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：App_Start/RouteConfig.cs——網址如何對應到 Controller 與 Action</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Web</span>.<span class="tok-type">Mvc</span>;</span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Web</span>.<span class="tok-type">Routing</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">class</span> <span class="tok-type">RouteConfig</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-type">RegisterRoutes</span>(<span class="tok-type">RouteCollection</span> routes)</span><span class="line">    {</span><span class="line">        routes.<span class="tok-type">IgnoreRoute</span>(<span class="tok-string">"{resource}.axd/{*pathInfo}"</span>);</span><span class="line"></span><span class="line">        routes.<span class="tok-type">MapRoute</span>(</span><span class="line">            name: <span class="tok-string">"Default"</span>,</span><span class="line">            url: <span class="tok-string">"{controller}/{action}/{id}"</span>,</span><span class="line">            defaults: <span class="tok-keyword">new</span> { controller = <span class="tok-string">"Guestbooks"</span>, action = <span class="tok-string">"Index"</span>, id = <span class="tok-type">UrlParameter</span>.<span class="tok-type">Optional</span> }</span><span class="line">        );</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/App_Start/RouteConfig.cs#RouteConfig</code></figcaption></figure>
+<p>Visual Studio 範本的預設 Controller 是 Home；examples/mvc5 改成 Guestbooks，所以下表的 <code>/</code> 對應 GuestbooksController（UT-RT-01 以這份 RouteConfig 實測）。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>URL</th>
+<th>Controller</th>
+<th>Action</th>
+<th>id</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/</code></td>
+<td>GuestbooksController</td>
+<td>Index</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>/Guestbooks</code></td>
+<td>GuestbooksController</td>
+<td>Index</td>
+<td>—</td>
+</tr>
+<tr>
+<td><code>/Guestbooks/Edit/5</code></td>
+<td>GuestbooksController</td>
+<td>Edit</td>
+<td>5</td>
+</tr>
+<tr>
+<td><code>/Guestbooks/Edit/5?from=list</code></td>
+<td>GuestbooksController</td>
+<td>Edit</td>
+<td>5（<code>from</code> 是查詢字串，不是路由片段）</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>版本差異</strong>：ASP.NET Core MVC 的慣例式路由寫法是 <code>{controller=Home}/{action=Index}/{id?}</code>，並另有屬性路由等功能。<a href="../sources.html#MS18" class="cite">[MS18]</a> 這是 Core 的寫法，不可直接用在 MVC 5 專案（見 <a href="../lessons/C01.html">C01</a>）。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>Routing 找的是 View 檔案</strong>：Routing 找的是 Controller 與 Action；View 由 Action 決定。</li>
+<li><strong>查詢字串也是路由的一部分</strong>：<code>?</code> 之後是查詢字串，不參與路由樣式比對，但仍會由 Model Binding 對應到參數。</li>
+<li><strong>Routing 會檢查 id 是否存在於資料庫</strong>：不會，Routing 只做字串樣式比對；資料是否存在由 Action 自行檢查（例如 <code>HttpNotFound()</code>，HT-10：<code>/Guestbooks/Edit/99999</code> → 404）。</li>
+<li><strong>Routing 會檢查 id 是不是數字</strong>：預設路由沒有限制，<code>/Guestbooks/Edit/abc</code> 一樣比對成功，id 是字串 <code>abc</code>（UT-RT-02）；轉型失敗發生在 Model Binding（HT-27）。</li>
+</ol>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS02" class="cite">[MS02]</a> MVC 5 預設路由與對應規則。</li>
+<li><a href="../sources.html#MS18" class="cite">[MS18]</a> ASP.NET Core MVC 的路由寫法（僅供比較）。</li>
+<li><a href="../sources.html#MS51" class="cite">[MS51]</a> value provider 的優先順序。</li>
+<li>行為證據：UT-RT-01、UT-RT-02（以 examples 的 RouteConfig 直接比對）、HT-10、HT-24、HT-27。</li>
+<li>本專案不登錄位於 <code>older-versions-1</code> 的舊版路由文件（決策 I10），自訂路由與屬性路由暫不納入初學單元。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M02.html">M02 請求生命週期</a></li>
+<li><a href="../lessons/K-model-binding.html">Model Binding</a></li>
+<li><a href="../lessons/C01.html">C01 架構比較</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="K-model-binding.html">Model Binding（模型繫結）</a></li><li><a class="rel-link" href="C01.html">架構比較</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li><li><a class="rel-link" href="K-model-binding.html">Model Binding（模型繫結）</a></li><li><a class="rel-link" href="M02.html">請求生命週期</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS02">MS02</a><span>Adding a New Controller</span></li><li><a class="sid" href="../sources.html#MS18">MS18</a><span>Overview of ASP.NET Core MVC</span></li><li><a class="sid" href="../sources.html#MS51">MS51</a><span>ASP.NET Web Stack 原始碼：ValueProviderFactories 與表單/路由 value provider（tag v3.2.9）</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="K-razor.html"><span class="pg-label">← 上一篇</span><span class="pg-title">Razor 語法</span></a><a class="pg-next" rel="next" href="K-code-first-vs-database-first.html"><span class="pg-label">下一篇 →</span><span class="pg-title">Code First 與 Database First</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

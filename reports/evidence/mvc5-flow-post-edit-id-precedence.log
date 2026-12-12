@@ -1,0 +1,12 @@
+02:46:38.362 [瀏覽器 → 伺服器] POST /Guestbooks/Edit/2
+02:46:38.364 [MVC 框架] 已選擇 Action Guestbooks.Edit（POST），Model Binding 完成：id=1, input=GuestbookFormViewModel{Name=偷改, Content=b}；ModelState.IsValid=True
+02:46:38.364 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.365 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.365 [EF6] -- p0: '1' (Type = Int32)
+02:46:38.365 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.366 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.366 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.367 [MVC 框架] Action 回傳 HttpStatusCodeResult
+02:46:38.367 [MVC 框架] 開始執行結果 HttpStatusCodeResult
+02:46:38.367 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.368 [伺服器 → 瀏覽器] HTTP 403

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>K-razor Razor 語法｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="Razor 是在 HTML 中以 @ 嵌入 C# 的伺服端範本語法；它在伺服器執行，瀏覽器只收到產生的 HTML。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html" aria-current="page"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">Razor 語法</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span>概念頁</span></p>
+<h1><span class="visually-hidden">K-razor </span>Razor 語法</h1>
+<p class="summary">Razor 是在 HTML 中以 @ 嵌入 C# 的伺服端範本語法；它在伺服器執行，瀏覽器只收到產生的 HTML。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2 的 Razor 檢視引擎</dd></div><div><dt>程式碼</dt><dd class="">已驗證 0 / 1<span class="meta-sub">（示意 1）</span></dd></div></dl>
+</header>
+<p class="notice notice-code" role="note">本頁的 C# / Razor 程式碼<strong>並未全部編譯驗證</strong>：每段程式碼上方標示它是已驗證、示意，還是尚未驗證。</p>
+<details class="toc-inline"><summary>本頁目錄（5 節）</summary><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Razor 是「HTML 為主、偶爾插入 C#」的寫法。看到 <code>@</code> 就是 C#，其他就是要送給瀏覽器的 HTML。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><code>.cshtml</code> 檔以 <code>@</code> 嵌入 C#；由 Razor 檢視引擎在伺服器上產生 HTML。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li>Razor 也是 ASP.NET Core MVC 的檢視引擎，但 Core 另有 Tag Helper 等專屬語法。<a href="../sources.html#MS18" class="cite">[MS18]</a> 本課程只使用 MVC 5 的寫法（HTML helper），不使用 <code>asp-for</code> 等 Tag Helper。</li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>寫法</th>
+<th>意義</th>
+<th>例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>@運算式</code></td>
+<td>輸出值，預設 HTML 編碼 <a href="../sources.html#MS50" class="cite">[MS50]</a>（HT-26 實測）</td>
+<td><code>@Model.Name</code></td>
+</tr>
+<tr>
+<td><code>@{ ... }</code></td>
+<td>C# 程式碼區塊，不輸出</td>
+<td><code>@{ ViewBag.Title = &quot;留言&quot;; }</code> <a href="../sources.html#MS03" class="cite">[MS03]</a></td>
+</tr>
+<tr>
+<td><code>@if</code>、<code>@foreach</code></td>
+<td>控制流程，區塊內可寫 HTML</td>
+<td><code>@foreach (var e in Model) { &lt;p&gt;@e.Name&lt;/p&gt; }</code></td>
+</tr>
+<tr>
+<td><code>@model 型別</code></td>
+<td>宣告強型別 Model <a href="../sources.html#MS05" class="cite">[MS05]</a></td>
+<td><code>@model GuestbookFormViewModel</code></td>
+</tr>
+<tr>
+<td><code>@Html.XxxFor(m =&gt; m.屬性)</code></td>
+<td>HTML helper <a href="../sources.html#MS05" class="cite">[MS05]</a></td>
+<td><code>@Html.EditorFor(m =&gt; m.Content)</code></td>
+</tr>
+<tr>
+<td><code>@Html.Raw(值)</code></td>
+<td>輸出<strong>不經編碼</strong>的標記 <a href="../sources.html#MS30" class="cite">[MS30]</a>，只用於完全可信的內容</td>
+<td>（範例中不使用）</td>
+</tr>
+<tr>
+<td><code>@* ... *@</code></td>
+<td>Razor 註解，不會出現在 HTML 中</td>
+<td><code>@* 說明 *@</code></td>
+</tr>
+</tbody>
+</table>
+</div>
+<figure class="code has-lines" data-lang="razor" data-code-status="sketch"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-status code-status-sketch"><span aria-hidden="true">✎</span>示意片段，不可單獨執行</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-comment">@* 自製範例（示意；完整的列表頁見 M05，與 examples/mvc5 同步） *@</span></span><span class="line"><span class="tok-razor">@model</span> List<span class="tok-tag">&lt;GuestbookListItemViewModel</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;ul</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-razor">@foreach</span> (<span class="tok-keyword">var</span> e <span class="tok-keyword">in</span> Model)</span><span class="line">{</span><span class="line">    <span class="tok-tag">&lt;li</span><span class="tok-tag">&gt;</span><span class="tok-razor">@e.Name</span>：<span class="tok-razor">@e.Preview</span><span class="tok-tag">&lt;/li</span><span class="tok-tag">&gt;</span></span><span class="line">}</span><span class="line"><span class="tok-tag">&lt;/ul</span><span class="tok-tag">&gt;</span></span></code></pre><figcaption class="code-source">示意片段：不是完整可編譯單元，未單獨驗證</figcaption></figure>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>Razor 在瀏覽器執行</strong>：在伺服器執行；檢視原始碼看不到任何 <code>@</code>。</li>
+<li><strong>Razor = Tag Helper</strong>：Tag Helper（<code>asp-for</code> 等）是 ASP.NET Core 的功能，MVC 5 不支援。<a href="../sources.html#MS18" class="cite">[MS18]</a></li>
+<li><strong><code>@{ }</code> 裡什麼都可以寫</strong>：語法上可以，但 View 不應放商業邏輯或資料存取。<a href="../sources.html#MS03" class="cite">[MS03]</a></li>
+<li><strong>Razor 會自動擋掉 XSS，什麼都不用管</strong>：<code>@</code> 輸出會編碼 <a href="../sources.html#MS50" class="cite">[MS50]</a>，但 <code>Html.Raw</code> 不會 <a href="../sources.html#MS30" class="cite">[MS30]</a>；把資料放進 <code>&lt;script&gt;</code> 內容或事件屬性等情境，HTML 編碼也不一定足夠。保持「只用 <code>@</code> 輸出使用者內容」最單純。</li>
+</ol>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS03" class="cite">[MS03]</a> Razor View 與 Layout。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> <code>@model</code> 與 HTML helper。</li>
+<li><a href="../sources.html#MS18" class="cite">[MS18]</a> Razor 與 Tag Helper（ASP.NET Core，僅供區分）。</li>
+<li><a href="../sources.html#MS30" class="cite">[MS30]</a> <code>Html.Raw</code>；<a href="../sources.html#MS50" class="cite">[MS50]</a> Razor / Web Pages 3.2.9 原始碼：<code>@</code> 輸出經 <code>HttpUtility.HtmlEncode</code>。行為證據：HT-26。</li>
+<li>Razor 完整語法參考 MS14 屬於 ASP.NET Web Pages 文件（版本不符，未 ingest）。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M05.html">M05 View 深入</a></li>
+<li><a href="../lessons/M01.html">M01 MVC 概念</a></li>
+<li><a href="../lessons/K-partialview-ajax.html">PartialView 與 AJAX</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="K-http-request-response.html">HTTP 請求與回應</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS03">MS03</a><span>Adding a View to an MVC app</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS18">MS18</a><span>Overview of ASP.NET Core MVC</span></li><li><a class="sid" href="../sources.html#MS30">MS30</a><span>HtmlHelper.Raw Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="K-prg-redirecttoaction.html"><span class="pg-label">← 上一篇</span><span class="pg-title">RedirectToAction 與 PRG</span></a><a class="pg-next" rel="next" href="K-routing.html"><span class="pg-label">下一篇 →</span><span class="pg-title">Routing（路由）</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>M06 非同步更新｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="AJAX 讓頁面不重新載入就和伺服器交換資料；MVC 5 可以回傳 PartialViewResult（HTML 片段）或 JSON。本單元也釐清傳統 MVC、SPA 與 SSR 的差別。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html" aria-current="page"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">非同步更新</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">M06</span></p>
+<h1><span class="visually-hidden">M06 </span>非同步更新</h1>
+<p class="summary">AJAX 讓頁面不重新載入就和伺服器交換資料；MVC 5 可以回傳 PartialViewResult（HTML 片段）或 JSON。本單元也釐清傳統 MVC、SPA 與 SSR 的差別。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2 / 瀏覽器端 JavaScript（fetch API）</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 3 / 3</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例以-ajax-送出回覆">範例：以 AJAX 送出回覆</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>說出 AJAX 解決什麼問題，以及「誰發出請求、誰更新畫面」。</li>
+<li>讓 Action 回傳 <code>PartialViewResult</code>（HTML 片段），由 JavaScript 放進頁面。</li>
+<li>說明在 AJAX POST 中如何保留 CSRF 防護。</li>
+<li>比較「回傳 HTML 片段」與「回傳 JSON」的取捨。</li>
+<li>回答常見疑問：<strong>PartialView 是否等於 AJAX？</strong> 並區分傳統 MVC、SPA 與 SSR。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M05.html">M05 View 深入</a>：Partial View、<code>Html.BeginForm</code>、<code>AntiForgeryToken</code>。</li>
+<li><a href="../lessons/M04.html">M04 Controller 深入</a>：POST 流程與 <code>[ValidateAntiForgeryToken]</code>。</li>
+<li>基本 JavaScript：變數、函式、事件（<code>addEventListener</code>）。本單元使用瀏覽器內建的 <code>fetch</code>，不需要額外函式庫。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>傳統表單像「寄一封信，對方寄回一整本新雜誌」：每次送出，整個頁面重新載入，畫面會閃一下、捲動位置也會跑掉。</p>
+<p>AJAX 像「傳一張小紙條，對方只回你一張小貼紙」：JavaScript 在背景送出請求，伺服器只回傳需要更新的那一小塊（HTML 片段或資料），JavaScript 再把它貼到頁面上。來源 S04 中，小明的使用者抱怨每次留言都要整頁重新載入，小明就是用 Ajax 改善這個體驗。<a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></p>
+<blockquote>
+<p>比喻的限制：紙條仍然是一個完整的 HTTP 請求與回應（W01），只是由 JavaScript 發出、由 JavaScript 處理結果，不是瀏覽器直接換頁。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>AJAX</strong>：在 JavaScript 中非同步呼叫伺服器，不需要換頁就能交換資料；頁面由 JavaScript 依回應更新。<a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></li>
+<li><strong><code>Controller.PartialView(...)</code></strong>：建立並回傳 <code>PartialViewResult</code>，用來渲染部分檢視；多載可指定 View 名稱與 Model。<a href="../sources.html#MS20" class="cite">[MS20]</a></li>
+<li><strong><code>PartialViewResult</code></strong>：把部分檢視送到回應的結果類別，繼承 <code>ViewResultBase</code>；由 action invoker 呼叫 <code>ExecuteResult</code> 渲染。<a href="../sources.html#MS24" class="cite">[MS24]</a></li>
+<li><strong>JSON 回應</strong>：MVC 5 的 Controller 也可以用 <code>Json(...)</code> 建立 <code>JsonResult</code>，把物件序列化成 JSON。<a href="../sources.html#MS31" class="cite">[MS31]</a> <code>Json(data)</code> 預設為 <code>JsonRequestBehavior.DenyGet</code>：以 GET 請求執行時丟出 InvalidOperationException，要允許 GET 必須明確寫 <code>Json(data, JsonRequestBehavior.AllowGet)</code>。<a href="../sources.html#MS50" class="cite">[MS50]</a> 測試 UT-JS-01 直接執行 <code>JsonResult</code> 證實這個預設值與例外（examples/mvc5 本身沒有 JSON 端點）。</li>
+<li><strong><code>Request.IsAjaxRequest()</code></strong>：判斷請求是否為 AJAX 請求 <a href="../sources.html#MS32" class="cite">[MS32]</a>；實際判斷的是請求中 <code>X-Requested-With</code> 是否為 <code>XMLHttpRequest</code> <a href="../sources.html#MS50" class="cite">[MS50]</a>。瀏覽器的 <code>fetch</code> <strong>不會</strong>自動送出這個標頭，所以範例的 JavaScript 自己加上。</li>
+<li><strong>SPA（單頁應用）</strong>：把原本由後端處理的部分職責（例如狀態管理與路由）搬到前端，頁面由 JavaScript 產生，伺服器主要提供資料。<a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></li>
+<li><strong>SSR（Server-Side Rendering）</strong>：在 SPA 的脈絡中，第一次載入時由伺服器輸出完整內容，之後由前端 JavaScript 接手，用來解決 SPA 對 SEO 不友善的問題。<a href="../sources.html#S04" class="cite">[S04 §第四幕：行銷團隊的暴怒]</a></li>
+</ul>
+<h3 id="知識衝突-2ssr指的是什麼">知識衝突 #2：「SSR」指的是什麼？<a class="anchor" href="#知識衝突-2ssr指的是什麼" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>S04 的 SSR 是指「<strong>SPA 架構下的首次伺服器渲染</strong>」。傳統 ASP.NET MVC 5 本來就是每個請求都由伺服器產生完整 HTML（M02、M05），某種意義上「一直都是伺服器渲染」，但通常不會稱為 SSR。閱讀資料時，要看作者是在 SPA 的脈絡還是傳統伺服器頁面的脈絡下使用這個詞（SELF 整理）。</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th></th>
+<th>傳統 MVC 5</th>
+<th>MVC 5 + AJAX 片段</th>
+<th>SPA</th>
+<th>SPA + SSR</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>誰產生 HTML</td>
+<td>伺服器（每頁）</td>
+<td>伺服器（整頁 + 片段）</td>
+<td>瀏覽器 JavaScript</td>
+<td>首次伺服器，之後瀏覽器</td>
+</tr>
+<tr>
+<td>換頁</td>
+<td>每次都整頁</td>
+<td>部分不換頁</td>
+<td>不換頁</td>
+<td>不換頁</td>
+</tr>
+<tr>
+<td>路由在哪裡</td>
+<td>伺服器</td>
+<td>伺服器</td>
+<td>前端</td>
+<td>兩邊</td>
+</tr>
+<tr>
+<td>本課程</td>
+<td>主線</td>
+<td>本單元</td>
+<td>只做概念比較</td>
+<td>只做概念比較</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>Guestbook 的「回覆」功能：每則留言下方有一個小表單。用傳統表單，送出回覆會整頁重新載入，使用者回到頁首，得重新捲到原本那則留言。用 AJAX，只把新回覆加到那則留言下方即可。</p>
+<p>同時要注意：AJAX 只是改變「誰發請求、誰更新畫面」，伺服端的驗證、授權、CSRF 防護一項都不能少。</p>
+</section>
+<section>
+<h2 id="範例以-ajax-送出回覆">範例：以 AJAX 送出回覆<a class="anchor" href="#範例以-ajax-送出回覆" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以下三段與 examples/mvc5 同步。C# 與 Razor 已建置並以 HTTP 測試執行；JavaScript 在 Phase 4 以 Playwright 驅動真實 Chromium 操作測試：送出回覆不換頁、插入片段、移除「尚無回覆。」並清空表單（BT-02）；驗證失敗以含錯誤訊息的表單取代原表單（BT-03）；「重新載入回覆」以 fetch 取得 Partial View 片段並取代容器內容（BT-04）。伺服器端對 AJAX 請求的行為另以帶 <code>X-Requested-With</code> 標頭的 HTTP 請求驗證（HT-16、HT-19、HT-20）。瀏覽器測試發現原版本在第一則回覆出現後仍顯示「尚無回覆。」，已修正 <code>guestbook.js</code>。</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">GuestbooksController.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// POST /Guestbooks/Reply/5：新增回覆（由 Scripts/guestbook.js 以 AJAX 送出）</span></span><span class="line">[<span class="tok-attr">HttpPost</span>]</span><span class="line">[<span class="tok-attr">ValidateAntiForgeryToken</span>]</span><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Reply</span>(<span class="tok-keyword">int</span> id, <span class="tok-type">GuestbookFormViewModel</span> input)</span><span class="line">{</span><span class="line">    <span class="tok-type">Guestbooks</span> parent = _service.<span class="tok-type">Find</span>(id);</span><span class="line">    <span class="tok-keyword">if</span> (parent == <span class="tok-keyword">null</span>)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">HttpNotFound</span>();</span><span class="line">    }</span><span class="line">    <span class="tok-keyword">if</span> (parent.<span class="tok-type">ParentId</span> != <span class="tok-keyword">null</span>)</span><span class="line">    {</span><span class="line">        <span class="tok-comment">// 規則（D10）：只能回覆一層，回覆的回覆由伺服器拒絕</span></span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-keyword">new</span> <span class="tok-type">HttpStatusCodeResult</span>(<span class="tok-type">HttpStatusCode</span>.<span class="tok-type">BadRequest</span>, <span class="tok-string">"Only top-level entries can be replied to"</span>);</span><span class="line">    }</span><span class="line">    <span class="tok-keyword">if</span> (!<span class="tok-type">ModelState</span>.<span class="tok-type">IsValid</span>)</span><span class="line">    {</span><span class="line">        <span class="tok-type">ViewBag</span>.<span class="tok-type">ParentId</span> = id;                                  <span class="tok-comment">// _ReplyForm 用它組出表單網址</span></span><span class="line">        <span class="tok-type">Response</span>.<span class="tok-type">StatusCode</span> = <span class="tok-number">400</span>;                              <span class="tok-comment">// 讓前端知道失敗</span></span><span class="line">        <span class="tok-type">Response</span>.<span class="tok-type">TrySkipIisCustomErrors</span> = <span class="tok-keyword">true</span>;                 <span class="tok-comment">// 避免 IIS 以預設錯誤頁取代片段 [MS33]</span></span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">PartialView</span>(<span class="tok-string">"_ReplyForm"</span>, input);               <span class="tok-comment">// 回傳含錯誤訊息的表單片段</span></span><span class="line">    }</span><span class="line">    <span class="tok-type">Guestbooks</span> reply = _service.<span class="tok-type">CreateReply</span>(parent, input, <span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>);</span><span class="line">    <span class="tok-keyword">if</span> (<span class="tok-type">Request</span>.<span class="tok-type">IsAjaxRequest</span>())                                <span class="tok-comment">// 看 X-Requested-With 標頭 [MS32]</span></span><span class="line">    {</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">PartialView</span>(<span class="tok-string">"_ReplyItem"</span>, _service.<span class="tok-type">ToReplyItem</span>(reply, <span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>));</span><span class="line">    }</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">RedirectToAction</span>(<span class="tok-string">"Index"</span>);                           <span class="tok-comment">// 沒有 JavaScript 時的一般表單送出：PRG</span></span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Reply</code></figcaption></figure>
+<figure class="code has-lines" data-lang="razor" data-code-status="verified"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-file">_ReplyForm.cshtml</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-razor">@model</span> GuestbookFormViewModel</span><span class="line"><span class="tok-tag">&lt;form</span> <span class="tok-attr">class</span>=<span class="tok-string">"reply-form"</span> <span class="tok-attr">method</span>=<span class="tok-string">"post"</span> <span class="tok-attr">action</span>=<span class="tok-string">"@Url.Action("</span><span class="tok-string">Reply",</span> <span class="tok-attr">new</span> <span class="tok-attr">{</span> <span class="tok-attr">id</span> = <span class="tok-string">ViewBag.ParentId</span> <span class="tok-attr">})"</span><span class="tok-tag">&gt;</span></span><span class="line">    <span class="tok-razor">@Html.AntiForgeryToken</span>()</span><span class="line">    <span class="tok-razor">@Html.LabelFor</span>(m =&gt; m.Name)</span><span class="line">    <span class="tok-razor">@Html.TextBoxFor</span>(m =&gt; m.Name)</span><span class="line">    <span class="tok-razor">@Html.ValidationMessageFor</span>(m =&gt; m.Name)</span><span class="line">    <span class="tok-razor">@Html.LabelFor</span>(m =&gt; m.Content)</span><span class="line">    <span class="tok-razor">@Html.TextAreaFor</span>(m =&gt; m.Content)</span><span class="line">    <span class="tok-razor">@Html.ValidationMessageFor</span>(m =&gt; m.Content)</span><span class="line">    <span class="tok-tag">&lt;button</span> <span class="tok-attr">type</span>=<span class="tok-string">"submit"</span><span class="tok-tag">&gt;</span>回覆<span class="tok-tag">&lt;/button</span><span class="tok-tag">&gt;</span></span><span class="line"><span class="tok-tag">&lt;/form</span><span class="tok-tag">&gt;</span></span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_ReplyForm.cshtml#View-ReplyForm</code></figcaption></figure>
+<figure class="code has-lines" data-lang="javascript" data-code-status="verified-browser"><div class="code-head"><span class="code-lang">JavaScript</span><span class="code-file">guestbook.js</span><span class="code-status code-status-verified-browser"><span aria-hidden="true">✔</span>已驗證（瀏覽器實測）</span><button type="button" class="copy-btn" aria-label="複製這段 JavaScript 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-javascript"><span class="line"><span class="tok-comment">// 自製範例：Scripts/guestbook.js（瀏覽器端）。</span></span><span class="line"><span class="tok-comment">// 這裡才是「AJAX」：JavaScript 用 fetch 送出請求，再把伺服器回傳的 HTML 片段放進頁面。</span></span><span class="line"><span class="tok-comment">// 伺服器端的 PartialView 只負責產生 HTML 片段，它不會自己發出請求。</span></span><span class="line"></span><span class="line"><span class="tok-comment">// 1. 送出回覆表單（POST，AJAX）</span></span><span class="line">document.addEventListener(<span class="tok-string">"submit"</span>, <span class="tok-keyword">async</span> <span class="tok-keyword">function</span> (event) {</span><span class="line">  <span class="tok-keyword">const</span> form = event.target;</span><span class="line">  <span class="tok-keyword">if</span> (!form.classList.contains(<span class="tok-string">"reply-form"</span>)) <span class="tok-keyword">return</span>;</span><span class="line">  event.preventDefault();                       <span class="tok-comment">// 阻止瀏覽器整頁送出</span></span><span class="line"></span><span class="line">  <span class="tok-keyword">const</span> response = <span class="tok-keyword">await</span> fetch(form.action, {</span><span class="line">    method: <span class="tok-string">"POST"</span>,</span><span class="line">    body: <span class="tok-keyword">new</span> <span class="tok-type">FormData</span>(form),                   <span class="tok-comment">// 包含 Name、Content 與 __RequestVerificationToken</span></span><span class="line">    headers: { <span class="tok-string">"X-Requested-With"</span>: <span class="tok-string">"XMLHttpRequest"</span> }   <span class="tok-comment">// 讓伺服器的 Request.IsAjaxRequest() 為 true</span></span><span class="line">  });</span><span class="line">  <span class="tok-keyword">const</span> html = <span class="tok-keyword">await</span> response.text();          <span class="tok-comment">// 伺服器回傳的是 HTML 片段</span></span><span class="line"></span><span class="line">  <span class="tok-keyword">if</span> (response.ok) {</span><span class="line">    <span class="tok-keyword">const</span> replies = form.closest(<span class="tok-string">".replies"</span>);</span><span class="line">    replies.querySelector(<span class="tok-string">".reply-list"</span>).insertAdjacentHTML(<span class="tok-string">"beforeend"</span>, html); <span class="tok-comment">// 把新回覆加到清單最後</span></span><span class="line">    <span class="tok-keyword">const</span> empty = replies.querySelector(<span class="tok-string">".empty"</span>);    <span class="tok-comment">// 第一則回覆：移除「尚無回覆。」提示</span></span><span class="line">    <span class="tok-keyword">if</span> (empty) empty.remove();</span><span class="line">    form.reset();</span><span class="line">  } <span class="tok-keyword">else</span> <span class="tok-keyword">if</span> (response.status === <span class="tok-number">400</span> &amp;&amp; html.indexOf(<span class="tok-string">"reply-form"</span>) &gt;= <span class="tok-number">0</span>) {</span><span class="line">    form.outerHTML = html;                      <span class="tok-comment">// 用含錯誤訊息的表單取代原表單</span></span><span class="line">  } <span class="tok-keyword">else</span> {</span><span class="line">    alert(<span class="tok-string">"回覆失敗（HTTP "</span> + response.status + <span class="tok-string">"）"</span>);</span><span class="line">  }</span><span class="line">});</span><span class="line"></span><span class="line"><span class="tok-comment">// 2. 重新載入回覆（GET，AJAX）</span></span><span class="line">document.addEventListener(<span class="tok-string">"click"</span>, <span class="tok-keyword">async</span> <span class="tok-keyword">function</span> (event) {</span><span class="line">  <span class="tok-keyword">const</span> button = event.target;</span><span class="line">  <span class="tok-keyword">if</span> (!button.classList.contains(<span class="tok-string">"load-replies"</span>)) <span class="tok-keyword">return</span>;</span><span class="line"></span><span class="line">  <span class="tok-keyword">const</span> response = <span class="tok-keyword">await</span> fetch(button.dataset.url, {</span><span class="line">    headers: { <span class="tok-string">"X-Requested-With"</span>: <span class="tok-string">"XMLHttpRequest"</span> }</span><span class="line">  });</span><span class="line">  <span class="tok-keyword">if</span> (response.ok) {</span><span class="line">    document.getElementById(button.dataset.target).innerHTML = <span class="tok-keyword">await</span> response.text();</span><span class="line">  }</span><span class="line">});</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Scripts/guestbook.js#Script-guestbook</code></figcaption></figure>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>#</th>
+<th>發生什麼</th>
+<th>在哪裡執行</th>
+<th>由誰撰寫</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>使用者按「回覆」，觸發 <code>submit</code> 事件</td>
+<td>瀏覽器</td>
+<td>—</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>event.preventDefault()</code> 阻止整頁送出</td>
+<td>瀏覽器 JS</td>
+<td>開發者</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>new FormData(form)</code> 收集所有有 <code>name</code> 的欄位，<strong>包含</strong> <code>__RequestVerificationToken</code> 隱藏欄位</td>
+<td>瀏覽器 JS</td>
+<td>開發者（使用瀏覽器 API）</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>fetch</code> 送出 POST，瀏覽器自動附上同站 cookie（含 anti-forgery cookie）</td>
+<td>瀏覽器</td>
+<td>—</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Routing → <code>Reply(int id, GuestbookFormViewModel input)</code>；<code>[ValidateAntiForgeryToken]</code> 比對 cookie 與表單 token <a href="../sources.html#MS07" class="cite">[MS07]</a></td>
+<td>伺服器</td>
+<td>框架</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Model Binding 建立 <code>input</code>、驗證</td>
+<td>伺服器</td>
+<td>框架</td>
+</tr>
+<tr>
+<td>7</td>
+<td>檢查父留言存在、是否為一層回覆、ModelState</td>
+<td>伺服器</td>
+<td>開發者</td>
+</tr>
+<tr>
+<td>8</td>
+<td>建立回覆、<code>SaveChanges</code></td>
+<td>伺服器</td>
+<td>開發者（Service + EF6）</td>
+</tr>
+<tr>
+<td>9</td>
+<td><code>IsAjaxRequest()</code> 為 true（第 4 步帶了 <code>X-Requested-With</code>）→ <code>PartialView(&quot;_ReplyItem&quot;, ...)</code> 回傳 <code>PartialViewResult</code>；框架執行它，只產生那一小段 HTML，不套用 Layout <a href="../sources.html#MS20" class="cite">[MS20]</a> <a href="../sources.html#MS24" class="cite">[MS24]</a>（HT-16：回應中沒有 <code>&lt;html&gt;</code>）</td>
+<td>伺服器</td>
+<td>開發者選擇結果；框架渲染</td>
+</tr>
+<tr>
+<td>10</td>
+<td><code>response.text()</code> 取得 HTML 片段，<code>insertAdjacentHTML</code> 插入頁面</td>
+<td>瀏覽器 JS</td>
+<td>開發者</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>關鍵觀察：<strong>第 3、4、10 步（AJAX 的部分）全部在瀏覽器</strong>；伺服器端的 <code>Reply</code> 和一般表單 POST 幾乎一樣，差別只在回傳 <code>PartialView</code> 而不是 <code>RedirectToAction</code>。同一個 Action 也支援沒有 JavaScript 的一般表單送出：沒有 <code>X-Requested-With</code> 時回應 302（PRG，HT-18）。</p>
+<p><strong>驗證失敗時</strong>：Action 把狀態碼設成 400，回傳含錯誤訊息的 <code>_ReplyForm</code> 片段，JavaScript 用它取代原表單（HT-19：400 且回應含表單片段）。<code>TrySkipIisCustomErrors = true</code> 讓 IIS 在整合式管線下不要用預設錯誤頁取代這個片段；整合式模式的預設值是 false。<a href="../sources.html#MS33" class="cite">[MS33]</a> 不同 IIS 設定的效果可能不同，本專案只在 IIS Express 觀察。</p>
+<p><strong>重新載入回覆</strong>（GET <code>/Guestbooks/Replies/5</code>）：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">GuestbooksController.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// GET /Guestbooks/Replies/5：回傳某則主留言的回覆清單（Partial View）。</span></span><span class="line"><span class="tok-comment">// 瀏覽器直接開這個網址也會得到同一段 HTML 片段：PartialView 本身不是 AJAX。</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Replies</span>(<span class="tok-keyword">int</span> id)</span><span class="line">{</span><span class="line">    <span class="tok-type">Guestbooks</span> parent = _service.<span class="tok-type">Find</span>(id);</span><span class="line">    <span class="tok-keyword">if</span> (parent == <span class="tok-keyword">null</span> || parent.<span class="tok-type">ParentId</span> != <span class="tok-keyword">null</span>)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">HttpNotFound</span>();</span><span class="line">    }</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">PartialView</span>(<span class="tok-string">"_ReplyList"</span>, _service.<span class="tok-type">ListReplies</span>(id, <span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>));</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Replies</code></figcaption></figure>
+<p><code>Replies</code> 沒有檢查 <code>IsAjaxRequest()</code>：不論有沒有 AJAX 標頭，都回傳同一段沒有 Layout 的 HTML（HT-20）。是否為 AJAX 只影響「誰收到這段 HTML、怎麼使用」，不影響伺服器產生什麼。</p>
+<p>AJAX 不使用 PRG：PRG 是為了避免「整頁重新整理時重送 POST」（M04）；AJAX 請求不會被瀏覽器的重新整理重送，而且前端需要直接拿到結果片段，所以回傳 <code>PartialView</code>。</p>
+<h3 id="常見疑問partialview-是否等於-ajax">常見疑問：PartialView 是否等於 AJAX？<a class="anchor" href="#常見疑問partialview-是否等於-ajax" aria-hidden="true" tabindex="-1">#</a></h3>
+<p>不等於。兩者是不同層次的東西：</p>
+<ul>
+<li><strong>Partial View</strong> 是伺服器端的範本，產生 HTML 片段。它可以被 View 嵌入（M05 的 <code>_GuestbookItem</code>，完全沒有 AJAX），也可以由 Action 以 <code>PartialView()</code> 回傳。<a href="../sources.html#MS20" class="cite">[MS20]</a></li>
+<li><strong>AJAX</strong> 是瀏覽器端 JavaScript 發出請求的方式。AJAX 可以要 HTML 片段，也可以要 JSON，或任何資料。</li>
+<li><code>PartialView()</code> <strong>本身不會發送 AJAX</strong>；是瀏覽器的 JavaScript 發出請求，伺服器剛好回傳了部分檢視。（AGENTS §2）</li>
+</ul>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「用了 AJAX 就不需要 <code>[ValidateAntiForgeryToken]</code>。」</strong> AJAX POST 一樣會被 CSRF 利用；範例以 <code>FormData</code> 帶上 token。<a href="../sources.html#MS07" class="cite">[MS07]</a></li>
+<li><strong>「回傳 PartialView 就是 SPA。」</strong> 頁面仍由伺服器產生，路由仍在伺服器，只是部分內容以 AJAX 更新。SPA 是把路由與狀態搬到前端。<a href="../sources.html#S04" class="cite">[S04]</a></li>
+<li><strong>「MVC 與 SPA 二選一。」</strong> 它們是不同層次的概念；SPA 的前端也可以參考 MVC 一類的架構來分工。<a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a></li>
+<li><strong>「伺服器可以主動把別人的新回覆推給我。」</strong> 本單元的 AJAX 仍是瀏覽器主動發出請求（W01）；即時推播需要其他技術，不在課程範圍。</li>
+<li><strong>「<code>insertAdjacentHTML</code> 插入伺服器的 HTML 很安全，因為來自自己的網站。」</strong> 片段中的使用者內容必須已經在伺服器端編碼（Razor <code>@</code> 輸出）；不要在 JavaScript 中把使用者輸入直接拼成 HTML。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：把 AJAX 版 <code>Reply</code> 的成功回傳改成 <code>RedirectToAction(&quot;Index&quot;)</code>，前端會收到什麼？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：伺服器回應 302（HT-18 是同樣的回應）。<code>fetch</code> 預設會跟隨重新導向（Fetch 規格的 <code>redirect: &quot;follow&quot;</code>），最後拿到的是<strong>整個列表頁</strong>的 HTML（含 Layout），被插進留言下方，畫面變成「頁中頁」。AJAX 端點應回傳前端需要的片段或資料。Phase 4 以真實瀏覽器實測（BT-05）：不帶 <code>X-Requested-With</code> 的 <code>fetch</code> POST 收到 302 後自動跟隨，最後 <code>response.status</code> 是 200、<code>response.redirected</code> 是 true、<code>response.url</code> 是列表頁，內容是含 Layout 的整頁 HTML；改用 <code>redirect: &quot;manual&quot;</code> 時得到 <code>type</code> 為 <code>opaqueredirect</code>、<code>status</code> 為 0 的回應，JavaScript 讀不到 Location。兩次 POST 都已在伺服器寫入資料。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：如果改成回傳 JSON（例如 <code>{ &quot;name&quot;: &quot;小華&quot;, &quot;content&quot;: &quot;...&quot; }</code>），前端要多做什麼？有什麼風險？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：前端要自己組 HTML。若用字串串接把 <code>content</code> 放進 <code>innerHTML</code>，會造成 XSS；應使用 <code>textContent</code> 設定文字。回傳 HTML 片段時，編碼由 Razor 在伺服器完成（HT-26）；回傳 JSON 時，編碼責任移到前端。另外，若用 GET 取得這份 JSON，Action 必須寫 <code>Json(data, JsonRequestBehavior.AllowGet)</code>，否則會丟出例外（UT-JS-01）。<a href="../sources.html#MS50" class="cite">[MS50]</a></p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：攻擊者直接送 <code>POST /Guestbooks/Reply/12</code>，其中第 12 則本身是回覆。伺服器會怎麼處理？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：<code>parent.ParentId != null</code>，回傳 <code>HttpStatusCodeResult(400, &quot;Only top-level entries can be replied to&quot;)</code>，資料沒有新增（HT-19 實測）。一層回覆的限制必須在伺服器端檢查，不能只靠前端隱藏按鈕（D10）。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>AJAX：瀏覽器 JavaScript 在背景發出請求，依回應更新部分頁面。<a href="../sources.html#S04" class="cite">[S04]</a></li>
+<li>MVC 5 可以回傳 <code>PartialViewResult</code>（HTML 片段）<a href="../sources.html#MS20" class="cite">[MS20]</a> <a href="../sources.html#MS24" class="cite">[MS24]</a> 或 JSON <a href="../sources.html#MS31" class="cite">[MS31]</a>；<code>Json(data)</code> 預設拒絕 GET。<a href="../sources.html#MS50" class="cite">[MS50]</a></li>
+<li><code>IsAjaxRequest()</code> 看的是 <code>X-Requested-With</code> 標頭，<code>fetch</code> 不會自動加上。<a href="../sources.html#MS32" class="cite">[MS32]</a> <a href="../sources.html#MS50" class="cite">[MS50]</a></li>
+<li>PartialView ≠ AJAX：Partial View 是伺服器範本，AJAX 是瀏覽器發請求的方式。</li>
+<li>AJAX POST 仍需驗證、授權與 CSRF token。</li>
+<li>傳統 MVC、AJAX 片段、SPA、SSR 的差別在「誰產生 HTML、路由在哪裡」；S04 的 SSR 指 SPA 首次的伺服器渲染。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S04" class="cite">[S04 §第三幕：毛很多的使用者]</a> Ajax 與 SPA；<a href="../sources.html#S04" class="cite">[S04 §第四幕：行銷團隊的暴怒]</a> SEO 與 SSR（原文範例為 PHP / 前端概念）。</li>
+<li><a href="../sources.html#MS20" class="cite">[MS20]</a> <code>PartialView()</code>；<a href="../sources.html#MS24" class="cite">[MS24]</a> <code>PartialViewResult</code>。</li>
+<li><a href="../sources.html#MS07" class="cite">[MS07]</a> CSRF token 機制。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> 表單 helper 與 token。</li>
+<li><a href="../sources.html#MS31" class="cite">[MS31]</a> <code>Controller.Json</code>；<a href="../sources.html#MS32" class="cite">[MS32]</a> <code>IsAjaxRequest</code>；<a href="../sources.html#MS33" class="cite">[MS33]</a> <code>TrySkipIisCustomErrors</code>；<a href="../sources.html#MS50" class="cite">[MS50]</a> MVC 5.2.9 原始碼（JsonResult 的 DenyGet 檢查、IsAjaxRequest 的判斷依據）。</li>
+<li>本頁 C# / Razor 與 examples/mvc5 同步；行為證據：HT-16～HT-20、UT-JS-01。<code>guestbook.js</code> 的瀏覽器行為證據：BT-01～BT-08（Chromium，Playwright）。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-partialview-ajax.html">PartialView 與 AJAX</a></li>
+<li><a href="../lessons/K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li>
+<li><a href="../lessons/M05.html">M05 View 深入</a></li>
+<li><a href="../lessons/C01.html">C01 架構比較</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="M05.html">View 深入</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="C01.html">架構比較</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S04">S04</a><span>跟著小明一起搞懂技術名詞：MVC、SPA 與 SSR</span></li><li><a class="sid" href="../sources.html#MS20">MS20</a><span>Controller.PartialView Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS24">MS24</a><span>PartialViewResult Class (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS07">MS07</a><span>XSRF/CSRF Prevention in ASP.NET MVC and Web Pages</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS31">MS31</a><span>Controller.Json Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS32">MS32</a><span>AjaxRequestExtensions.IsAjaxRequest(HttpRequestBase) Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS33">MS33</a><span>HttpResponse.TrySkipIisCustomErrors Property (System.Web)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-09</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="M05.html"><span class="pg-label">← 上一篇</span><span class="pg-title">View 深入</span></a><a class="pg-next" rel="next" href="D01.html"><span class="pg-label">下一篇 →</span><span class="pg-title">資料存取（Entity Framework 6）</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例以-ajax-送出回覆">範例：以 AJAX 送出回覆</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

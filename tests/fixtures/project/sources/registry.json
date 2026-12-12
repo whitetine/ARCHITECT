@@ -1,0 +1,158 @@
+{
+  "schema_version": 1,
+  "updated": "2026-12-06",
+  "sources": [
+    {
+      "source_id": "S91",
+      "role": "teaching",
+      "title": "Fixture source S91",
+      "author": "Fixture",
+      "url": "https://example.com/S91",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "absorbed",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "O01"
+      ],
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "raw_path": "raw/S91.html",
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S92",
+      "role": "teaching",
+      "title": "Fixture source S92",
+      "author": "Fixture",
+      "url": "https://example.com/S92",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "absorbed",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "O01"
+      ],
+      "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "raw_path": "raw/S92.html",
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S93",
+      "role": "teaching",
+      "title": "Fixture source S93",
+      "author": "Fixture",
+      "url": "https://example.com/S93",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "absorbed",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "O02"
+      ],
+      "content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "raw_path": "raw/S93.html",
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S94",
+      "role": "teaching",
+      "title": "Fixture source S94",
+      "author": "Fixture",
+      "url": "https://example.com/S94",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "absorbed",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "M01"
+      ],
+      "content_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "raw_path": "raw/S94.html",
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S95",
+      "role": "teaching",
+      "title": "Fixture source S95",
+      "author": "Fixture",
+      "url": "https://example.com/S95",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "absorbed",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "M01"
+      ],
+      "content_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "raw_path": "raw/S95.html",
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S97",
+      "role": "teaching",
+      "title": "Fixture source S97",
+      "author": "Fixture",
+      "url": "https://example.com/S97",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "pending",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [
+        "O02"
+      ],
+      "content_hash": null,
+      "raw_path": null,
+      "notes_path": null,
+      "notes": "虛構測試資料"
+    },
+    {
+      "source_id": "S98",
+      "role": "teaching",
+      "title": "Fixture source S98",
+      "author": "Fixture",
+      "url": "https://example.com/S98",
+      "alt_urls": [],
+      "parent_id": null,
+      "source_type": "article",
+      "published_at": null,
+      "accessed_at": "2026-12-06",
+      "status": "blocked",
+      "license": "unknown",
+      "applicable_version": "fixture",
+      "related_topics": [],
+      "content_hash": null,
+      "raw_path": null,
+      "notes_path": null,
+      "notes": "虛構測試資料：blocked 原因測試"
+    }
+  ]
+}

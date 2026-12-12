@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "source_id": "S91",
+      "content_hash": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "O01"
+      ],
+      "notes": "fixture"
+    },
+    {
+      "source_id": "S92",
+      "content_hash": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "O01"
+      ],
+      "notes": "fixture"
+    },
+    {
+      "source_id": "S93",
+      "content_hash": "sha256:cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "O01"
+      ],
+      "notes": "fixture"
+    },
+    {
+      "source_id": "S94",
+      "content_hash": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "M01"
+      ],
+      "notes": "fixture"
+    },
+    {
+      "source_id": "S95",
+      "content_hash": "sha256:eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "M01"
+      ],
+      "notes": "fixture"
+    }
+  ]
+}

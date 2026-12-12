@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>知識庫｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="From Objects to Architecture. 從物件思維，到軟體架構。：C# 物件導向到 ASP.NET MVC 5 架構的繁體中文教學。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body class="page-explore">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="index.html">首頁</a>
+    <a href="learn.html">學習路線</a>
+    <a href="explore.html" aria-current="page">知識庫</a>
+    <a href="lab.html">互動實驗</a>
+    <a href="sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="sidenav drawer-only" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="index.html">首頁</a></li>
+<li><a href="learn.html">學習路線</a></li>
+<li><a href="explore.html">知識庫</a></li>
+<li><a href="lab.html">互動實驗</a></li>
+<li><a href="sources.html">來源</a></li>
+<li><a href="search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access" open><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons" open><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice" open><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<main id="main" tabindex="-1" class="explore">
+<header class="page-head"><div class="container"><h1>知識庫</h1><p class="lede">依分類瀏覽課程單元與概念頁。概念頁把多篇文章都會用到的子題獨立出來，例如 Model Binding。</p></div></header>
+<div class="container">
+<div class="explore-tools" data-requires-js><label class="visually-hidden" for="kb-filter">篩選文章</label><input id="kb-filter" type="search" placeholder="輸入關鍵字篩選，例如 Controller" autocomplete="off"><div class="filter-group" role="group" aria-label="文章類型"><button type="button" class="filter-btn" data-kind="all" aria-pressed="true">全部</button><button type="button" class="filter-btn" data-kind="lesson" aria-pressed="false">課程單元</button><button type="button" class="filter-btn" data-kind="concept" aria-pressed="false">概念頁</button></div><p class="stats-note" id="kb-count" role="status" aria-live="polite">共 37 篇</p></div><p class="empty-state kb-empty" id="kb-empty" hidden><strong>沒有符合的文章</strong>請換個關鍵字，或切回「全部」。</p>
+<section class="kb-section t-oop" id="cat-oop" aria-labelledby="cat-h-oop"><div class="kb-section-head"><h2 id="cat-h-oop"><span class="dot" aria-hidden="true"></span> 物件導向基礎</h2><p>類別、物件、封裝、繼承、多型與物件協作：MVC 之前必須先懂的語言基礎。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="O01 物件導向入門 從「資料和函式分開放」的程序式寫法出發，理解物件導向為什麼把資料與行為包在一起，以及類別與物件的差別。 oop class object guestbook"><p class="kb-id">課程單元 O01</p><h3><a href="lessons/O01.html">物件導向入門</a></h3><p class="kb-sum">從「資料和函式分開放」的程序式寫法出發，理解物件導向為什麼把資料與行為包在一起，以及類別與物件的差別。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="O02 類別與物件 拆解一個 C# 類別的組成：欄位、屬性、方法、建構式與 this，並把 Guestbook 留言寫成第一個完整的純 C# 類別。 oop class constructor property guestbook"><p class="kb-id">課程單元 O02</p><h3><a href="lessons/O02.html">類別與物件</a></h3><p class="kb-sum">拆解一個 C# 類別的組成：欄位、屬性、方法、建構式與 this，並把 Guestbook 留言寫成第一個完整的純 C# 類別。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="O03 封裝與抽象 用存取修飾詞與屬性讓物件自己守住規則（封裝），再用介面描述「能做什麼」而不暴露「怎麼做」（抽象）。 oop encapsulation abstraction interface validation guestbook"><p class="kb-id">課程單元 O03</p><h3><a href="lessons/O03.html">封裝與抽象</a></h3><p class="kb-sum">用存取修飾詞與屬性讓物件自己守住規則（封裝），再用介面描述「能做什麼」而不暴露「怎麼做」（抽象）。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="O04 繼承與多型 用 is-a 關係理解繼承，用 virtual / override 與介面實作理解多型，並看清 override 與 new（隱藏）的差別。 oop inheritance polymorphism virtual override interface"><p class="kb-id">課程單元 O04</p><h3><a href="lessons/O04.html">繼承與多型</a></h3><p class="kb-sum">用 is-a 關係理解繼承，用 virtual / override 與介面實作理解多型，並看清 override 與 new（隱藏）的差別。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="O05 物件協作 物件如何合作完成一件事：has-a 與組合、依賴、耦合與內聚；把 Guestbook 拆成 Guestbooks、GuestbookService 與儲存介面。 oop composition dependency coupling cohesion guestbook"><p class="kb-id">課程單元 O05</p><h3><a href="lessons/O05.html">物件協作</a></h3><p class="kb-sum">物件如何合作完成一件事：has-a 與組合、依賴、耦合與內聚；把 Guestbook 拆成 Guestbooks、GuestbookService 與儲存介面。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-class-object 類別、物件與實例 類別是型別的藍圖，物件是依藍圖建立在記憶體中的實例；變數存的是指向物件的參考。 oop class object"><p class="kb-id">概念頁</p><h3><a href="lessons/K-class-object.html">類別、物件與實例</a></h3><p class="kb-sum">類別是型別的藍圖，物件是依藍圖建立在記憶體中的實例；變數存的是指向物件的參考。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-composition 組合（has-a） 組合是以欄位持有其他物件並把工作委派給它；比繼承鬆散，被持有的物件可以替換。 oop composition dependency"><p class="kb-id">概念頁</p><h3><a href="lessons/K-composition.html">組合（has-a）</a></h3><p class="kb-sum">組合是以欄位持有其他物件並把工作委派給它；比繼承鬆散，被持有的物件可以替換。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-constructor 建構式 建構式在 new 時自動執行，負責讓物件一出生就處於合法狀態；可多載、可用 this() 與 base() 鏈結。 oop constructor"><p class="kb-id">概念頁</p><h3><a href="lessons/K-constructor.html">建構式</a></h3><p class="kb-sum">建構式在 new 時自動執行，負責讓物件一出生就處於合法狀態；可多載、可用 this() 與 base() 鏈結。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-coupling-cohesion 內聚與耦合 耦合是模組之間相互依賴的程度，內聚是模組內部各元素彼此關聯的強度；目標是健康的高內聚、低耦合。本頁並列軟體工程知識體系與教學來源的說法。 oop coupling cohesion design"><p class="kb-id">概念頁</p><h3><a href="lessons/K-coupling-cohesion.html">內聚與耦合</a></h3><p class="kb-sum">耦合是模組之間相互依賴的程度，內聚是模組內部各元素彼此關聯的強度；目標是健康的高內聚、低耦合。本頁並列軟體工程知識體系與教學來源的說法。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-encapsulation 封裝 封裝是隱藏內部狀態、只透過公開成員存取，目的在於讓物件自己守住規則；它不等於把所有成員設成 private。 oop encapsulation validation"><p class="kb-id">概念頁</p><h3><a href="lessons/K-encapsulation.html">封裝</a></h3><p class="kb-sum">封裝是隱藏內部狀態、只透過公開成員存取，目的在於讓物件自己守住規則；它不等於把所有成員設成 private。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-interface 介面 介面是一份「能做什麼」的契約；呼叫端依賴介面而非具體類別，實作就可以替換。C# 7.3 的介面成員沒有實作內容。 oop interface abstraction"><p class="kb-id">概念頁</p><h3><a href="lessons/K-interface.html">介面</a></h3><p class="kb-sum">介面是一份「能做什麼」的契約；呼叫端依賴介面而非具體類別，實作就可以替換。C# 7.3 的介面成員沒有實作內容。</p></article>
+</div></section>
+<section class="kb-section t-web" id="cat-web" aria-labelledby="cat-h-web"><div class="kb-section-head"><h2 id="cat-h-web"><span class="dot" aria-hidden="true"></span> Web 基礎</h2><p>HTTP、Request / Response、GET / POST，以及程式為什麼需要分層與關注點分離。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="W01 Web 基礎 瀏覽器與伺服器如何對話：Client/Server、HTTP 請求與回應、URL、GET 與 POST，以及表單資料如何以 name=value 送出。 web http url get post form"><p class="kb-id">課程單元 W01</p><h3><a href="lessons/W01.html">Web 基礎</a></h3><p class="kb-sum">瀏覽器與伺服器如何對話：Client/Server、HTTP 請求與回應、URL、GET 與 POST，以及表單資料如何以 name=value 送出。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="W02 為何需要架構 從一個把 SQL、規則與 HTML 全部寫在一起的留言板出發，看出混雜程式碼的問題，理解關注點分離，並回答「為什麼需要 MVC、不用 MVC 能不能建網站」。 web architecture separation-of-concerns refactoring guestbook"><p class="kb-id">課程單元 W02</p><h3><a href="lessons/W02.html">為何需要架構</a></h3><p class="kb-sum">從一個把 SQL、規則與 HTML 全部寫在一起的留言板出發，看出混雜程式碼的問題，理解關注點分離，並回答「為什麼需要 MVC、不用 MVC 能不能建網站」。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-http-request-response HTTP 請求與回應 瀏覽器送出 request、伺服器回傳 response；兩者都是獨立的訊息，HTTP 本身無狀態。 web http"><p class="kb-id">概念頁</p><h3><a href="lessons/K-http-request-response.html">HTTP 請求與回應</a></h3><p class="kb-sum">瀏覽器送出 request、伺服器回傳 response；兩者都是獨立的訊息，HTTP 本身無狀態。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-separation-of-concerns 關注點分離（SoC） 依職責拆分程式，讓每段程式只關心一件事；它是 OOP 職責拆分、MVC 與分層架構共同的出發點。 architecture separation-of-concerns oop mvc"><p class="kb-id">概念頁</p><h3><a href="lessons/K-separation-of-concerns.html">關注點分離（SoC）</a></h3><p class="kb-sum">依職責拆分程式，讓每段程式只關心一件事；它是 OOP 職責拆分、MVC 與分層架構共同的出發點。</p></article>
+</div></section>
+<section class="kb-section t-mvc" id="cat-mvc" aria-labelledby="cat-h-mvc"><div class="kb-section-head"><h2 id="cat-h-mvc"><span class="dot" aria-hidden="true"></span> ASP.NET MVC 5</h2><p>Routing、Controller、Model Binding、View、PartialView 與 AJAX：ASP.NET MVC 5 的核心。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="M01 MVC 概念 Model、View、Controller 各自負責什麼、彼此如何依賴，以及 MVC 與 OOP、三層式架構的關係；把 W02 的混雜留言板拆成 MVC 的骨架。 mvc architecture separation-of-concerns guestbook"><p class="kb-id">課程單元 M01</p><h3><a href="lessons/M01.html">MVC 概念</a></h3><p class="kb-sum">Model、View、Controller 各自負責什麼、彼此如何依賴，以及 MVC 與 OOP、三層式架構的關係；把 W02 的混雜留言板拆成 MVC 的骨架。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="M02 請求生命週期 一個請求從網址到 HTML 的完整旅程：Routing 找到 Controller 與 Action、框架建立 Controller、參數繫結、Action 回傳 ActionResult、框架執行結果並產生回應。 mvc routing controller action actionresult view"><p class="kb-id">課程單元 M02</p><h3><a href="lessons/M02.html">請求生命週期</a></h3><p class="kb-sum">一個請求從網址到 HTML 的完整旅程：Routing 找到 Controller 與 Action、框架建立 Controller、參數繫結、Action 回傳 ActionResult、框架執行結果並產生回應。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="M03 Model 深入 「Model」在不同語境指不同東西：Domain Model、Entity、ViewModel、Service、資料存取。本單元逐一區分，並把 Guestbook 拆成 Entity、ViewModel 與 Service。 mvc model entity viewmodel service repository guestbook"><p class="kb-id">課程單元 M03</p><h3><a href="lessons/M03.html">Model 深入</a></h3><p class="kb-sum">「Model」在不同語境指不同東西：Domain Model、Entity、ViewModel、Service、資料存取。本單元逐一區分，並把 Guestbook 拆成 Entity、ViewModel 與 Service。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="M04 Controller 深入 GET 與 POST 兩個 Edit 方法如何分工；Action 參數從哪裡來；Model Binding、ModelState、Bind、CSRF 防護與 PRG（RedirectToAction）如何組成一個安全的表單流程。 mvc controller get post model-binding modelstate bind prg csrf guestbook"><p class="kb-id">課程單元 M04</p><h3><a href="lessons/M04.html">Controller 深入</a></h3><p class="kb-sum">GET 與 POST 兩個 Edit 方法如何分工；Action 參數從哪裡來；Model Binding、ModelState、Bind、CSRF 防護與 PRG（RedirectToAction）如何組成一個安全的表單流程。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="M05 View 深入 Razor 語法、@model 強型別 View、ViewBag 與 ViewData、Layout 與 _ViewStart、HTML Helper、Partial View，以及「View 能不能直接操作資料庫」。 mvc view razor layout partial-view viewbag html-helper guestbook"><p class="kb-id">課程單元 M05</p><h3><a href="lessons/M05.html">View 深入</a></h3><p class="kb-sum">Razor 語法、@model 強型別 View、ViewBag 與 ViewData、Layout 與 _ViewStart、HTML Helper、Partial View，以及「View 能不能直接操作資料庫」。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="M06 非同步更新 AJAX 讓頁面不重新載入就和伺服器交換資料；MVC 5 可以回傳 PartialViewResult（HTML 片段）或 JSON。本單元也釐清傳統 MVC、SPA 與 SSR 的差別。 mvc ajax partial-view json spa ssr guestbook"><p class="kb-id">課程單元 M06</p><h3><a href="lessons/M06.html">非同步更新</a></h3><p class="kb-sum">AJAX 讓頁面不重新載入就和伺服器交換資料；MVC 5 可以回傳 PartialViewResult（HTML 片段）或 JSON。本單元也釐清傳統 MVC、SPA 與 SSR 的差別。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-bind-overposting Bind 與 overposting Overposting 是攻擊者多送表單上沒有的欄位，讓 Model Binding 改到不該改的屬性；MVC 5 可用 Bind(Include=...) 限制，本課程主線改用 ViewModel。 mvc security bind overposting viewmodel"><p class="kb-id">概念頁</p><h3><a href="lessons/K-bind-overposting.html">Bind 與 overposting</a></h3><p class="kb-sum">Overposting 是攻擊者多送表單上沒有的欄位，讓 Model Binding 改到不該改的屬性；MVC 5 可用 Bind(Include=...) 限制，本課程主線改用 ViewModel。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-csrf-antiforgery CSRF 與 AntiForgeryToken CSRF 利用瀏覽器自動附上 cookie 的特性偽造請求；MVC 5 以 @Html.AntiForgeryToken() 與 [ValidateAntiForgeryToken] 比對兩個 token 來防禦。 mvc security csrf antiforgery"><p class="kb-id">概念頁</p><h3><a href="lessons/K-csrf-antiforgery.html">CSRF 與 AntiForgeryToken</a></h3><p class="kb-sum">CSRF 利用瀏覽器自動附上 cookie 的特性偽造請求；MVC 5 以 @Html.AntiForgeryToken() 與 [ValidateAntiForgeryToken] 比對兩個 token 來防禦。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-model-binding Model Binding（模型繫結） 框架在呼叫 Action 之前，依名稱把路由、查詢字串與表單的值轉成參數或物件；它不會查詢資料庫。 mvc model-binding form"><p class="kb-id">概念頁</p><h3><a href="lessons/K-model-binding.html">Model Binding（模型繫結）</a></h3><p class="kb-sum">框架在呼叫 Action 之前，依名稱把路由、查詢字串與表單的值轉成參數或物件；它不會查詢資料庫。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-model-entity-viewmodel Model、Entity、ViewModel、Service、Repository 五個常被混用的名詞：MVC 的 Model 是一個區域；Entity 對應資料表；ViewModel 對應畫面；Service 封裝使用情境；Repository 封裝資料存取，是可選的模式。 mvc model entity viewmodel service repository"><p class="kb-id">概念頁</p><h3><a href="lessons/K-model-entity-viewmodel.html">Model、Entity、ViewModel、Service、Repository</a></h3><p class="kb-sum">五個常被混用的名詞：MVC 的 Model 是一個區域；Entity 對應資料表；ViewModel 對應畫面；Service 封裝使用情境；Repository 封裝資料存取，是可選的模式。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-modelstate-validation ModelState 與伺服端驗證 DataAnnotations 宣告規則，繫結時檢查並把錯誤寫入 ModelState；Action 以 ModelState.IsValid 決定重新顯示表單或繼續處理。本頁並列官方教學對「驗證何時發生」的兩種描述。 mvc validation modelstate dataannotations"><p class="kb-id">概念頁</p><h3><a href="lessons/K-modelstate-validation.html">ModelState 與伺服端驗證</a></h3><p class="kb-sum">DataAnnotations 宣告規則，繫結時檢查並把錯誤寫入 ModelState；Action 以 ModelState.IsValid 決定重新顯示表單或繼續處理。本頁並列官方教學對「驗證何時發生」的兩種描述。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-partialview-ajax PartialView 與 AJAX Partial View 是伺服器端產生 HTML 片段的範本；AJAX 是瀏覽器端 JavaScript 發出請求的方式。PartialView 不會自行發送 AJAX。 mvc partial-view ajax"><p class="kb-id">概念頁</p><h3><a href="lessons/K-partialview-ajax.html">PartialView 與 AJAX</a></h3><p class="kb-sum">Partial View 是伺服器端產生 HTML 片段的範本；AJAX 是瀏覽器端 JavaScript 發出請求的方式。PartialView 不會自行發送 AJAX。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-prg-redirecttoaction RedirectToAction 與 PRG RedirectToAction 回傳「重新導向」結果，讓瀏覽器自己再送一次 GET；POST 成功後重新導向（Post/Redirect/Get）可避免重新整理時重送表單。 mvc redirect prg http"><p class="kb-id">概念頁</p><h3><a href="lessons/K-prg-redirecttoaction.html">RedirectToAction 與 PRG</a></h3><p class="kb-sum">RedirectToAction 回傳「重新導向」結果，讓瀏覽器自己再送一次 GET；POST 成功後重新導向（Post/Redirect/Get）可避免重新整理時重送表單。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-razor Razor 語法 Razor 是在 HTML 中以 @ 嵌入 C# 的伺服端範本語法；它在伺服器執行，瀏覽器只收到產生的 HTML。 mvc view razor html"><p class="kb-id">概念頁</p><h3><a href="lessons/K-razor.html">Razor 語法</a></h3><p class="kb-sum">Razor 是在 HTML 中以 @ 嵌入 C# 的伺服端範本語法；它在伺服器執行，瀏覽器只收到產生的 HTML。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-routing Routing（路由） Routing 依 URL 樣式決定由哪個 Controller 的哪個 Action 處理請求；MVC 5 的預設樣式是 {controller}/{action}/{id}。 mvc routing http"><p class="kb-id">概念頁</p><h3><a href="lessons/K-routing.html">Routing（路由）</a></h3><p class="kb-sum">Routing 依 URL 樣式決定由哪個 Controller 的哪個 Action 處理請求；MVC 5 的預設樣式是 {controller}/{action}/{id}。</p></article>
+</div></section>
+<section class="kb-section t-data-access" id="cat-data-access" aria-labelledby="cat-h-data-access"><div class="kb-section-head"><h2 id="cat-h-data-access"><span class="dot" aria-hidden="true"></span> 資料存取（EF6）</h2><p>DbContext、DbSet、LINQ、變更追蹤與 SaveChanges：用 EF6 存取 SQL Server。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="D01 資料存取（Entity Framework 6） 用 EF6 的 DbContext 與 DbSet 存取資料：查詢何時真正執行、變更追蹤如何運作、為什麼要 SaveChanges 才寫入，以及 Code First 與 Database First 的差異。 data-access ef6 dbcontext dbset linq change-tracking code-first database-first guestbook"><p class="kb-id">課程單元 D01</p><h3><a href="lessons/D01.html">資料存取（Entity Framework 6）</a></h3><p class="kb-sum">用 EF6 的 DbContext 與 DbSet 存取資料：查詢何時真正執行、變更追蹤如何運作、為什麼要 SaveChanges 才寫入，以及 Code First 與 Database First 的差異。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-code-first-vs-database-first Code First 與 Database First EF6 建立模型的兩種工作流程：Code First 先寫 C# 類別再產生資料庫；Database First 從既有資料庫反向產生 EDMX 模型與類別。本網站以 Code First 為主要實作教學，並保留 Database First 的對照。 data-access ef6 code-first database-first edmx migrations"><p class="kb-id">概念頁</p><h3><a href="lessons/K-code-first-vs-database-first.html">Code First 與 Database First</a></h3><p class="kb-sum">EF6 建立模型的兩種工作流程：Code First 先寫 C# 類別再產生資料庫；Database First 從既有資料庫反向產生 EDMX 模型與類別。本網站以 Code First 為主要實作教學，並保留 Database First 的對照。</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-dbcontext-change-tracking DbContext 與變更追蹤 DbContext 只追蹤查出或加入的實體，記錄它們的狀態；SaveChanges 時才依狀態寫入資料庫。追蹤不等於已寫入。 data-access ef6 dbcontext change-tracking savechanges"><p class="kb-id">概念頁</p><h3><a href="lessons/K-dbcontext-change-tracking.html">DbContext 與變更追蹤</a></h3><p class="kb-sum">DbContext 只追蹤查出或加入的實體，記錄它們的狀態；SaveChanges 時才依狀態寫入資料庫。追蹤不等於已寫入。</p></article>
+</div></section>
+<section class="kb-section t-comparisons" id="cat-comparisons" aria-labelledby="cat-h-comparisons"><div class="kb-section-head"><h2 id="cat-h-comparisons"><span class="dot" aria-hidden="true"></span> 架構比較</h2><p>MVC 與三層式架構、MVC 5 與 ASP.NET Core MVC 的差異與界線。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="C01 架構比較 區分三組常被混為一談的概念：MVC 與三層式架構（N-Layer）、layer 與 tier、ASP.NET MVC 5 與 ASP.NET Core MVC（以及 EF6 與 EF Core）。回答「MVC 是否等於三層式架構？」 comparisons architecture mvc n-layer layer tier aspnet-core ef-core"><p class="kb-id">課程單元 C01</p><h3><a href="lessons/C01.html">架構比較</a></h3><p class="kb-sum">區分三組常被混為一談的概念：MVC 與三層式架構（N-Layer）、layer 與 tier、ASP.NET MVC 5 與 ASP.NET Core MVC（以及 EF6 與 EF Core）。回答「MVC 是否等於三層式架構？」</p></article>
+<article class="kb-card" data-kind="concept" data-search="K-mvc-vs-three-tier MVC 與三層式架構 MVC 是職責分離模式，主要組織「請求處理與畫面」；三層式架構（UI / BLL / DAL）是整個應用程式的邏輯分層；三階層部署（tier）是實體部署。三者不相等，但可以同時存在。 comparisons architecture mvc n-layer layer tier"><p class="kb-id">概念頁</p><h3><a href="lessons/K-mvc-vs-three-tier.html">MVC 與三層式架構</a></h3><p class="kb-sum">MVC 是職責分離模式，主要組織「請求處理與畫面」；三層式架構（UI / BLL / DAL）是整個應用程式的邏輯分層；三階層部署（tier）是實體部署。三者不相等，但可以同時存在。</p></article>
+</div></section>
+<section class="kb-section t-practice" id="cat-practice" aria-labelledby="cat-h-practice"><div class="kb-section-head"><h2 id="cat-h-practice"><span class="dot" aria-hidden="true"></span> 實作與評量</h2><p>以 Guestbook 留言板串起 CRUD、驗證與安全性，並以情境題綜合評量。</p></div>
+<div class="kb-grid">
+<article class="kb-card" data-kind="lesson" data-search="P01 留言板實作 把前面各單元的 Guestbook 片段組成完整的 CRUD 與回覆功能，逐項檢查伺服端驗證、授權、overposting、CSRF、輸出編碼與 SQL injection，並對照 Phase 3 實際建置與測試的結果。 practice guestbook crud security mvc5 ef6"><p class="kb-id">課程單元 P01</p><h3><a href="lessons/P01.html">留言板實作</a></h3><p class="kb-sum">把前面各單元的 Guestbook 片段組成完整的 CRUD 與回覆功能，逐項檢查伺服端驗證、授權、overposting、CSRF、輸出編碼與 SQL injection，並對照 Phase 3 實際建置與測試的結果。</p></article>
+<article class="kb-card" data-kind="lesson" data-search="P02 綜合評量 以 Guestbook 為情境的綜合練習：追蹤一次請求的資料流、找出程式碼中的錯誤、把混雜的 Action 重構成分層寫法，以及判斷架構情境題。每題附參考解答與對應單元。 practice assessment guestbook data-flow debugging refactoring"><p class="kb-id">課程單元 P02</p><h3><a href="lessons/P02.html">綜合評量</a></h3><p class="kb-sum">以 Guestbook 為情境的綜合練習：追蹤一次請求的資料流、找出程式碼中的錯誤、把混雜的 Action 重構成分層寫法，以及判斷架構情境題。每題附參考解答與對應單元。</p></article>
+</div></section>
+<section class="graph-entry" id="graph" aria-labelledby="graph-entry-title"><div><h2 id="graph-entry-title">知識關聯圖</h2></div><div><p class="status-line"><strong>規劃中</strong><span>互動式的關聯圖還不能使用。每篇文章底部的「知識關聯」已列出先修、相關與引用它的頁面。</span></p><p><a class="text-link" href="assets/graph.json">下載關聯圖資料（JSON，101 個節點）</a></p></div></section>
+</div></main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="learn.html">學習路線</a></li>
+        <li><a href="explore.html">知識庫</a></li>
+        <li><a href="search.html">搜尋</a></li>
+        <li><a href="lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="sources.html">來源與授權</a></li>
+        <li><a href="sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

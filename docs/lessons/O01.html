@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>O01 物件導向入門｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="從「資料和函式分開放」的程序式寫法出發，理解物件導向為什麼把資料與行為包在一起，以及類別與物件的差別。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-oop">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html" aria-current="page"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-oop">物件導向基礎</a></li><li><span aria-current="page">物件導向入門</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">O01</span></p>
+<h1><span class="visually-hidden">O01 </span>物件導向入門</h1>
+<p class="summary">從「資料和函式分開放」的程序式寫法出發，理解物件導向為什麼把資料與行為包在一起，以及類別與物件的差別。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>C# 7.3 / .NET Framework 4.8</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 3 / 3</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例同一個留言功能的兩種寫法">範例：同一個留言功能的兩種寫法</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>讀完本單元，你應該能夠：</p>
+<ol>
+<li>用自己的話說出程序式（procedural）與物件導向（Object-Oriented Programming，OOP）寫法的差別。</li>
+<li>區分類別（class）與物件（object），並說出「實例化（instantiation）」是什麼。</li>
+<li>看懂一段 C# 程式碼中，物件在哪一行被建立、方法由誰呼叫。</li>
+<li>知道物件導向的四個原則（抽象、封裝、繼承、多型）分別會在哪個單元學到。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>會寫基本的 C# 或任一程式語言：變數、<code>if</code>、迴圈、函式（方法）呼叫與回傳值。</li>
+<li>不需要任何物件導向經驗。本單元會從零開始說明。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>想像你要寫一個留言板（Guestbook）。每一則留言有「留言者名稱」和「內容」，還有一些規則，例如「內容不能是空的」。</p>
+<p><strong>程序式的想法</strong>像一張待辦清單：資料放在一堆變數或陣列裡，處理資料的函式放在另一邊。要顯示留言時，就把名稱和內容當參數傳給 <code>PrintMessage(name, content)</code>。資料和規則分開放，誰都可以改資料。</p>
+<p><strong>物件導向的想法</strong>是把「一則留言」當成一個東西：它自己帶著名稱與內容，也自己知道怎麼產生預覽文字、怎麼檢查內容是否合法。程式的其他部分不必知道細節，只要請這則留言「把預覽給我」。</p>
+<p><strong>比喻：設計圖與房子。</strong> 類別像建築設計圖，規定房子有幾個房間、門開在哪裡；物件是照設計圖蓋出來的一棟棟房子。同一張設計圖可以蓋很多棟，每棟住著不同的人（各自的資料）。<a href="../sources.html#S02-01" class="cite">[S02-01]</a></p>
+<blockquote>
+<p>比喻的限制：房子蓋好就不會動，但物件除了資料，還有「行為」（方法）可以被呼叫；而且設計圖本身在 C# 裡也可以有一些「屬於設計圖、不屬於任何一棟房子」的成員（static 成員），這點在比喻中看不出來，O02 會再說明。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>類別（class）</strong>：一種型別的定義，像藍圖一樣規定這個型別「有哪些資料、能做哪些事」。C# 的型別定義（class、struct 等）都扮演藍圖的角色。<a href="../sources.html#MS13" class="cite">[MS13]</a>（MS13 也列出 record，但 record 是 C# 9 才有的語法，本課程使用的 C# 7.3 不支援。）</li>
+<li><strong>物件（object）</strong>：依照藍圖在記憶體中配置並設定好的一塊資料。<a href="../sources.html#MS13" class="cite">[MS13]</a> 一個物件也稱為該類別的一個<strong>實例（instance）</strong>。</li>
+<li><strong>實例化（instantiation）</strong>：從類別建立物件的動作，C# 使用 <code>new</code> 關鍵字。<a href="../sources.html#S02-01" class="cite">[S02-01]</a></li>
+<li><strong>成員（member）</strong>：類別裡宣告的東西，例如欄位（field）、屬性（property）、方法（method）、建構式（constructor）。C# 沒有全域變數或全域函式，連程式進入點 <code>Main</code> 也要寫在類別裡。<a href="../sources.html#MS13" class="cite">[MS13]</a></li>
+<li><strong>物件導向的四個原則</strong>：抽象（abstraction）、封裝（encapsulation）、繼承（inheritance）、多型（polymorphism）。<a href="../sources.html#MS12" class="cite">[MS12]</a> 本課程依序在 O03（封裝與抽象）、O04（繼承與多型）介紹。</li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>程序式寫法在小程式裡完全可行；問題出在程式變大以後：</p>
+<ol>
+<li><strong>資料散落</strong>：留言的名稱、內容、時間如果放在三個平行陣列，新增一個欄位就要改所有用到陣列的地方，而且很容易對錯索引。</li>
+<li><strong>規則重複</strong>：「內容不能是空的」如果寫在每個用到內容的函式裡，改規則時要找遍全部程式碼。</li>
+<li><strong>誰都能改資料</strong>：資料是公開的變數，任何一段程式都可能把它改壞，出錯時很難追。</li>
+</ol>
+<p>物件導向讓「資料」和「守護這份資料的規則」待在同一個地方。後續的 MVC（M01）也是在這種「把職責放到對的地方」的思考上建立的，但 MVC 本身並不要求一定要用 OOP，兩者是不同層次的概念（見 <a href="../lessons/M01.html#%E5%B8%B8%E8%A6%8B%E8%AA%A4%E8%A7%A3">M01 常見誤解</a>）。</p>
+<p>本系列教學來源也是從公司新人訓練的整理出發，強調先理解物件導向的「為什麼」再學語法。<a href="../sources.html#S02" class="cite">[S02]</a></p>
+</section>
+<section>
+<h2 id="範例同一個留言功能的兩種寫法">範例：同一個留言功能的兩種寫法<a class="anchor" href="#範例同一個留言功能的兩種寫法" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以下為自製範例（SELF），沿用全課程的 Guestbook 案例。類別名稱 <code>Guestbooks</code> 依課程統一命名（AGENTS §7），一個 <code>Guestbooks</code> 物件代表<strong>一則</strong>留言。</p>
+<p><strong>寫法 A：程序式</strong></p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">ProceduralGuestbook.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：程序式寫法（資料與函式分開）</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">class</span> <span class="tok-type">ProceduralGuestbook</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">string</span> <span class="tok-type">MakePreview</span>(<span class="tok-keyword">string</span> name, <span class="tok-keyword">string</span> content)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (content.<span class="tok-type">Length</span> &gt; <span class="tok-number">10</span>)</span><span class="line">        {</span><span class="line">            content = content.<span class="tok-type">Substring</span>(<span class="tok-number">0</span>, <span class="tok-number">10</span>) + <span class="tok-string">"…"</span>;</span><span class="line">        }</span><span class="line">        <span class="tok-keyword">return</span> name + <span class="tok-string">"："</span> + content;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-type">Main</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">string</span>[] names = { <span class="tok-string">"小明"</span>, <span class="tok-string">"小華"</span> };</span><span class="line">        <span class="tok-keyword">string</span>[] contents = { <span class="tok-string">"大家好，這是我的第一則留言！"</span>, <span class="tok-string">"Hi"</span> };</span><span class="line"></span><span class="line">        <span class="tok-keyword">for</span> (<span class="tok-keyword">int</span> i = <span class="tok-number">0</span>; i &lt; names.<span class="tok-type">Length</span>; i++)</span><span class="line">        {</span><span class="line">            <span class="tok-type">Console</span>.<span class="tok-type">WriteLine</span>(<span class="tok-type">MakePreview</span>(names[i], contents[i]));</span><span class="line">        }</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O01/ProceduralGuestbook.cs#O01-procedural</code></figcaption></figure>
+<p><strong>寫法 B：物件導向</strong></p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">OopGuestbook.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：物件導向寫法（資料與行為放在同一個類別）</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>;</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">Guestbooks</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">Name</span>;      <span class="tok-comment">// 欄位：留言者名稱（O03 會改成屬性並加上保護）</span></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">Content</span>;   <span class="tok-comment">// 欄位：留言內容</span></span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">MakePreview</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">string</span> text = <span class="tok-type">Content</span>.<span class="tok-type">Length</span> &gt; <span class="tok-number">10</span> ? <span class="tok-type">Content</span>.<span class="tok-type">Substring</span>(<span class="tok-number">0</span>, <span class="tok-number">10</span>) + <span class="tok-string">"…"</span> : <span class="tok-type">Content</span>;</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">Name</span> + <span class="tok-string">"："</span> + text;</span><span class="line">    }</span><span class="line">}</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">class</span> <span class="tok-type">Program</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-type">Main</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-type">Guestbooks</span> first = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span>();   <span class="tok-comment">// 實例化：建立第一個物件</span></span><span class="line">        first.<span class="tok-type">Name</span> = <span class="tok-string">"小明"</span>;</span><span class="line">        first.<span class="tok-type">Content</span> = <span class="tok-string">"大家好，這是我的第一則留言！"</span>;</span><span class="line"></span><span class="line">        <span class="tok-type">Guestbooks</span> second = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span>();  <span class="tok-comment">// 同一個類別，再建立另一個物件</span></span><span class="line">        second.<span class="tok-type">Name</span> = <span class="tok-string">"小華"</span>;</span><span class="line">        second.<span class="tok-type">Content</span> = <span class="tok-string">"Hi"</span>;</span><span class="line"></span><span class="line">        <span class="tok-type">Console</span>.<span class="tok-type">WriteLine</span>(first.<span class="tok-type">MakePreview</span>());</span><span class="line">        <span class="tok-type">Console</span>.<span class="tok-type">WriteLine</span>(second.<span class="tok-type">MakePreview</span>());</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O01/OopGuestbook.cs#O01-oop</code></figcaption></figure>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以寫法 B 為例，依執行順序追蹤：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>程式碼</th>
+<th>發生了什麼</th>
+<th>由誰負責</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Main()</code> 開始</td>
+<td>.NET 執行環境呼叫程式進入點 <code>Main</code></td>
+<td>執行環境（框架）</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>new Guestbooks()</code></td>
+<td>在記憶體配置一個新物件，欄位先是預設值（<code>string</code> 為 <code>null</code>），把物件的參考存進變數 <code>first</code></td>
+<td>開發者寫 <code>new</code>，配置記憶體由執行環境完成</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>first.Name = &quot;小明&quot;</code></td>
+<td>修改 <code>first</code> 這個物件自己的 <code>Name</code> 欄位</td>
+<td>開發者</td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>new Guestbooks()</code> 第二次</td>
+<td>建立<strong>另一個</strong>物件，存進 <code>second</code>；它和 <code>first</code> 的資料互不影響</td>
+<td>開發者</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>first.MakePreview()</code></td>
+<td><code>Main</code> 呼叫 <code>first</code> 的方法；方法內的 <code>Name</code>、<code>Content</code> 指的是 <code>first</code> 自己的資料</td>
+<td>開發者寫呼叫；方法本體也是開發者寫的</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>return Name + &quot;：&quot; + text</code></td>
+<td>回傳字串給呼叫者（<code>Main</code>）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>7</td>
+<td><code>Console.WriteLine(...)</code></td>
+<td><code>Main</code> 把回傳值交給 <code>Console.WriteLine</code> 印出</td>
+<td>.NET 類別庫</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>重點：</p>
+<ul>
+<li><strong>物件在哪裡建立？</strong> 第 2、4 步的 <code>new</code>。</li>
+<li><strong>資料從哪裡來？</strong> 這個例子是 <code>Main</code> 直接寫死；到 MVC 單元，資料會改從使用者送出的表單來（M04）。</li>
+<li><strong>資料何時改變？</strong> 第 3 步指定欄位時。注意寫法 B 的欄位是 <code>public</code>，任何人都能改，O03 會說明為什麼要改用屬性與封裝。</li>
+<li><strong>方法由誰呼叫？</strong> <code>Main</code> 呼叫 <code>first.MakePreview()</code>；呼叫時必須透過某個物件（<code>first.</code>），方法才知道要用哪一份資料。</li>
+</ul>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「有寫 class 就是物件導向。」</strong> 寫法 A 也有 <code>class</code>，但它把所有東西寫成 <code>static</code> 方法，資料仍然由呼叫者傳來傳去。物件導向的重點是讓物件「擁有」資料並負責自己的規則，而不只是語法上有沒有 class。</li>
+<li><strong>「類別就是物件。」</strong> 類別是藍圖，物件是依藍圖建立的實例。<code>Guestbooks</code> 是類別，<code>first</code>、<code>second</code> 才是物件。<a href="../sources.html#S02-01" class="cite">[S02-01]</a></li>
+<li><strong>「物件導向一定比程序式好。」</strong> 小型腳本用程序式更直接。物件導向的好處在程式變大、需求常改時才明顯。這是工程取捨，不是對錯。</li>
+<li><strong>「MVC 一定要用物件導向。」</strong> MVC 是職責分離的模式，不要求一定用 OOP；只是 ASP.NET MVC 5 以 C# 撰寫，所以實務上會大量使用類別。詳見 M01。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：下列程式執行後印出什麼？</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">OopGuestbook.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-type">Guestbooks</span> a = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span>();</span><span class="line">a.<span class="tok-type">Name</span> = <span class="tok-string">"A"</span>;</span><span class="line">a.<span class="tok-type">Content</span> = <span class="tok-string">"1234567890123"</span>;</span><span class="line"><span class="tok-type">Guestbooks</span> b = a;</span><span class="line">b.<span class="tok-type">Name</span> = <span class="tok-string">"B"</span>;</span><span class="line"><span class="tok-type">Console</span>.<span class="tok-type">WriteLine</span>(a.<span class="tok-type">MakePreview</span>());</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O01/OopGuestbook.cs#O01-alias</code></figcaption></figure>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：印出 <code>B：1234567890…</code>（已在 examples/oop 實際執行驗證，KV-OOP-02）。<code>Guestbooks b = a;</code> 沒有建立新物件（沒有 <code>new</code>），只是讓 <code>b</code> 也指向同一個物件，所以改 <code>b.Name</code> 就是改 <code>a</code> 指向的那個物件。內容超過 10 個字，只保留前 10 個字再加「…」。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：在寫法 A 中新增「留言時間」需要改哪些地方？在寫法 B 呢？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：寫法 A 要新增一個平行陣列、修改 <code>MakePreview</code> 的參數，以及所有呼叫 <code>MakePreview</code> 的地方。寫法 B 只要在 <code>Guestbooks</code> 類別加一個欄位，需要時在 <code>MakePreview</code> 內使用即可；呼叫端 <code>first.MakePreview()</code> 不必修改。</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：下列敘述哪一個正確？(a) 一個類別只能建立一個物件 (b) 物件是依類別配置的記憶體區塊 (c) <code>new</code> 會建立新的類別</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：(b)。一個類別可以建立任意多個物件；<code>new</code> 建立的是物件（實例），不是類別。<a href="../sources.html#MS13" class="cite">[MS13]</a></p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>程序式把資料和函式分開；物件導向把資料與操作它的行為放在同一個類別。</li>
+<li>類別是藍圖，物件是實例；<code>new</code> 負責實例化。</li>
+<li>呼叫實例方法要透過物件，方法裡使用的是該物件自己的資料。</li>
+<li>四個原則（抽象、封裝、繼承、多型）會在 O03、O04 學到。</li>
+<li>物件導向是工程取捨，也不是 MVC 的必要條件。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S02" class="cite">[S02]</a> 系列前言：說明系列的寫作背景（新人訓練筆記）與各篇主題。</li>
+<li><a href="../sources.html#S02-01" class="cite">[S02-01]</a> 類別與物件：設計圖與實體的說法、<code>new</code> 的用法。注意：原文範例有大小寫不一致、少分號的問題，本頁改寫為可讀的自製範例。</li>
+<li><a href="../sources.html#MS13" class="cite">[MS13]</a> 型別是藍圖、物件是記憶體區塊；C# 沒有全域變數與全域方法。</li>
+<li><a href="../sources.html#MS12" class="cite">[MS12]</a> 物件導向四原則的官方說法。注意：該頁程式碼使用 C# 8 以上語法，本課程只取其概念。</li>
+<li>指定來源 S01（另一篇物件導向概念文章）目前無法取得（blocked），本頁沒有引用其內容。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-class-object.html">類別與物件（概念頁）</a>：類別、物件、實例、參考的精簡定義。</li>
+<li>下一單元：<a href="../lessons/O02.html">O02 類別與物件</a>：欄位、屬性、方法、建構式。</li>
+<li>跨單元：<a href="../lessons/M01.html">M01 MVC 概念</a>：物件導向與 MVC 的關係。</li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-class-object.html">類別、物件與實例</a></li><li><a class="rel-link" href="O02.html">類別與物件</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-class-object.html">類別、物件與實例</a></li><li><a class="rel-link" href="O02.html">類別與物件</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S02">S02</a><span>菜雞與物件導向 (0): 前言</span></li><li><a class="sid" href="../sources.html#S02-01">S02-01</a><span>菜雞與物件導向 (1): 類別、物件</span></li><li><a class="sid" href="../sources.html#MS13">MS13</a><span>Classes, structs, and records - C#</span></li><li><a class="sid" href="../sources.html#MS12">MS12</a><span>Object-Oriented Programming - C#</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-next" rel="next" href="O02.html"><span class="pg-label">下一篇 →</span><span class="pg-title">類別與物件</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例同一個留言功能的兩種寫法">範例：同一個留言功能的兩種寫法</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

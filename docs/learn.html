@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>學習路線｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="From Objects to Architecture. 從物件思維，到軟體架構。：C# 物件導向到 ASP.NET MVC 5 架構的繁體中文教學。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<script src="assets/app.js" defer></script>
+</head>
+<body class="page-learn">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="index.html">首頁</a>
+    <a href="learn.html" aria-current="page">學習路線</a>
+    <a href="explore.html">知識庫</a>
+    <a href="lab.html">互動實驗</a>
+    <a href="sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="sidenav drawer-only" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="index.html">首頁</a></li>
+<li><a href="learn.html">學習路線</a></li>
+<li><a href="explore.html">知識庫</a></li>
+<li><a href="lab.html">互動實驗</a></li>
+<li><a href="sources.html">來源</a></li>
+<li><a href="search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access" open><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons" open><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice" open><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<main id="main" tabindex="-1" class="learn">
+<header class="page-head"><div class="container">
+<h1>學習路線</h1>
+<p class="lede">由上往下是建議的閱讀順序；先修關係圖則標出單元之間真正的依賴。兩者不一定相同，例如「資料存取（Entity Framework 6）」只需要先學「Model 深入」。</p>
+<ul class="page-toc"><li><a href="#reading-order">閱讀順序</a></li><li><a href="#prereq-graph">先修關係圖</a></li><li><a href="#prereq-table">單元一覽表</a></li></ul>
+</div></header>
+<section class="learn-section" id="reading-order" aria-labelledby="order-title"><div class="container">
+<h2 id="order-title" class="visually-hidden">閱讀順序</h2>
+<ol class="stages">
+<li class="stage t-oop" id="stage-01"><div class="stage-head"><span class="stage-num" aria-hidden="true">01</span><h3><span class="visually-hidden">第 1 階段：</span>物件導向基礎</h3><p>類別與物件、封裝、繼承、多型與物件協作。先學會用物件思考，才看得懂 MVC 為什麼這樣分工。</p></div><ol class="units"><li class="unit" id="unit-O01"><span class="unit-node" data-progress-slot="O01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/O01.html"><span class="unit-id">O01</span><span class="unit-title">物件導向入門</span></a><p class="unit-scope">程序式與物件導向、Class / Object</p></div></li><li class="unit" id="unit-O02"><span class="unit-node" data-progress-slot="O02" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/O02.html"><span class="unit-id">O02</span><span class="unit-title">類別與物件</span></a><p class="unit-scope">欄位、屬性、方法、建構子、實例化、this</p><p class="unit-pre">建議先學：<a href="lessons/O01.html">物件導向入門</a></p></div></li><li class="unit" id="unit-O03"><span class="unit-node" data-progress-slot="O03" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/O03.html"><span class="unit-id">O03</span><span class="unit-title">封裝與抽象</span></a><p class="unit-scope">存取修飾詞、狀態約束、介面抽象</p><p class="unit-pre">建議先學：<a href="lessons/O02.html">類別與物件</a></p></div></li><li class="unit" id="unit-O04"><span class="unit-node" data-progress-slot="O04" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/O04.html"><span class="unit-id">O04</span><span class="unit-title">繼承與多型</span></a><p class="unit-scope">is-a、virtual/override、介面實作</p><p class="unit-pre">建議先學：<a href="lessons/O03.html">封裝與抽象</a></p></div></li><li class="unit" id="unit-O05"><span class="unit-node" data-progress-slot="O05" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/O05.html"><span class="unit-id">O05</span><span class="unit-title">物件協作</span></a><p class="unit-scope">has-a、組合、依賴、耦合與內聚</p><p class="unit-pre">建議先學：<a href="lessons/O04.html">繼承與多型</a></p></div></li></ol></li>
+<li class="stage t-web" id="stage-02"><div class="stage-head"><span class="stage-num" aria-hidden="true">02</span><h3><span class="visually-hidden">第 2 階段：</span>Web 基礎</h3><p>HTTP、URL、GET / POST、Request 與 Response，以及程式為什麼需要關注點分離。</p></div><ol class="units"><li class="unit" id="unit-W01"><span class="unit-node" data-progress-slot="W01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/W01.html"><span class="unit-id">W01</span><span class="unit-title">Web 基礎</span></a><p class="unit-scope">Client/Server、HTTP、URL、GET/POST、Request/Response</p></div></li><li class="unit" id="unit-W02"><span class="unit-node" data-progress-slot="W02" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/W02.html"><span class="unit-id">W02</span><span class="unit-title">為何需要架構</span></a><p class="unit-scope">混雜程式碼的重構、關注點分離</p><p class="unit-pre">建議先學：<a href="lessons/W01.html">Web 基礎</a></p></div></li></ol></li>
+<li class="stage t-mvc" id="stage-03"><div class="stage-head"><span class="stage-num" aria-hidden="true">03</span><h3><span class="visually-hidden">第 3 階段：</span>ASP.NET MVC 5</h3><p>Routing、Controller、Action、Model Binding、Razor View、PartialView 與 AJAX：一個請求在 MVC 5 中的完整旅程。</p></div><ol class="units"><li class="unit" id="unit-M01"><span class="unit-node" data-progress-slot="M01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M01.html"><span class="unit-id">M01</span><span class="unit-title">MVC 概念</span></a><p class="unit-scope">Model/View/Controller 職責與邊界</p><p class="unit-pre">建議先學：<a href="lessons/O05.html">物件協作</a>、<a href="lessons/W02.html">為何需要架構</a></p></div></li><li class="unit" id="unit-M02"><span class="unit-node" data-progress-slot="M02" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M02.html"><span class="unit-id">M02</span><span class="unit-title">請求生命週期</span></a><p class="unit-scope">Routing、Controller、Action、ActionResult、View</p><p class="unit-pre">建議先學：<a href="lessons/M01.html">MVC 概念</a></p></div></li><li class="unit" id="unit-M03"><span class="unit-node" data-progress-slot="M03" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M03.html"><span class="unit-id">M03</span><span class="unit-title">Model 深入</span></a><p class="unit-scope">Domain Model、Entity、ViewModel、Service、資料存取</p><p class="unit-pre">建議先學：<a href="lessons/M02.html">請求生命週期</a></p></div></li><li class="unit" id="unit-M04"><span class="unit-node" data-progress-slot="M04" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M04.html"><span class="unit-id">M04</span><span class="unit-title">Controller 深入</span></a><p class="unit-scope">GET/POST、Model Binding、ModelState、Bind、PRG</p><p class="unit-pre">建議先學：<a href="lessons/M03.html">Model 深入</a></p></div></li><li class="unit" id="unit-M05"><span class="unit-node" data-progress-slot="M05" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M05.html"><span class="unit-id">M05</span><span class="unit-title">View 深入</span></a><p class="unit-scope">Razor、@model、ViewData/ViewBag、Layout、PartialView</p><p class="unit-pre">建議先學：<a href="lessons/M04.html">Controller 深入</a></p></div></li><li class="unit" id="unit-M06"><span class="unit-node" data-progress-slot="M06" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/M06.html"><span class="unit-id">M06</span><span class="unit-title">非同步更新</span></a><p class="unit-scope">AJAX、PartialViewResult、JSON、SSR/SPA 的區別</p><p class="unit-pre">建議先學：<a href="lessons/M05.html">View 深入</a></p></div></li></ol></li>
+<li class="stage t-data-access" id="stage-04"><div class="stage-head"><span class="stage-num" aria-hidden="true">04</span><h3><span class="visually-hidden">第 4 階段：</span>資料存取（EF6）</h3><p>DbContext、DbSet、LINQ、變更追蹤與 SaveChanges，以及 Code First 與 Database First 的差異。</p></div><ol class="units"><li class="unit" id="unit-D01"><span class="unit-node" data-progress-slot="D01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/D01.html"><span class="unit-id">D01</span><span class="unit-title">資料存取（Entity Framework 6）</span></a><p class="unit-scope">DbContext、DbSet、LINQ、Change Tracking、SaveChanges；Code First 與 Database First 差異</p><p class="unit-pre">建議先學：<a href="lessons/M03.html">Model 深入</a></p></div></li></ol></li>
+<li class="stage t-comparisons" id="stage-05"><div class="stage-head"><span class="stage-num" aria-hidden="true">05</span><h3><span class="visually-hidden">第 5 階段：</span>架構比較與實作</h3><p>分清 MVC 與三層式架構、MVC 5 與 ASP.NET Core MVC；再以 Guestbook 留言板整合 CRUD、驗證與安全性。</p></div><ol class="units"><li class="unit" id="unit-C01"><span class="unit-node" data-progress-slot="C01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/C01.html"><span class="unit-id">C01</span><span class="unit-title">架構比較</span></a><p class="unit-scope">MVC vs 三層式架構；MVC 5 vs ASP.NET Core MVC</p><p class="unit-pre">建議先學：<a href="lessons/M01.html">MVC 概念</a></p></div></li><li class="unit" id="unit-P01"><span class="unit-node" data-progress-slot="P01" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/P01.html"><span class="unit-id">P01</span><span class="unit-title">留言板實作</span></a><p class="unit-scope">CRUD、表單驗證、編輯、刪除、回覆、安全性</p><p class="unit-pre">建議先學：<a href="lessons/M05.html">View 深入</a>、<a href="lessons/D01.html">資料存取（Entity Framework 6）</a></p></div></li><li class="unit" id="unit-P02"><span class="unit-node" data-progress-slot="P02" aria-hidden="true"></span><div class="unit-body"><a class="unit-link" href="lessons/P02.html"><span class="unit-id">P02</span><span class="unit-title">綜合評量</span></a><p class="unit-scope">追蹤資料流、找錯、重構、情境題</p><p class="unit-pre">建議先學：<a href="lessons/P01.html">留言板實作</a>、<a href="lessons/M06.html">非同步更新</a>、<a href="lessons/C01.html">架構比較</a></p></div></li></ol></li>
+</ol></div></section>
+<section class="learn-section" id="prereq-graph" aria-labelledby="graph-title"><div class="container"><h2 id="graph-title">先修關係圖</h2><p class="learn-intro">每一欄是一個分類，越下方的單元需要越多先修。箭頭從先修單元指向後續單元；點選單元可以開啟文章。</p><p class="legend"><span class="t-oop"><span class="sw" aria-hidden="true"></span>物件導向基礎</span><span class="t-web"><span class="sw" aria-hidden="true"></span>Web 基礎</span><span class="t-mvc"><span class="sw" aria-hidden="true"></span>ASP.NET MVC 5</span><span class="t-data-access"><span class="sw" aria-hidden="true"></span>資料存取（EF6）</span><span class="t-comparisons"><span class="sw" aria-hidden="true"></span>架構比較</span><span class="t-practice"><span class="sw" aria-hidden="true"></span>實作與評量</span><span><span class="sw sw-off" aria-hidden="true"></span>虛線：尚未發布</span></p><div class="graph-scroll" tabindex="0" role="region" aria-label="先修關係圖（窄螢幕可水平捲動）"><svg viewBox="0 0 1040 876" width="1040" height="876" role="group" aria-labelledby="route-graph-title route-graph-desc"><title id="route-graph-title">課程單元的先修關係圖</title><desc id="route-graph-desc">每一欄是一個分類，越下方的單元需要越多先修；箭頭由先修單元指向後續單元。下方表格提供相同資訊。</desc><defs><marker id="route-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path class="svg-arrowhead" d="M0 0 10 5 0 10z"/></marker></defs><line class="graph-row" x1="0" y1="52" x2="1040" y2="52"/><line class="graph-row" x1="0" y1="120" x2="1040" y2="120"/><line class="graph-row" x1="0" y1="188" x2="1040" y2="188"/><line class="graph-row" x1="0" y1="256" x2="1040" y2="256"/><line class="graph-row" x1="0" y1="324" x2="1040" y2="324"/><line class="graph-row" x1="0" y1="392" x2="1040" y2="392"/><line class="graph-row" x1="0" y1="460" x2="1040" y2="460"/><line class="graph-row" x1="0" y1="528" x2="1040" y2="528"/><line class="graph-row" x1="0" y1="596" x2="1040" y2="596"/><line class="graph-row" x1="0" y1="664" x2="1040" y2="664"/><line class="graph-row" x1="0" y1="732" x2="1040" y2="732"/><line class="graph-row" x1="0" y1="800" x2="1040" y2="800"/><g class="t-oop"><text class="graph-col-label" x="20" y="22">物件導向基礎</text><line class="graph-col-rule" x1="20" y1="34" x2="168" y2="34"/></g><g class="t-web"><text class="graph-col-label" x="192" y="22">Web 基礎</text><line class="graph-col-rule" x1="192" y1="34" x2="340" y2="34"/></g><g class="t-mvc"><text class="graph-col-label" x="364" y="22">ASP.NET MVC 5</text><line class="graph-col-rule" x1="364" y1="34" x2="512" y2="34"/></g><g class="t-data-access"><text class="graph-col-label" x="536" y="22">資料存取（EF6）</text><line class="graph-col-rule" x1="536" y1="34" x2="684" y2="34"/></g><g class="t-comparisons"><text class="graph-col-label" x="708" y="22">架構比較</text><line class="graph-col-rule" x1="708" y1="34" x2="856" y2="34"/></g><g class="t-practice"><text class="graph-col-label" x="880" y="22">實作與評量</text><line class="graph-col-rule" x1="880" y1="34" x2="1028" y2="34"/></g><path class="graph-edge" d="M94 108V130" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M94 176V198" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M94 244V266" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M94 312V334" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M266 108V130" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M94 380V382Q94 390 102 390H419Q427 390 427 398V402" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M266 176V386Q266 394 274 394H441Q449 394 449 402V402" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 448V470" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 516V538" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 584V606" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 652V674" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 720V742" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 584V588Q438 596 446 596H602Q610 596 610 604V606" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 448V452Q438 460 446 460H774Q782 460 782 468V470" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 720V722Q438 730 446 730H935Q943 730 943 738V742" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M610 652V726Q610 734 618 734H957Q965 734 965 742V742" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M438 788V788Q438 796 446 796H924Q932 796 932 804V810" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M782 516V792Q782 800 790 800H946Q954 800 954 808V810" marker-end="url(#route-arrow)"/><path class="graph-edge" d="M954 788V796Q954 804 962 804H968Q976 804 976 812V810" marker-end="url(#route-arrow)"/><g class="graph-node t-oop"><a href="lessons/O01.html" aria-label="物件導向入門（建議先學：無）"><title>物件導向入門（建議先學：無）</title><rect class="gn-box" x="20" y="64" width="148" height="44" rx="6"/><rect class="gn-bar" x="20" y="74" width="2.5" height="24" rx="1"/><text class="gn-title" x="34" y="91">物件導向入門</text></a></g><g class="graph-node t-oop"><a href="lessons/O02.html" aria-label="類別與物件（建議先學：物件導向入門）"><title>類別與物件（建議先學：物件導向入門）</title><rect class="gn-box" x="20" y="132" width="148" height="44" rx="6"/><rect class="gn-bar" x="20" y="142" width="2.5" height="24" rx="1"/><text class="gn-title" x="34" y="159">類別與物件</text></a></g><g class="graph-node t-oop"><a href="lessons/O03.html" aria-label="封裝與抽象（建議先學：類別與物件）"><title>封裝與抽象（建議先學：類別與物件）</title><rect class="gn-box" x="20" y="200" width="148" height="44" rx="6"/><rect class="gn-bar" x="20" y="210" width="2.5" height="24" rx="1"/><text class="gn-title" x="34" y="227">封裝與抽象</text></a></g><g class="graph-node t-oop"><a href="lessons/O04.html" aria-label="繼承與多型（建議先學：封裝與抽象）"><title>繼承與多型（建議先學：封裝與抽象）</title><rect class="gn-box" x="20" y="268" width="148" height="44" rx="6"/><rect class="gn-bar" x="20" y="278" width="2.5" height="24" rx="1"/><text class="gn-title" x="34" y="295">繼承與多型</text></a></g><g class="graph-node t-oop"><a href="lessons/O05.html" aria-label="物件協作（建議先學：繼承與多型）"><title>物件協作（建議先學：繼承與多型）</title><rect class="gn-box" x="20" y="336" width="148" height="44" rx="6"/><rect class="gn-bar" x="20" y="346" width="2.5" height="24" rx="1"/><text class="gn-title" x="34" y="363">物件協作</text></a></g><g class="graph-node t-web"><a href="lessons/W01.html" aria-label="Web 基礎（建議先學：無）"><title>Web 基礎（建議先學：無）</title><rect class="gn-box" x="192" y="64" width="148" height="44" rx="6"/><rect class="gn-bar" x="192" y="74" width="2.5" height="24" rx="1"/><text class="gn-title" x="206" y="91">Web 基礎</text></a></g><g class="graph-node t-web"><a href="lessons/W02.html" aria-label="為何需要架構（建議先學：Web 基礎）"><title>為何需要架構（建議先學：Web 基礎）</title><rect class="gn-box" x="192" y="132" width="148" height="44" rx="6"/><rect class="gn-bar" x="192" y="142" width="2.5" height="24" rx="1"/><text class="gn-title" x="206" y="159">為何需要架構</text></a></g><g class="graph-node t-mvc"><a href="lessons/M01.html" aria-label="MVC 概念（建議先學：物件協作、為何需要架構）"><title>MVC 概念（建議先學：物件協作、為何需要架構）</title><rect class="gn-box" x="364" y="404" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="414" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="431">MVC 概念</text></a></g><g class="graph-node t-mvc"><a href="lessons/M02.html" aria-label="請求生命週期（建議先學：MVC 概念）"><title>請求生命週期（建議先學：MVC 概念）</title><rect class="gn-box" x="364" y="472" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="482" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="499">請求生命週期</text></a></g><g class="graph-node t-mvc"><a href="lessons/M03.html" aria-label="Model 深入（建議先學：請求生命週期）"><title>Model 深入（建議先學：請求生命週期）</title><rect class="gn-box" x="364" y="540" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="550" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="567">Model 深入</text></a></g><g class="graph-node t-mvc"><a href="lessons/M04.html" aria-label="Controller 深入（建議先學：Model 深入）"><title>Controller 深入（建議先學：Model 深入）</title><rect class="gn-box" x="364" y="608" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="618" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="635">Controller 深入</text></a></g><g class="graph-node t-mvc"><a href="lessons/M05.html" aria-label="View 深入（建議先學：Controller 深入）"><title>View 深入（建議先學：Controller 深入）</title><rect class="gn-box" x="364" y="676" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="686" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="703">View 深入</text></a></g><g class="graph-node t-mvc"><a href="lessons/M06.html" aria-label="非同步更新（建議先學：View 深入）"><title>非同步更新（建議先學：View 深入）</title><rect class="gn-box" x="364" y="744" width="148" height="44" rx="6"/><rect class="gn-bar" x="364" y="754" width="2.5" height="24" rx="1"/><text class="gn-title" x="378" y="771">非同步更新</text></a></g><g class="graph-node t-data-access"><a href="lessons/D01.html" aria-label="資料存取（Entity Framework 6）（建議先學：Model 深入）"><title>資料存取（Entity Framework 6）（建議先學：Model 深入）</title><rect class="gn-box" x="536" y="608" width="148" height="44" rx="6"/><rect class="gn-bar" x="536" y="618" width="2.5" height="24" rx="1"/><text class="gn-title" x="550" y="635">資料存取（Entit…</text></a></g><g class="graph-node t-comparisons"><a href="lessons/C01.html" aria-label="架構比較（建議先學：MVC 概念）"><title>架構比較（建議先學：MVC 概念）</title><rect class="gn-box" x="708" y="472" width="148" height="44" rx="6"/><rect class="gn-bar" x="708" y="482" width="2.5" height="24" rx="1"/><text class="gn-title" x="722" y="499">架構比較</text></a></g><g class="graph-node t-practice"><a href="lessons/P01.html" aria-label="留言板實作（建議先學：View 深入、資料存取（Entity Framework 6））"><title>留言板實作（建議先學：View 深入、資料存取（Entity Framework 6））</title><rect class="gn-box" x="880" y="744" width="148" height="44" rx="6"/><rect class="gn-bar" x="880" y="754" width="2.5" height="24" rx="1"/><text class="gn-title" x="894" y="771">留言板實作</text></a></g><g class="graph-node t-practice"><a href="lessons/P02.html" aria-label="綜合評量（建議先學：留言板實作、非同步更新、架構比較）"><title>綜合評量（建議先學：留言板實作、非同步更新、架構比較）</title><rect class="gn-box" x="880" y="812" width="148" height="44" rx="6"/><rect class="gn-bar" x="880" y="822" width="2.5" height="24" rx="1"/><text class="gn-title" x="894" y="839">綜合評量</text></a></g></svg></div></div></section>
+<section class="learn-section" id="prereq-table" aria-labelledby="table-title"><div class="container"><h2 id="table-title">單元一覽表</h2><p class="learn-intro">與關係圖相同的資訊，以表格呈現。</p><div class="table-wrap"><table class="prereq-table"><thead><tr><th scope="col">單元</th><th scope="col">名稱</th><th scope="col">分類</th><th scope="col">範圍</th><th scope="col">建議先學</th></tr></thead><tbody><tr><th scope="row">O01</th><td><a href="lessons/O01.html">物件導向入門</a></td><td>物件導向基礎</td><td>程序式與物件導向、Class / Object</td><td>—</td></tr><tr><th scope="row">O02</th><td><a href="lessons/O02.html">類別與物件</a></td><td>物件導向基礎</td><td>欄位、屬性、方法、建構子、實例化、this</td><td><a href="lessons/O01.html">物件導向入門</a></td></tr><tr><th scope="row">O03</th><td><a href="lessons/O03.html">封裝與抽象</a></td><td>物件導向基礎</td><td>存取修飾詞、狀態約束、介面抽象</td><td><a href="lessons/O02.html">類別與物件</a></td></tr><tr><th scope="row">O04</th><td><a href="lessons/O04.html">繼承與多型</a></td><td>物件導向基礎</td><td>is-a、virtual/override、介面實作</td><td><a href="lessons/O03.html">封裝與抽象</a></td></tr><tr><th scope="row">O05</th><td><a href="lessons/O05.html">物件協作</a></td><td>物件導向基礎</td><td>has-a、組合、依賴、耦合與內聚</td><td><a href="lessons/O04.html">繼承與多型</a></td></tr><tr><th scope="row">W01</th><td><a href="lessons/W01.html">Web 基礎</a></td><td>Web 基礎</td><td>Client/Server、HTTP、URL、GET/POST、Request/Response</td><td>—</td></tr><tr><th scope="row">W02</th><td><a href="lessons/W02.html">為何需要架構</a></td><td>Web 基礎</td><td>混雜程式碼的重構、關注點分離</td><td><a href="lessons/W01.html">Web 基礎</a></td></tr><tr><th scope="row">M01</th><td><a href="lessons/M01.html">MVC 概念</a></td><td>ASP.NET MVC 5</td><td>Model/View/Controller 職責與邊界</td><td><a href="lessons/O05.html">物件協作</a>、<a href="lessons/W02.html">為何需要架構</a></td></tr><tr><th scope="row">M02</th><td><a href="lessons/M02.html">請求生命週期</a></td><td>ASP.NET MVC 5</td><td>Routing、Controller、Action、ActionResult、View</td><td><a href="lessons/M01.html">MVC 概念</a></td></tr><tr><th scope="row">M03</th><td><a href="lessons/M03.html">Model 深入</a></td><td>ASP.NET MVC 5</td><td>Domain Model、Entity、ViewModel、Service、資料存取</td><td><a href="lessons/M02.html">請求生命週期</a></td></tr><tr><th scope="row">M04</th><td><a href="lessons/M04.html">Controller 深入</a></td><td>ASP.NET MVC 5</td><td>GET/POST、Model Binding、ModelState、Bind、PRG</td><td><a href="lessons/M03.html">Model 深入</a></td></tr><tr><th scope="row">M05</th><td><a href="lessons/M05.html">View 深入</a></td><td>ASP.NET MVC 5</td><td>Razor、@model、ViewData/ViewBag、Layout、PartialView</td><td><a href="lessons/M04.html">Controller 深入</a></td></tr><tr><th scope="row">M06</th><td><a href="lessons/M06.html">非同步更新</a></td><td>ASP.NET MVC 5</td><td>AJAX、PartialViewResult、JSON、SSR/SPA 的區別</td><td><a href="lessons/M05.html">View 深入</a></td></tr><tr><th scope="row">D01</th><td><a href="lessons/D01.html">資料存取（Entity Framework 6）</a></td><td>資料存取（EF6）</td><td>DbContext、DbSet、LINQ、Change Tracking、SaveChanges；Code First 與 Database First 差異</td><td><a href="lessons/M03.html">Model 深入</a></td></tr><tr><th scope="row">C01</th><td><a href="lessons/C01.html">架構比較</a></td><td>架構比較</td><td>MVC vs 三層式架構；MVC 5 vs ASP.NET Core MVC</td><td><a href="lessons/M01.html">MVC 概念</a></td></tr><tr><th scope="row">P01</th><td><a href="lessons/P01.html">留言板實作</a></td><td>實作與評量</td><td>CRUD、表單驗證、編輯、刪除、回覆、安全性</td><td><a href="lessons/M05.html">View 深入</a>、<a href="lessons/D01.html">資料存取（Entity Framework 6）</a></td></tr><tr><th scope="row">P02</th><td><a href="lessons/P02.html">綜合評量</a></td><td>實作與評量</td><td>追蹤資料流、找錯、重構、情境題</td><td><a href="lessons/P01.html">留言板實作</a>、<a href="lessons/M06.html">非同步更新</a>、<a href="lessons/C01.html">架構比較</a></td></tr></tbody></table></div></div></section>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="learn.html">學習路線</a></li>
+        <li><a href="explore.html">知識庫</a></li>
+        <li><a href="search.html">搜尋</a></li>
+        <li><a href="lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="sources.html">來源與授權</a></li>
+        <li><a href="sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,277 @@
+{
+  "name": "mvc5",
+  "started": "2026-12-09T02:45:55+08:00",
+  "result": "PASS",
+  "steps": [
+    {
+      "step": "MSBuild 版本",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" -version -nologo",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "C# 編譯器版本",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\Roslyn\\csc.exe\" -version",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "NuGet restore（PackageReference）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" <ROOT>\\examples\\mvc5\\Guestbook.Mvc5.sln /t:Restore /nologo /v:minimal",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "Rebuild 方案（Release；含 MvcBuildViews / aspnet_compiler 編譯 Razor）",
+      "command": "\"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Current\\Bin\\MSBuild.exe\" <ROOT>\\examples\\mvc5\\Guestbook.Mvc5.sln /t:Rebuild /p:Configuration=Release /nologo /v:minimal",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "服務層與 EF6 行為測試（ArchitectGuestbook_UnitTest）",
+      "command": "<ROOT>\\examples\\mvc5\\Guestbook.Tests\\bin\\Release\\Guestbook.Tests.exe",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "刪除舊的測試資料庫 ArchitectGuestbook_HttpTest（名稱防護：ArchitectGuestbook_*）",
+      "command": "\"C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\sqlcmd.exe\" -S (localdb)\\MSSQLLocalDB -d master -b -Q \"IF DB_ID('ArchitectGuestbook_HttpTest') IS NOT NULL BEGIN ALTER DATABASE [ArchitectGuestbook_HttpTest] SET SINGLE_USER WITH ROLLBACK IMMEDIATE; DROP DATABASE [ArchitectGuestbook_HttpTest]; END\"",
+      "exit_code": 0,
+      "ok": true
+    },
+    {
+      "step": "IIS Express 啟動",
+      "ok": true,
+      "detail": "http://localhost:18080/（暫存網站：site，資料庫 ArchitectGuestbook_HttpTest）"
+    },
+    {
+      "step": "HT-01 GET / 顯示主留言與回覆（含沒有回覆的留言）",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "HT-02 Code First 依初始器建立資料庫與種子資料",
+      "ok": true,
+      "detail": "資料數 3；我的=2、別人的=1、回覆=3"
+    },
+    {
+      "step": "HT-03 POST Create：302 重新導向（PRG），新增一筆",
+      "ok": true,
+      "detail": "HTTP 302，Location: /"
+    },
+    {
+      "step": "HT-04 POST Create：表單的 OwnerId/CreatedAt/Id 與查詢字串 userId 不影響資料",
+      "ok": true,
+      "detail": "OwnerId=demo-user-1，CreatedAt 年=2026，Id=4"
+    },
+    {
+      "step": "HT-05 PRG 第二步：瀏覽器以 GET 取得列表，看到新留言",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "HT-06 POST Create 缺少 AntiForgery token → 被拒絕，未新增",
+      "ok": true,
+      "detail": "HTTP 500（ValidateAntiForgeryToken 擲出 HttpAntiForgeryException）"
+    },
+    {
+      "step": "HT-07 POST Create 驗證失敗 → 200 重新顯示表單與錯誤訊息，未新增",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "HT-08 驗證失敗時保留使用者輸入（ModelState 的嘗試值）",
+      "ok": true,
+      "detail": "符合預期"
+    },
+    {
+      "step": "HT-28 GET Create 的 HTML：Layout 標題、form action/method、Label/TextBox/TextArea 的 name、AntiForgery 欄位、無 data-val",
+      "ok": true,
+      "detail": "HTTP 200；title✓、form✓、label✓、input✓、textarea✓、token✓、no-data-val✓、layout-once✓"
+    },
+    {
+      "step": "HT-09 POST 含 <script> 的內容 → ASP.NET 請求驗證拒絕（HttpRequestValidationException），未新增",
+      "ok": true,
+      "detail": "HTTP 500"
+    },
+    {
+      "step": "HT-26 Razor @ 輸出自動 HTML 編碼（< & \" > 被編碼）",
+      "ok": true,
+      "detail": "符合預期"
+    },
+    {
+      "step": "HT-10 GET Edit：缺少 id → 400；不存在 → 404；別人的留言 → 403",
+      "ok": true,
+      "detail": "400/404/403"
+    },
+    {
+      "step": "HT-27 GET /Guestbooks/Edit/abc → id 繫結為 null、ModelState.IsValid=False，Action 回應 400",
+      "ok": true,
+      "detail": "HTTP 400；Model Binding 完成：id=null；ModelState.IsValid=False"
+    },
+    {
+      "step": "HT-11 GET Edit：200，表單帶入既有資料，資料庫未變更",
+      "ok": true,
+      "detail": "HTTP 200；流程紀錄 12 行"
+    },
+    {
+      "step": "HT-12 POST Edit：302 重新導向；只改 Name/Content/UpdatedAt",
+      "ok": true,
+      "detail": "HTTP 302，Location: /；資料列 改過的名字|demo-user-1|2026-12-09 02:16:30.267|set"
+    },
+    {
+      "step": "HT-13 POST Edit 的 SQL：UPDATE 只包含 Name、Content、UpdatedAt",
+      "ok": true,
+      "detail": "02:46:38.012 [EF6] UPDATE [dbo].[Guestbooks] ⏎ SET [Name] = @0, [Content] = @1, [UpdatedAt] = @2 ⏎ WHERE ([Id] = @3)"
+    },
+    {
+      "step": "HT-14 POST Edit：別人的留言 → 403；驗證失敗 → 200 重新顯示且未更新",
+      "ok": true,
+      "detail": "403/200"
+    },
+    {
+      "step": "HT-25 POST /Edit/{自己的 id} 附表單 Id={別人的 id} → Action 收到表單的 id；授權以實際 id 判斷 → 403，未修改",
+      "ok": true,
+      "detail": "HTTP 403；id=1, input=GuestbookFormViewModel{Name="
+    },
+    {
+      "step": "HT-15 POST Edit：不存在的 id → 404",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "step": "HT-16 POST Reply（AJAX）：200，回傳 _ReplyItem 片段（沒有 Layout）",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "step": "HT-17 Reply 的 ParentId 由網址決定、OwnerId 由伺服器決定（忽略表單欄位）",
+      "ok": true,
+      "detail": "ParentId=2，OwnerId=demo-user-1"
+    },
+    {
+      "step": "HT-18 POST Reply（非 AJAX）：302 重新導向（PRG）",
+      "ok": true,
+      "detail": "HTTP 302，Location: /"
+    },
+    {
+      "step": "HT-19 Reply：回覆的回覆 → 400；驗證失敗 → 400 + 表單片段；主留言不存在 → 404；缺 token → 500；皆未新增",
+      "ok": true,
+      "detail": "400/400/404/500"
+    },
+    {
+      "step": "HT-20 GET Replies：PartialView 片段（無 Layout）；不帶 AJAX 標頭也相同；對回覆查詢 → 404",
+      "ok": true,
+      "detail": "200/200/404"
+    },
+    {
+      "step": "HT-21 GET Delete：缺少 id → 400；確認頁 200 且未刪除",
+      "ok": true,
+      "detail": "400/200"
+    },
+    {
+      "step": "HT-22 POST Delete：別人的留言 → 403；缺 token → 500；皆未刪除",
+      "ok": true,
+      "detail": "403/500"
+    },
+    {
+      "step": "HT-23 POST Delete：302；主留言與它的回覆一起刪除，其他資料不變",
+      "ok": true,
+      "detail": "HTTP 302；刪除前回覆 2 則；其他資料 4 筆，剩下 4 筆"
+    },
+    {
+      "step": "HT-24 不存在的 Action → 404",
+      "ok": true,
+      "detail": "HTTP 404"
+    },
+    {
+      "step": "BT-01 首頁載入：guestbook.js 已載入，有回覆表單與重新載入按鈕",
+      "ok": true,
+      "detail": "script=True；回覆表單 3 個；按鈕 3 個"
+    },
+    {
+      "step": "BT-02 guestbook.js 以 fetch 送出回覆：不換頁、插入 _ReplyItem 片段、移除「尚無回覆。」、表單清空、資料庫 +1",
+      "ok": true,
+      "detail": "HTTP 200；X-Requested-With=XMLHttpRequest；同一份文件=True；清單 0→1；表單 Name 清空=True；資料數 4→5；「尚無回覆。」提示仍在頁面上的數量=0"
+    },
+    {
+      "step": "BT-03 回覆驗證失敗：400，以含錯誤訊息的表單片段取代原表單，資料庫不變",
+      "ok": true,
+      "detail": "HTTP 400；錯誤訊息 ['請輸入名稱', '請輸入留言內容']；資料數 5→5"
+    },
+    {
+      "step": "BT-04 PartialView AJAX 載入：fetch GET Replies，回傳片段取代容器內容",
+      "ok": true,
+      "detail": "HTTP 200；X-Requested-With=XMLHttpRequest；舊內容已被取代=True；片段含 BT-02 的回覆=True"
+    },
+    {
+      "step": "BT-05 fetch 遇到 302：預設自動跟隨並拿到整頁 HTML；redirect: manual 得到 opaqueredirect",
+      "ok": true,
+      "detail": "follow：status=200、redirected=True、url=/、整頁 HTML=True（含 Layout 標題=True）；manual：type=opaqueredirect、status=0；資料數 5→7（兩次 POST 都已寫入）"
+    },
+    {
+      "step": "BT-06 PRG：POST Create → 302 → GET /；重新整理只送 GET，沒有重送 POST",
+      "ok": true,
+      "detail": "送出後網址 /；資料數 7→8；重新整理的文件請求 [('GET', '/')]（navigation type=reload）；重新整理後資料數 8"
+    },
+    {
+      "step": "BT-07 對照：POST 後直接回傳 200 的頁面，重新整理會再送出 POST",
+      "ok": true,
+      "detail": "驗證失敗後網址 /Guestbooks/Create；重新整理的文件請求 [('POST', '/Guestbooks/Create')]；新出現的對話框 0 個；重新整理完成（headless Chromium 由 Playwright 驅動；一般瀏覽器會先顯示「確認重新提交表單」提示，本測試無法觀察該提示）"
+    },
+    {
+      "step": "BT-08 沒有 JavaScript 例外、沒有 alert 對話框、沒有非預期的 console error",
+      "ok": true,
+      "detail": "pageerror=[]；dialog=[]；其他 console error=[]；網路狀態 console 訊息 1 則（BT-03 的 400 等預期回應）"
+    }
+  ],
+  "inputs": {
+    "examples/mvc5/Guestbook.Mvc5/App_Start/FilterConfig.cs": "sha256:5eb420b18968a2f79796527d42991f5bfebd541148e8311bcf9a07c8cfd17875",
+    "examples/mvc5/Guestbook.Mvc5/App_Start/RouteConfig.cs": "sha256:b4b16510b71d74356fcd4103bdc4bb0a79e5fd4d3f8c655b67bf01bb81e29f61",
+    "examples/mvc5/Guestbook.Mvc5/Content/site.css": "sha256:06abe3c18e82b971632fecb7367b53137277dd9e6d2c26762aa98009ae5a6a53",
+    "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs": "sha256:095cd12d9584c1b4b6a4211e1f6d6e38fd941dc241b160931d9a84f011ffd3bc",
+    "examples/mvc5/Guestbook.Mvc5/Data/GuestbookContext.cs": "sha256:c5dfb199f7edf236f10d3e67cd0f4db4c259854669b00562ff0971c09fbb1727",
+    "examples/mvc5/Guestbook.Mvc5/Data/GuestbookDbInitializer.cs": "sha256:a23a23f0e18a03227b49dbee8b1ecc94d343760fbb4284a10d2acd1fd0ed20dc",
+    "examples/mvc5/Guestbook.Mvc5/Global.asax": "sha256:c453ab51613fe8e14f87b718e9f8052b8c53cac198272c72bdcd21ff1b5e7ea7",
+    "examples/mvc5/Guestbook.Mvc5/Global.asax.cs": "sha256:4296e40082e76a0e44e3fea99c2ebaea9f217d1a6330e509ecc6376e677714c1",
+    "examples/mvc5/Guestbook.Mvc5/Guestbook.Mvc5.csproj": "sha256:23199960c95fffce921484459a47f49eac2f9b3b19e5c9cde16f7c4efde56b53",
+    "examples/mvc5/Guestbook.Mvc5/Infrastructure/FlowLog.cs": "sha256:06f37491c5e4dfe1d820bdda2a426c3b839267bbec9f3c64fc9fc70c5b65232e",
+    "examples/mvc5/Guestbook.Mvc5/Infrastructure/FlowLogFilter.cs": "sha256:5bd0dac446ca879e34e8bdd24b182d1d0188b2a049f090b5018f16ceade48419",
+    "examples/mvc5/Guestbook.Mvc5/Infrastructure/SimulatedCurrentUser.cs": "sha256:a1e2cefef0722645b18cd7e89b4b1acd7b6faf7df39ad49e6206303fd1165358",
+    "examples/mvc5/Guestbook.Mvc5/Models/Guestbooks.cs": "sha256:31b86ed41f7211f885832de2c0000ab5cdc82743fd720d318676efb4fa1266db",
+    "examples/mvc5/Guestbook.Mvc5/Properties/AssemblyInfo.cs": "sha256:84489f173b55c43e33740ee76f820ccb706cf2bf4e4ebc15f9aec9eff687a6ea",
+    "examples/mvc5/Guestbook.Mvc5/Scripts/guestbook.js": "sha256:047194dd312791b03524843bff88f4d939b2197e503e99cafa2140a5cc7f805f",
+    "examples/mvc5/Guestbook.Mvc5/Services/GuestbookService.cs": "sha256:dd52fb5cddb1e68fd447ef1116b34e928bc29c38a6cfd7409d858fbf2e9badc2",
+    "examples/mvc5/Guestbook.Mvc5/Services/ReplyNotAllowedException.cs": "sha256:ef11e0592b51c9f074def5b22e712243620b74442f09b6e8e05bdcaf5d9cfb63",
+    "examples/mvc5/Guestbook.Mvc5/ViewModels/GuestbookFormViewModel.cs": "sha256:99a860c222df5252ffe0262e81935ff98312eea1cdb5b2458cff2cc0aefbc8e6",
+    "examples/mvc5/Guestbook.Mvc5/ViewModels/GuestbookListItemViewModel.cs": "sha256:4c9bef1e7dfee36eb751aa280ffbc6829e08274ef5fec738b35aecec4223572d",
+    "examples/mvc5/Guestbook.Mvc5/ViewModels/ReplyItemViewModel.cs": "sha256:bf89705eeec89bc278efca43955ba53a83a4d229eaada8dd8f58e080290e1c13",
+    "examples/mvc5/Guestbook.Mvc5/Views/_ViewStart.cshtml": "sha256:4964a00cbc98c0ba20b7fa2264b08f968cb6e065cd038b8aa9755e03420701ba",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_GuestbookItem.cshtml": "sha256:90ee5b54ff5d8f1522553dd3e23b7381738da24e2b3df508e5fca2da4ce003e4",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_ReplyForm.cshtml": "sha256:29333ff76b8741fd85263a6f916cc651376c9d9952b763ae1ae86790426e472e",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_ReplyItem.cshtml": "sha256:0a79f983c43b68b4f973e7453915fec05c29349fe853ca2dec3be09d978b9f13",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/_ReplyList.cshtml": "sha256:e2e56411ea430e5dbccb91915f0ac9f1c6faa4e4d1a6997cc8ef2f93311ec8a6",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Create.cshtml": "sha256:3a02b1e9ddd282129634c332ef384761001be6c3db1414f82b05f827b95826e9",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Delete.cshtml": "sha256:c33666cb7014b10af9fe20f6237bf858541b48b30d9bccd90acb122313e6b9f0",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Edit.cshtml": "sha256:8951fde954adb051ed9018101899ae0543df94a0d8350ad2992d7876676b3ae9",
+    "examples/mvc5/Guestbook.Mvc5/Views/Guestbooks/Index.cshtml": "sha256:5f6984d498679b84146cc9b0c2d244c794768febbc04488832ae4697392fa24f",
+    "examples/mvc5/Guestbook.Mvc5/Views/Shared/_Layout.cshtml": "sha256:fb16c6d3cd2a929fea091dd90d19d69cbd720f829628248b88918ebd445b98f3",
+    "examples/mvc5/Guestbook.Mvc5/Views/Web.config": "sha256:b4416cca85982f8da9b9e1b0cca76ea85f7d052d3c11cdabc6706fd17a20d7cd",
+    "examples/mvc5/Guestbook.Mvc5/Web.config": "sha256:451a4f0da9a0157d1d36d4e6a4b168d10d38c2cedc9cab2ea75db25ff164553e",
+    "examples/mvc5/Guestbook.Mvc5.sln": "sha256:dee25b8790c80d8bac360626107ac9dae45608b3eca3681560e8861aeadf57ab",
+    "examples/mvc5/Guestbook.Tests/App.config": "sha256:c8d226f15f679a6375a350f296f6ceefffc70177fab7748f8df82ea502de45a5",
+    "examples/mvc5/Guestbook.Tests/ControllerPipelineTests.cs": "sha256:8759595ada9f3b45ef0b4b3e757e8cc8298a9dd6dd6a40039567d07236f17b68",
+    "examples/mvc5/Guestbook.Tests/D01Samples.cs": "sha256:75e2f566d7f5d6160353ea7dd513899845a4256c5fd6c100bdbd696b8f495524",
+    "examples/mvc5/Guestbook.Tests/DbFirstMetadataSample.cs": "sha256:27a55247e0c92da16917d1e9b5d992b21de4ab500dd0f63705fe2687d2f73a28",
+    "examples/mvc5/Guestbook.Tests/EfBehaviorTests.cs": "sha256:aa6e75b30b769c6a3e9e0271d43534198e58cbdfd8cfcbcc5c6b546c9e14fdf5",
+    "examples/mvc5/Guestbook.Tests/Guestbook.Tests.csproj": "sha256:e2595059174a0da980a9416d30c842bf28c27b71b3661b6e764f2b72e785354d",
+    "examples/mvc5/Guestbook.Tests/ModelBindingTests.cs": "sha256:8b379df38104954ec875c9f4aee08fdd2ff36cc7f9004e2b43f7807419e219f2",
+    "examples/mvc5/Guestbook.Tests/Program.cs": "sha256:391218290f002ed940c00b15dd20b9c3ef9aa231216ac03f2df6db8099bdea40",
+    "examples/mvc5/Guestbook.Tests/Properties/AssemblyInfo.cs": "sha256:9703a2d5aada4d813b6f51a3a4a68059d0c532e0168c6440323a7263a01cc5de",
+    "examples/mvc5/Guestbook.Tests/RoutingTests.cs": "sha256:bbbd41a9b600fc6c45ae718562d9737e71edda3baa1feed36428c21abbf2a35c",
+    "examples/mvc5/Guestbook.Tests/ServiceTests.cs": "sha256:ce45c8e852ed75de27ad74b62a40f577c0ed61c68af9dacc2cbf08744b55bca1",
+    "examples/mvc5/Guestbook.Tests/TestDb.cs": "sha256:27d7fb8d03ba71aa9a053631f98ddcfe76cea72b74f50d24a1437b78890650e4",
+    "examples/mvc5/tools/mvc5_browser.py": "sha256:84d2c5f201ff9eb95303d887a7b363f1a1fc5d73dc04374064888ed7c4ab5201",
+    "examples/mvc5/tools/mvc5_verify.py": "sha256:a2907547c37539cfd6d250a33da6665c51b5aff8065e326f243e8343c7666caf"
+  }
+}

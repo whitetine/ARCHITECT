@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>C01 架構比較｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="區分三組常被混為一談的概念：MVC 與三層式架構（N-Layer）、layer 與 tier、ASP.NET MVC 5 與 ASP.NET Core MVC（以及 EF6 與 EF Core）。回答「MVC 是否等於三層式架構？」">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-comparisons">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons" open><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html" aria-current="page"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-comparisons">架構比較</a></li><li><span aria-current="page">架構比較</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">C01</span></p>
+<h1><span class="visually-hidden">C01 </span>架構比較</h1>
+<p class="summary">區分三組常被混為一談的概念：MVC 與三層式架構（N-Layer）、layer 與 tier、ASP.NET MVC 5 與 ASP.NET Core MVC（以及 EF6 與 EF Core）。回答「MVC 是否等於三層式架構？」</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>概念比較；主線為 ASP.NET MVC 5.2 / .NET Framework 4.8 / EF6；ASP.NET Core MVC 與 EF Core 僅作對照</dd></div><div><dt>程式碼</dt><dd class="">已驗證 0 / 4<span class="meta-sub">（示意 2、對照 2）</span></dd></div></dl>
+</header>
+<p class="notice notice-code" role="note">本頁的 C# / Razor 程式碼<strong>並未全部編譯驗證</strong>：每段程式碼上方標示它是已驗證、示意，還是尚未驗證。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例同一個-guestbook兩種視角">範例：同一個 Guestbook，兩種視角</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>說明 MVC（職責分離模式）與三層式架構（UI / BLL / DAL）的差異，以及兩者如何同時出現在一個專案中。</li>
+<li>區分 layer（邏輯分層）與 tier（實體部署）。</li>
+<li>指出 ASP.NET MVC 5 與 ASP.NET Core MVC 的主要差異，避免把 Core 的 API 用在 MVC 5。</li>
+<li>指出 EF6 與 EF Core 的關係，避免混用。</li>
+<li>回答常見疑問：<strong>MVC 是否等於三層式架構？</strong></li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M01.html">M01 MVC 概念</a>：Model、View、Controller 的職責。</li>
+<li>建議已讀 <a href="../lessons/M03.html">M03 Model 深入</a>：Service 與資料存取的位置。</li>
+<li>建議已讀 <a href="../lessons/W02.html">W02 為何需要架構</a>：關注點分離。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>「MVC」和「三層式架構」都在回答「程式要怎麼分工」，但切的方向不同：</p>
+<ul>
+<li><strong>MVC</strong> 像餐廳的「前場」分工：誰接待客人（Controller）、誰端出餐點的樣子（View）、餐點本身是什麼（Model）。它關心的是<strong>一次請求怎麼被處理、畫面怎麼產生</strong>。</li>
+<li><strong>三層式架構</strong> 像整間餐廳的「部門」分工：外場（UI）、廚房（商業邏輯）、倉庫（資料存取）。它關心的是<strong>整個應用程式的程式碼依職責放在哪一層、哪一層可以呼叫哪一層</strong>。</li>
+</ul>
+<p>所以常見的情況是：MVC 只是三層中「UI 那一層」的內部組織方式，廚房與倉庫另外存在。</p>
+<blockquote>
+<p>比喻的限制：真實的分層不只三層，名稱也不固定；Model 在 MVC 裡的範圍會隨架構不同，可能同時包含部分商業邏輯（見 M03）。</p>
+</blockquote>
+<p>「layer 與 tier」是另一個常混淆的點：layer 是「程式碼放在哪個抽屜」，tier 是「程式實際跑在哪台機器」。三個抽屜可以放在同一個櫃子（同一台伺服器）裡。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>Layer（層）</strong>：應用程式內的<strong>邏輯</strong>分離。<a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a></li>
+<li><strong>Tier（階層）</strong>：應用程式邏輯實際分散到不同伺服器或程序時，這些<strong>實體部署目標</strong>稱為 tier；N-Layer 應用程式部署在單一 tier 很常見。<a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a></li>
+<li><strong>傳統 N-Layer</strong>：UI、BLL（Business Logic Layer）、DAL（Data Access Layer）。UI 只與 BLL 互動，BLL 透過 DAL 存取資料；UI 不應直接呼叫 DAL。<a href="../sources.html#MS22" class="cite">[MS22 §Traditional &quot;N-Layer&quot; architecture applications]</a></li>
+<li><strong>MVC</strong>：把應用程式分成 Model、View、Controller 三組元件以達成關注點分離的架構模式；View 與 Controller 依賴 Model，Model 不依賴兩者。<a href="../sources.html#MS18" class="cite">[MS18 §MVC pattern]</a> <a href="../sources.html#MS01" class="cite">[MS01]</a></li>
+<li><strong>ASP.NET MVC 5</strong>：以「ASP.NET Web Application（.NET Framework）」專案範本建立的 MVC 框架 <a href="../sources.html#MS01" class="cite">[MS01]</a>；它建立在 System.Web 上：Controller 基底類別是 <code>System.Web.Mvc.Controller</code>，請求物件是 <code>System.Web</code> 的 <code>HttpRequestBase</code> <a href="../sources.html#MS50" class="cite">[MS50]</a>；examples/mvc5 的專案也必須參考 System.Web 才能建置。MS01 頁首也提示：有使用 ASP.NET Core MVC 的新版教學。本課程依 AGENTS §2 仍以 MVC 5 為主線。</li>
+<li><strong>ASP.NET Core MVC</strong>：建立在 ASP.NET Core 上的輕量、開源 MVC 框架。<a href="../sources.html#MS18" class="cite">[MS18 §ASP.NET Core MVC]</a></li>
+<li><strong>EF6 與 EF Core</strong>：EF6 是為 .NET Framework 設計的 ORM，穩定且受支援但不再積極開發；EF Core 不是 EF6 的直接替代品，搬移通常需要修改程式。<a href="../sources.html#MS17" class="cite">[MS17 §EF6]</a> <a href="../sources.html#MS17" class="cite">[MS17 §Guidance for existing EF6 applications]</a></li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>避免錯誤的架構判斷</strong>：以為「用了 MVC 就分好層」，結果把 SQL 寫在 Controller 裡，UI 直接碰資料存取，違反分層的規則。<a href="../sources.html#MS22" class="cite">[MS22]</a></li>
+<li><strong>避免錯誤的部署想像</strong>：以為三層就要三台伺服器；其實 layer 是邏輯分離，可以全部部署在一台。<a href="../sources.html#MS22" class="cite">[MS22]</a></li>
+<li><strong>避免版本混用</strong>：網路上大量範例是 ASP.NET Core 與 EF Core；複製到 MVC 5 / EF6 專案會無法編譯，或意思不同。</li>
+<li><strong>為綜合評量（P02）做準備</strong>：情境題常要求說出「這段程式屬於哪一層、MVC 的哪個角色」。</li>
+</ol>
+</section>
+<section>
+<h2 id="範例同一個-guestbook兩種視角">範例：同一個 Guestbook，兩種視角<a class="anchor" href="#範例同一個-guestbook兩種視角" aria-hidden="true" tabindex="-1">#</a></h2>
+<figure class="code is-diagram" data-lang="text" data-code-status="none"><div class="code-head"><span class="code-lang">文字 / 圖解</span><button type="button" class="copy-btn" aria-label="複製這段 文字 / 圖解 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-text"><span class="line">                    ┌──────────────── UI layer（MVC 在這一層內部分工）────────────────┐</span><span class="line">  瀏覽器 ──HTTP──▶  │  GuestbooksController ──選擇──▶ View（Index.cshtml）              │</span><span class="line">                    │        │  使用 ViewModel（GuestbookFormViewModel）                 │</span><span class="line">                    └────────┼──────────────────────────────────────────────────────────┘</span><span class="line">                             ▼</span><span class="line">                    ┌──── Business logic layer ────┐</span><span class="line">                    │  GuestbookService             │  規則：只能回覆一層、只有作者能編輯</span><span class="line">                    └────────┬─────────────────────┘</span><span class="line">                             ▼</span><span class="line">                    ┌──── Data access layer ───────┐</span><span class="line">                    │  GuestbookContext（EF6）       │  DbSet&lt;Guestbooks&gt;</span><span class="line">                    └────────┬─────────────────────┘</span><span class="line">                             ▼</span><span class="line">                         SQL Server</span></code></pre></figure>
+<p>同一份程式碼用兩種視角標記（自撰對照，不是框架規定）：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>類別</th>
+<th>MVC 視角</th>
+<th>N-Layer 視角</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>GuestbooksController</code></td>
+<td>Controller</td>
+<td>UI layer</td>
+</tr>
+<tr>
+<td><code>Index.cshtml</code>、<code>_ReplyItem.cshtml</code></td>
+<td>View</td>
+<td>UI layer</td>
+</tr>
+<tr>
+<td><code>GuestbookFormViewModel</code></td>
+<td>Model（給 View 用的 ViewModel）</td>
+<td>UI layer</td>
+</tr>
+<tr>
+<td><code>GuestbookService</code></td>
+<td>Model（廣義：商業邏輯）</td>
+<td>Business logic layer</td>
+</tr>
+<tr>
+<td><code>Guestbooks</code>（Entity）</td>
+<td>Model（廣義：領域資料）</td>
+<td>跨層共用的資料類別</td>
+</tr>
+<tr>
+<td><code>GuestbookContext</code></td>
+<td>不屬於 MVC 三角色</td>
+<td>Data access layer</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>MVC 5 與 ASP.NET Core MVC 的對照（下方 Core 程式碼<strong>不可</strong>用在本課程的 MVC 5 專案）：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="sketch"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-sketch"><span aria-hidden="true">✎</span>示意片段，不可單獨執行</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// ASP.NET MVC 5（本課程主線；示意片段，完整且經建置與測試的版本見 M04）</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbooksController</span> : <span class="tok-type">Controller</span>          <span class="tok-comment">// System.Web.Mvc.Controller</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Edit</span>(<span class="tok-keyword">int</span>? id)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (id == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-keyword">new</span> <span class="tok-type">HttpStatusCodeResult</span>(<span class="tok-type">HttpStatusCode</span>.<span class="tok-type">BadRequest</span>);</span><span class="line">        <span class="tok-keyword">var</span> entry = _service.<span class="tok-type">Find</span>(id.<span class="tok-type">Value</span>);</span><span class="line">        <span class="tok-keyword">if</span> (entry == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-type">HttpNotFound</span>();</span><span class="line">        <span class="tok-comment">// ...</span></span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(model);</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">示意片段：不是完整可編譯單元，未單獨驗證</figcaption></figure>
+<figure class="code has-lines" data-lang="csharp" data-code-status="contrast"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-contrast"><span aria-hidden="true">⇄</span>對照用，非 MVC 5</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// ASP.NET Core MVC（僅供對照，不可混入 MVC 5）</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbooksController</span> : <span class="tok-type">Controller</span>          <span class="tok-comment">// Microsoft.AspNetCore.Mvc.Controller</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">GuestbookService</span> _service;</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">GuestbooksController</span>(<span class="tok-type">GuestbookService</span> service) <span class="tok-comment">// 由內建 DI 提供</span></span><span class="line">    {</span><span class="line">        _service = service;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">IActionResult</span> <span class="tok-type">Edit</span>(<span class="tok-keyword">int</span>? id)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (id == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-type">BadRequest</span>();</span><span class="line">        <span class="tok-keyword">var</span> entry = _service.<span class="tok-type">Find</span>(id.<span class="tok-type">Value</span>);</span><span class="line">        <span class="tok-keyword">if</span> (entry == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-type">NotFound</span>();</span><span class="line">        <span class="tok-comment">// ...</span></span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(model);</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">對照用程式碼（非 MVC 5 / EF6 / C# 7.3），未編譯</figcaption></figure>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>A. 一次「編輯留言」請求，兩種視角怎麼描述</strong></p>
+<ol>
+<li>瀏覽器送出 <code>POST /Guestbooks/Edit/5</code>。框架依路由找到 <code>GuestbooksController.Edit</code>（MVC：Controller 是請求進入點 <a href="../sources.html#MS18" class="cite">[MS18 §Controller Responsibilities]</a>；N-Layer：進入 UI layer）。</li>
+<li>框架以 Model Binding 建立 <code>GuestbookFormViewModel</code>（框架行為，見 M04）。</li>
+<li>Controller 呼叫 <code>_service.Find(5)</code>、<code>_service.CanModify(...)</code>、<code>_service.Update(...)</code>（N-Layer：UI 只與 BLL 互動 <a href="../sources.html#MS22" class="cite">[MS22]</a>）。</li>
+<li>Service 透過 <code>GuestbookContext</code> 讀寫資料（N-Layer：BLL 經由 DAL 存取資料）。</li>
+<li>Controller 回傳 <code>RedirectToAction(&quot;Index&quot;)</code>，回應 302；瀏覽器的下一個 GET 請求由 View 產生 HTML（MVC：View 負責呈現）。</li>
+</ol>
+<p>→ MVC 說明的是步驟 1、2、5 中「誰處理請求、誰產生畫面」；N-Layer 說明的是步驟 3、4 中「哪一層可以呼叫哪一層」。</p>
+<p><strong>B. 如果 Controller 直接寫 <code>db.Guestbooks.Find(5)</code>？</strong></p>
+<ul>
+<li>從 MVC 的角度：仍然是「Controller 操作 Model」，沒有違反 MVC 的定義（MVC 本身不規定資料存取放哪裡）。</li>
+<li>從 N-Layer 的角度：UI 直接呼叫 DAL，違反「UI 不應直接呼叫 DAL」。<a href="../sources.html#MS22" class="cite">[MS22]</a></li>
+<li>本課程的教學主線是 Controller → Service → Context（開發者設計的選擇，不是 MVC 規定；小型範例中 Controller 直接用 Context 也很常見）。</li>
+</ul>
+<p><strong>C. MVC 5 → Core 的差異逐行看</strong></p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>MVC 5 寫法</th>
+<th>Core 寫法</th>
+<th>說明</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>System.Web.Mvc.Controller</code></td>
+<td><code>Microsoft.AspNetCore.Mvc.Controller</code></td>
+<td>同名不同類別</td>
+</tr>
+<tr>
+<td><code>ActionResult</code></td>
+<td>常用 <code>IActionResult</code></td>
+<td>Core 的 Action 常回傳介面</td>
+</tr>
+<tr>
+<td><code>HttpNotFound()</code></td>
+<td><code>NotFound()</code> <a href="../sources.html#MS53" class="cite">[MS53]</a></td>
+<td>方法名稱不同；都產生 404</td>
+</tr>
+<tr>
+<td><code>new HttpStatusCodeResult(HttpStatusCode.BadRequest)</code></td>
+<td><code>BadRequest()</code> <a href="../sources.html#MS53" class="cite">[MS53]</a></td>
+<td>都產生 400</td>
+</tr>
+<tr>
+<td>在建構式中 <code>new GuestbookContext()</code></td>
+<td>建構式參數由內建 DI 提供 <a href="../sources.html#MS18" class="cite">[MS18 §Dependency injection]</a></td>
+<td>MVC 5 沒有內建 DI 容器，只有 <code>DependencyResolver</code> 擴充點；沒有設定時以無參數建構式建立 Controller <a href="../sources.html#MS50" class="cite">[MS50]</a>；只有帶參數建構式會建立失敗（UT-CF-01），設定自訂 <code>DependencyResolver</code> 後可以建立（UT-CF-03）</td>
+</tr>
+<tr>
+<td>HTML helper：<code>@Html.EditorFor(m =&gt; m.Name)</code></td>
+<td>另有 Tag Helper：<code>&lt;input asp-for=&quot;Name&quot; /&gt;</code> <a href="../sources.html#MS18" class="cite">[MS18 §Tag Helpers]</a></td>
+<td>MVC 5 沒有 Tag Helper</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>（依據：MVC 5 欄的寫法都出現在 examples/mvc5 中，經建置並以 HTTP 測試驗證回應碼：缺少 id → 400、不存在 → 404（HT-10、HT-15）。Core 欄的 <code>NotFound()</code>、<code>BadRequest()</code> 依 ASP.NET Core 8.0 的 <code>ControllerBase</code> API 頁 <a href="../sources.html#MS53" class="cite">[MS53]</a>，<code>IActionResult</code> 出現在 MS18 的範例中 <a href="../sources.html#MS18" class="cite">[MS18]</a>；本專案<strong>沒有</strong>建置或執行任何 ASP.NET Core 程式碼，Core 欄只是名稱對照。）</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>MVC 就是三層式架構</strong>：不是。MVC 是職責分離模式，主要組織 UI 與請求處理；三層式架構是整個應用程式的邏輯分層。兩者可以同時使用（AGENTS §2）。詳見 <a href="../lessons/K-mvc-vs-three-tier.html">MVC 與三層式架構</a>。</li>
+<li><strong>Model = DAL</strong>：Model 的範圍依架構而異，可能包含商業邏輯與領域資料（M03）。例如 MS04 的教學把實體類別與 DbContext 都放在 Models 資料夾 <a href="../sources.html#MS04" class="cite">[MS04]</a>，但這是專案的組織方式，不代表 Model 就等於資料存取。</li>
+<li><strong>三層就是三台伺服器</strong>：layer 是邏輯分離，tier 才是實體部署；N-Layer 部署在單一 tier 很常見。<a href="../sources.html#MS22" class="cite">[MS22]</a></li>
+<li><strong>View 屬於 UI layer，所以可以直接查資料庫</strong>：同一層不代表可以做所有事；View 只負責呈現，資料應由 Controller 準備好。<a href="../sources.html#MS18" class="cite">[MS18 §View Responsibilities]</a></li>
+<li><strong>ASP.NET Core MVC 是 MVC 5 的新版，程式碼可以直接套用</strong>：兩者建立在不同平台（System.Web 與 ASP.NET Core），API 不同。</li>
+<li><strong>EF Core 是 EF6 的升級版</strong>：EF Core 不是 EF6 的直接替代品，搬移需要修改程式，EDMX 也沒有支援計畫。<a href="../sources.html#MS17" class="cite">[MS17]</a></li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：下列敘述對嗎？「我們的專案用 MVC，所以已經是三層式架構了。」</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：不對。MVC 只規定 Model、View、Controller 的職責；如果 Controller 直接寫 SQL、商業規則散在 Action 裡，就沒有分出 BLL 與 DAL。是否分層要看程式碼的依賴方向。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：一個 MVC 5 網站，Controller、Service、DbContext 分成三個專案（.csproj），全部發布到同一台 IIS 伺服器，資料庫在另一台機器。請問有幾個 layer、幾個 tier？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：layer 至少三個（UI、BLL、DAL，邏輯分離）；tier 可以說有兩個：Web 伺服器與資料庫伺服器（實體部署目標）。專案數量不等於 tier 數量。<a href="../sources.html#MS22" class="cite">[MS22]</a></p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：找出下列程式碼不能放進 MVC 5 專案的地方，並改寫。</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="contrast"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-contrast"><span aria-hidden="true">⇄</span>對照用，非 MVC 5</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">IActionResult</span> <span class="tok-type">Details</span>(<span class="tok-keyword">int</span> id)</span><span class="line">{</span><span class="line">    <span class="tok-keyword">var</span> entry = _service.<span class="tok-type">Find</span>(id);</span><span class="line">    <span class="tok-keyword">if</span> (entry == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-type">NotFound</span>();</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">View</span>(entry);</span><span class="line">}</span></code></pre><figcaption class="code-source">對照用程式碼（非 MVC 5 / EF6 / C# 7.3），未編譯</figcaption></figure>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：<code>IActionResult</code> 與 <code>NotFound()</code> 是 ASP.NET Core 的寫法。MVC 5 改為：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="sketch"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-sketch"><span aria-hidden="true">✎</span>示意片段，不可單獨執行</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Details</span>(<span class="tok-keyword">int</span> id)</span><span class="line">{</span><span class="line">    <span class="tok-keyword">var</span> entry = _service.<span class="tok-type">Find</span>(id);</span><span class="line">    <span class="tok-keyword">if</span> (entry == <span class="tok-keyword">null</span>) <span class="tok-keyword">return</span> <span class="tok-type">HttpNotFound</span>();</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">View</span>(entry);</span><span class="line">}</span></code></pre><figcaption class="code-source">示意片段：不是完整可編譯單元，未單獨驗證</figcaption></figure>
+<p>（<code>HttpNotFound()</code> 是 MVC 5 <code>Controller</code> 的方法；examples/mvc5 的 Edit 就用它回應 404，HT-15 實測。）</p>
+</blockquote>
+</details>
+<p><strong>練習 4</strong>：在本課程的 Guestbook 中，「只能回覆一層」這條規則應該放在哪一層？如果放在 View（只是不顯示回覆按鈕）夠不夠？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：放在 Business logic layer（<code>GuestbookService</code>），由 Controller 呼叫並在伺服端拒絕。只在 View 隱藏按鈕不夠，因為使用者可以自己送出 HTTP 請求繞過畫面（伺服端驗證，見 M04、P01）。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>MVC 是職責分離模式；三層式架構是應用程式的邏輯分層；兩者處理的問題不同，可以同時使用。</li>
+<li>常見組合：MVC 是 UI layer 的內部組織；Service 是 BLL；DbContext 是 DAL。這是設計選擇，不是 MVC 的規定。</li>
+<li>layer 是邏輯分離，tier 是實體部署。</li>
+<li>ASP.NET MVC 5 與 ASP.NET Core MVC、EF6 與 EF Core 是不同的產品；範例不可混用。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS22" class="cite">[MS22]</a> Layer 與 tier、傳統 N-Layer、Clean Architecture（依賴反轉，需要 DI 前置知識，本課程不展開）。</li>
+<li><a href="../sources.html#MS18" class="cite">[MS18]</a> MVC 模式的職責與依賴方向；ASP.NET Core MVC 的 DI 與 Tag Helper（僅供對照）。</li>
+<li><a href="../sources.html#MS17" class="cite">[MS17]</a> EF6 與 EF Core 的定位與搬移建議。</li>
+<li><a href="../sources.html#MS01" class="cite">[MS01]</a> ASP.NET MVC 5 概觀。</li>
+<li><a href="../sources.html#MS04" class="cite">[MS04]</a> Model 的範圍。</li>
+<li><a href="../sources.html#MS50" class="cite">[MS50]</a> MVC 5.2.9 原始碼：Controller 建立方式（DependencyResolver 與無參數建構式）。</li>
+<li><a href="../sources.html#MS53" class="cite">[MS53]</a> ASP.NET Core 的 <code>ControllerBase</code>（<code>NotFound()</code>、<code>BadRequest()</code>；僅供對照）。</li>
+<li>限制：Core 欄沒有實際建置或執行；MVC 5 欄的完整程式碼見 M04（與 examples/mvc5 同步）。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-mvc-vs-three-tier.html">MVC 與三層式架構</a></li>
+<li><a href="../lessons/K-separation-of-concerns.html">關注點分離</a></li>
+<li><a href="../lessons/M03.html">M03 Model 深入</a></li>
+<li><a href="../lessons/W02.html">W02 為何需要架構</a></li>
+<li><a href="../lessons/K-code-first-vs-database-first.html">Code First 與 Database First</a></li>
+<li><a href="../lessons/P02.html">P02 綜合評量</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="M01.html">MVC 概念</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-mvc-vs-three-tier.html">MVC 與三層式架構</a></li><li><a class="rel-link" href="K-separation-of-concerns.html">關注點分離（SoC）</a></li><li><a class="rel-link" href="M03.html">Model 深入</a></li><li><a class="rel-link" href="W02.html">為何需要架構</a></li><li><a class="rel-link" href="K-code-first-vs-database-first.html">Code First 與 Database First</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="D01.html">資料存取（Entity Framework 6）</a></li><li><a class="rel-link" href="K-code-first-vs-database-first.html">Code First 與 Database First</a></li><li><a class="rel-link" href="K-interface.html">介面</a></li><li><a class="rel-link" href="K-mvc-vs-three-tier.html">MVC 與三層式架構</a></li><li><a class="rel-link" href="K-routing.html">Routing（路由）</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li><li><a class="rel-link" href="W02.html">為何需要架構</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS22">MS22</a><span>Common web application architectures</span></li><li><a class="sid" href="../sources.html#MS18">MS18</a><span>Overview of ASP.NET Core MVC</span></li><li><a class="sid" href="../sources.html#MS17">MS17</a><span>Compare EF6 and EF Core</span></li><li><a class="sid" href="../sources.html#MS01">MS01</a><span>Getting Started with ASP.NET MVC 5</span></li><li><a class="sid" href="../sources.html#MS04">MS04</a><span>Adding a New Model</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><a class="sid" href="../sources.html#MS53">MS53</a><span>ControllerBase Class (Microsoft.AspNetCore.Mvc)</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-09</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="D01.html"><span class="pg-label">← 上一篇</span><span class="pg-title">資料存取（Entity Framework 6）</span></a><a class="pg-next" rel="next" href="P01.html"><span class="pg-label">下一篇 →</span><span class="pg-title">留言板實作</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例同一個-guestbook兩種視角">範例：同一個 Guestbook，兩種視角</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

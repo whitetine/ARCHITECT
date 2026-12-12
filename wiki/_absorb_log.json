@@ -1,0 +1,759 @@
+{
+  "schema_version": 1,
+  "entries": [
+    {
+      "source_id": "MS01",
+      "content_hash": "sha256:e5c2f761149d131ef4050108ebff700dfd94b7601843d61ba61385ca9c493224",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "C01",
+        "M01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS02",
+      "content_hash": "sha256:43f35cb6247235a56f9ec1155c4b323b37d05f87b17dad11e2806b320d103cc8",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-model-binding",
+        "K-model-entity-viewmodel",
+        "K-routing",
+        "M01",
+        "M02",
+        "M03",
+        "M04",
+        "M05"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS03",
+      "content_hash": "sha256:e28e6d605836b0065df8acb7b85f3fde782c4fb85932a12bde6ee9b6977c0630",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-model-entity-viewmodel",
+        "K-razor",
+        "K-separation-of-concerns",
+        "M01",
+        "M02",
+        "M03",
+        "M05",
+        "W02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS04",
+      "content_hash": "sha256:9c9383fcd55de7417e443c2e7a42ffcf7fad49c9fc966f76477dc646d24d5d23",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "C01",
+        "D01",
+        "K-model-entity-viewmodel",
+        "M03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS05",
+      "content_hash": "sha256:fe649e489d5649c2ca689d8938008ca5816a24caf6b3dd71b267eb00349a34c0",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-bind-overposting",
+        "K-csrf-antiforgery",
+        "K-model-binding",
+        "K-modelstate-validation",
+        "K-prg-redirecttoaction",
+        "K-razor",
+        "M02",
+        "M03",
+        "M04",
+        "M05",
+        "M06",
+        "P01",
+        "P02",
+        "W01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS06",
+      "content_hash": "sha256:c8fd619df918c3a92e99c60dae321a4748714b934a79e508ee55e445ca321c60",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-modelstate-validation",
+        "M03",
+        "M04",
+        "M05",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS07",
+      "content_hash": "sha256:934d257e6ffd220db533463b581c061d93d8451f9ed7940f1153fb1d1856e3ca",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-csrf-antiforgery",
+        "M04",
+        "M06",
+        "P01",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS09",
+      "content_hash": "sha256:b03815b4cc69a6189fa364671835022462f69f775d8304e80ab9c6d9cfeaafcc",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-code-first-vs-database-first"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS10",
+      "content_hash": "sha256:ab1326ec04e8e6b1ccf91729e3bc8fef7481cfdd3b7eea3beadd2f07a1f6a7de",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-code-first-vs-database-first"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS11",
+      "content_hash": "sha256:5946675a1884bfa657d3916e2495c8294490254a616c83a13e4c99bfd68ebfc3",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-bind-overposting",
+        "K-dbcontext-change-tracking",
+        "M04",
+        "P01",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS12",
+      "content_hash": "sha256:78567c7b1a1348c79783f94aab23098335cec6473f173ae0baece31b128907e8",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-constructor",
+        "K-encapsulation",
+        "O01",
+        "O02",
+        "O03",
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS13",
+      "content_hash": "sha256:c38a064f8ff6ada53ec83681d24b2306c4ee80956ed88dca1642a49342b188b8",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-class-object",
+        "K-encapsulation",
+        "K-interface",
+        "O01",
+        "O02",
+        "O03",
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS15",
+      "content_hash": "sha256:6d5079c9d6846b5787e3fee29b02bc343965c6ee3a70d637568759be382d678f",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-dbcontext-change-tracking",
+        "M03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS16",
+      "content_hash": "sha256:ac861150d72fc6a0f0b34e42db2f20d8314925f18106af4a89969a5073e1ade5",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "D01",
+        "K-dbcontext-change-tracking",
+        "M04",
+        "P01",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS17",
+      "content_hash": "sha256:164f3be9cadb70cdedc1bc935c0cdfff40bbbca41a205a09ad159c4c2cb4fb0d",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "C01",
+        "D01",
+        "K-code-first-vs-database-first"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS18",
+      "content_hash": "sha256:f4212d1a8f0700165042f4a808a34a1b43bd640cdd720ab40be112dbf00b9fb3",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "C01",
+        "K-model-entity-viewmodel",
+        "K-mvc-vs-three-tier",
+        "K-razor",
+        "K-routing",
+        "K-separation-of-concerns",
+        "M01",
+        "M03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS19",
+      "content_hash": "sha256:769c83431397d0716e95ecf8a82e25ec9ce0efa2c2486bc2f0b43feb7a7722e4",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-prg-redirecttoaction",
+        "M02",
+        "M04",
+        "P01",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS20",
+      "content_hash": "sha256:7965f35dabfb188e93f4b8f511dc91bec397c0b90e51b0f596e8d90924e4b9d7",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-partialview-ajax",
+        "M05",
+        "M06",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS21",
+      "content_hash": "sha256:b107118ed87d12e78bbdf02a38d6e20fc1791d52391eba2d7bf6df92dcaec7f9",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-bind-overposting",
+        "M04",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS22",
+      "content_hash": "sha256:89a1a3d82b1676cbc11b55e8cad15b3c71aef97d6d78d6e50b47e177dc9534d8",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "C01",
+        "K-mvc-vs-three-tier",
+        "K-separation-of-concerns",
+        "M01",
+        "M03",
+        "O05",
+        "P02",
+        "W02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS23",
+      "content_hash": "sha256:31c2413a52789f397952e6d2f2380f22e17ab2f6b7c99ce732cd7a46f11cbc40",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-model-binding",
+        "K-modelstate-validation",
+        "M02",
+        "M04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS24",
+      "content_hash": "sha256:f5282cadc420aef31abac79997514509dda806a982d4ac49de49f752117fda42",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-partialview-ajax",
+        "M02",
+        "M06"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS25",
+      "content_hash": "sha256:8d957ceab7fc144e695d468d663640d93a7b5a1e9427b4c4c55346ae8e04e45c",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "K-dbcontext-change-tracking",
+        "M04",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS26",
+      "content_hash": "sha256:69d8a8f9edd085ca650fb0263a87d559dd322aee218a1b2ea9d2cc63d3b206f1",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "K-dbcontext-change-tracking",
+        "M03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS27",
+      "content_hash": "sha256:ef19fbb1eda887e017947e173e3c0bc43a84f28a3873090639adc909949c9b98",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "K-code-first-vs-database-first",
+        "M03",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS28",
+      "content_hash": "sha256:26e157b0a35b155e0a1eca958158a074240802b979a7fe9c4c2c48e48704697c",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS29",
+      "content_hash": "sha256:fbf34ed56e488b5bc330185f15ffd476abd2e03e2e792124ba64908fde550c2b",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "M04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS30",
+      "content_hash": "sha256:8872d6349e7fecf03b85e89da56e1df30fa84d82b80a0816eb7f2e8a54a6a83f",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-razor",
+        "M05"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS31",
+      "content_hash": "sha256:fb907c091d9a7d996a5977bf5958b1869f60a75c052d13205585bbd386ea3b82",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "M06"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS32",
+      "content_hash": "sha256:9b28ccb5ae3675809583d1809510fb123e40f50d51cffd8f8e328f70a6d3b588",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-partialview-ajax",
+        "M06"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS33",
+      "content_hash": "sha256:1369e87d65d1f746e136a7d37747e8eebf84ac95f3e4cfaddc5a619a98862708",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "M06"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS34",
+      "content_hash": "sha256:21750a28f536371b99bfec1e0c6b12d3125e262b6e853d3b490ca61a3090ce97",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-prg-redirecttoaction",
+        "M02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS35",
+      "content_hash": "sha256:b73e10c901c6f833b55c7939477e394f64a659445c11287d8e97c7a48ebfef34",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "K-code-first-vs-database-first",
+        "K-modelstate-validation",
+        "M03",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS36",
+      "content_hash": "sha256:20df664391e4fad8e66b7dac962d38aab722c60cbc5a850414448fa6785cc6fb",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-http-request-response",
+        "K-prg-redirecttoaction",
+        "M02",
+        "M04",
+        "P01",
+        "P02",
+        "W01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS37",
+      "content_hash": "sha256:f40592ea6db4c0a77d184c2109fe4de6d56fdc40d86561a943bea66a9ce6b831",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-encapsulation",
+        "K-interface",
+        "O03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS38",
+      "content_hash": "sha256:f6cc4366e983aaf566c7344deaa8e7578e77fd50bc18ec04f8553840bddf5188",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-constructor",
+        "O02",
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS39",
+      "content_hash": "sha256:12c3a9e2dfb4bd17ecbf4a5ceb27885ea996d5309222636cb508644af64c5756",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-class-object",
+        "O02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS40",
+      "content_hash": "sha256:4495a850fb91b70fcfe2ba54689c964eb0a7f29975d546daa9f753a94db8a587",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-class-object",
+        "O02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS41",
+      "content_hash": "sha256:77fe0335959c1b4c39bcc0b3a54c915efe3316b533f030d61e5f2c30c98508f8",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS42",
+      "content_hash": "sha256:e903ae0dd66457b2570af6b4a43a4b602a9e544f3e095cccdbfa1bba65cf2c0c",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS43",
+      "content_hash": "sha256:120e4e4dbb7f0e755051aded2344043f65584576b83fd5725a314dadf6113bc4",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS44",
+      "content_hash": "sha256:097c7aaf0d1bee59507f662c9632fda463e84407351cb8347c4de37e50a6b4c2",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "D01",
+        "M03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS45",
+      "content_hash": "sha256:e73e5d60337706e45e8d3c256c0a9da0f4ca1905b6ea466bb2ddf04a3249caef",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "M02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS46",
+      "content_hash": "sha256:b8c8808eaa1b311bee69433b45957967dab86af762a19d004f95d4d5017cd8e4",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "M04",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS47",
+      "content_hash": "sha256:af435dc3d0cd8ebe71e2f75f934e6954c70013ef7638e8c277905c8d27bd4ba9",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "M04",
+        "P01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS48",
+      "content_hash": "sha256:2284c9ddc9660b6f61465c474a17a52ceaac856594e12231a78405cc17cef9a1",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-encapsulation",
+        "O02",
+        "O03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS49",
+      "content_hash": "sha256:031c80435303f5d098e9a1209bf09ef894adbe5223875e27af13cbeb84106ea0",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-encapsulation",
+        "O02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS50",
+      "content_hash": "sha256:f69bbe1db325949d2b0339ca611d232cbbb70cd82330f2f6a436834aa7c2ffdf",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "C01",
+        "K-bind-overposting",
+        "K-composition",
+        "K-constructor",
+        "K-csrf-antiforgery",
+        "K-http-request-response",
+        "K-interface",
+        "K-model-binding",
+        "K-modelstate-validation",
+        "K-partialview-ajax",
+        "K-prg-redirecttoaction",
+        "K-razor",
+        "M01",
+        "M02",
+        "M04",
+        "M05",
+        "M06",
+        "P01",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS51",
+      "content_hash": "sha256:bd634f6e8784ce90b4291f01cd8687b4ffc7fe72c6a5d0befdf509948c1a3aeb",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "K-model-binding",
+        "K-routing",
+        "M02",
+        "M04",
+        "P02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS52",
+      "content_hash": "sha256:d83d0b44169891eb5a4614de54825ef6c61f264121e507b62570f98076b0aeed",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "P01",
+        "W02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "MS53",
+      "content_hash": "sha256:665b23febca2c1f6036c3c5a3ea09f436fd122fb9986511ea59acb37dc1dbf87",
+      "absorbed_at": "2026-12-08",
+      "articles": [
+        "C01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02",
+      "content_hash": "sha256:a9addb725318aee63639581740b401156fe875a1e87a107026d23b0f5e4b9888",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "O01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-01",
+      "content_hash": "sha256:33b38159ba709547fe8e2989d988b1b4f35db9ad464d3a0efc485e8f8bbb80f2",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-class-object",
+        "O01",
+        "O02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-02",
+      "content_hash": "sha256:922e5fc3db50f590829d41739b5164e0459adaf7ab41c3293fb95ba448970dae",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-constructor",
+        "O02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-03",
+      "content_hash": "sha256:5c9740c824defd0c083e319d4abcc06e2ebf9e9de16b30f324f773419dc30ca9",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-encapsulation",
+        "O02",
+        "O03"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-04",
+      "content_hash": "sha256:aeee87a1c2fbe83153d8bef6a5a999b19c7d7f155286bba6fa18104915b7ac7a",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-composition",
+        "K-coupling-cohesion",
+        "K-encapsulation",
+        "O04",
+        "O05"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-05",
+      "content_hash": "sha256:df6524109d8df51bd5c0ca0ee44fb3db8f11d32fcb16d8c374219841e8f06e3b",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-06",
+      "content_hash": "sha256:651ccde5fab0349c5c029980c961da6686732f4ee6f3481573065e422ee127e3",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-interface",
+        "O03",
+        "O04"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-07",
+      "content_hash": "sha256:de0661d5e31ab1795cb26d73959675fc5501e1554b82678518a659657bec381f",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-composition",
+        "K-interface",
+        "K-separation-of-concerns",
+        "O03",
+        "O04",
+        "O05"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S02-08",
+      "content_hash": "sha256:6c0e57bca6c09ae384be3e0eacd8e7343edefe540d441c555d94177d6d1041ee",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-coupling-cohesion",
+        "O05"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S04",
+      "content_hash": "sha256:206fefb9942eae81b6a10fd61b80f5a79f57b21bf98858c699294164ca5d6a25",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-partialview-ajax",
+        "K-separation-of-concerns",
+        "M01",
+        "M06",
+        "W02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S06",
+      "content_hash": "sha256:f2f265455875ec8654435c83a54c422c1bcb02c91eecd573eaf95b4ee6955a25",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-http-request-response",
+        "W01"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S07",
+      "content_hash": "sha256:53bfadcfc3fee772b661c6bd8fe386d4f19f5662425313547a00ac68c18a87d5",
+      "absorbed_at": "2026-12-06",
+      "articles": [
+        "K-http-request-response",
+        "K-model-binding",
+        "K-modelstate-validation",
+        "M04",
+        "W01",
+        "W02"
+      ],
+      "notes": ""
+    },
+    {
+      "source_id": "S08",
+      "content_hash": "sha256:0c9db4da0b2425c58cf778b99131eb31bb6c188e98b67163a549a1366d96e511",
+      "absorbed_at": "2026-12-09",
+      "articles": [
+        "K-coupling-cohesion"
+      ],
+      "notes": ""
+    }
+  ]
+}

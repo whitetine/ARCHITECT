@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>P02 綜合評量｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="以 Guestbook 為情境的綜合練習：追蹤一次請求的資料流、找出程式碼中的錯誤、把混雜的 Action 重構成分層寫法，以及判斷架構情境題。每題附參考解答與對應單元。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-practice">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice" open><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html" aria-current="page"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-practice">實作與評量</a></li><li><span aria-current="page">綜合評量</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">P02</span></p>
+<h1><span class="visually-hidden">P02 </span>綜合評量</h1>
+<p class="summary">以 Guestbook 為情境的綜合練習：追蹤一次請求的資料流、找出程式碼中的錯誤、把混雜的 Action 重構成分層寫法，以及判斷架構情境題。每題附參考解答與對應單元。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2 / .NET Framework 4.8 / Entity Framework 6；C# 7.3</dd></div><div><dt>程式碼</dt><dd class="">已驗證 1 / 4<span class="meta-sub">（示意 2、對照 1）</span></dd></div></dl>
+</header>
+<p class="notice notice-code" role="note">本頁的 C# / Razor 程式碼<strong>並未全部編譯驗證</strong>：每段程式碼上方標示它是已驗證、示意，還是尚未驗證。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例本頁題目使用的程式碼">範例：本頁題目使用的程式碼</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>能從「瀏覽器送出請求」一路追蹤到「回應送回瀏覽器」，說出每一步由框架或開發者完成。</li>
+<li>能在程式碼中找出常見錯誤：GET 修改資料、缺少授權、overposting、忘記 <code>SaveChanges</code>、版本混用。</li>
+<li>能把混雜的 Action 重構成 Controller → Service → Context 的分層寫法。</li>
+<li>能用 OOP 與架構概念判斷情境題，並說明理由。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/P01.html">P01 留言板實作</a>：完整的 CRUD 與安全清單。</li>
+<li><a href="../lessons/M06.html">M06 非同步更新</a>：AJAX 與 Partial View。</li>
+<li><a href="../lessons/C01.html">C01 架構比較</a>：MVC 與三層式架構、版本差異。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>前面的單元是「學會每一種工具」；這一課是「拿到一台故障的機器，自己找出哪裡壞了、怎麼修」。題目不考背誦，而是考你能不能把觀念用在沒看過的程式碼上。</p>
+<p>建議作答方式：先遮住解析，自己寫下答案（包含理由），再對照。答錯的題目，回到「對應單元」重讀。</p>
+<blockquote>
+<p>比喻的限制：真實的除錯還需要執行程式、看錯誤訊息與記錄；本頁的題目都是「讀程式碼」。題目用的錯誤程式碼是示意片段，沒有實際執行；參考解答中的行為判斷則盡量對應到 examples/mvc5 的測試（標示 UT-、HT- 編號）。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>本頁使用四種題型（自撰分類）：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>題型</th>
+<th>考什麼</th>
+<th>作答重點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>追蹤資料流</td>
+<td>請求如何在各元件間流動</td>
+<td>物件在哪裡建立、資料從哪裡來、誰呼叫誰、何時寫入資料庫</td>
+</tr>
+<tr>
+<td>找錯</td>
+<td>辨識錯誤與風險</td>
+<td>指出錯在哪、會造成什麼後果、怎麼改</td>
+</tr>
+<tr>
+<td>重構</td>
+<td>職責分配</td>
+<td>改寫後每個類別只做一件事，行為不變</td>
+</tr>
+<tr>
+<td>情境題</td>
+<td>概念判斷</td>
+<td>先下結論，再說理由與適用範圍</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>檢查理解，而不是記憶</strong>：能背出「PRG」不代表看得懂沒有 PRG 的程式會發生什麼。</li>
+<li><strong>串起各單元</strong>：一題通常同時用到 OOP、HTTP、MVC、EF6 的觀念。</li>
+<li><strong>為實作做準備</strong>：examples/mvc5 的測試中，這些錯誤的後果都實際觀察過（例如漏刪回覆、繞過確認頁直接 POST）。</li>
+</ol>
+</section>
+<section>
+<h2 id="範例本頁題目使用的程式碼">範例：本頁題目使用的程式碼<a class="anchor" href="#範例本頁題目使用的程式碼" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>以下程式碼<strong>故意含有錯誤</strong>，用於找錯與重構題（示意片段，沒有收錄在 examples 中，未單獨編譯）：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="sketch-antipattern"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-sketch-antipattern"><span aria-hidden="true">✖</span>反例，不可照抄</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：有問題的 Controller（題目用，不要照抄）</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbooksController</span> : <span class="tok-type">Controller</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-type">GuestbookContext</span> db = <span class="tok-keyword">new</span> <span class="tok-type">GuestbookContext</span>();</span><span class="line"></span><span class="line">    <span class="tok-comment">// (A)</span></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Delete</span>(<span class="tok-keyword">int</span> id)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">var</span> g = db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Find</span>(id);</span><span class="line">        db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Remove</span>(g);</span><span class="line">        db.<span class="tok-type">SaveChanges</span>();</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">RedirectToAction</span>(<span class="tok-string">"Index"</span>);</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-comment">// (B)</span></span><span class="line">    [<span class="tok-attr">HttpPost</span>]</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Create</span>(<span class="tok-type">Guestbooks</span> guestbook)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (guestbook.<span class="tok-type">Content</span>.<span class="tok-type">Length</span> &gt; <span class="tok-number">500</span>)</span><span class="line">        {</span><span class="line">            <span class="tok-type">ViewBag</span>.<span class="tok-type">Error</span> = <span class="tok-string">"內容太長"</span>;</span><span class="line">            <span class="tok-keyword">return</span> <span class="tok-type">View</span>(guestbook);</span><span class="line">        }</span><span class="line">        guestbook.<span class="tok-type">CreatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>;</span><span class="line">        db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Add</span>(guestbook);</span><span class="line">        db.<span class="tok-type">SaveChanges</span>();</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(<span class="tok-string">"Index"</span>, db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">ToList</span>());</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-comment">// (C)</span></span><span class="line">    [<span class="tok-attr">HttpPost</span>]</span><span class="line">    [<span class="tok-attr">ValidateAntiForgeryToken</span>]</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Edit</span>(<span class="tok-keyword">int</span> id, <span class="tok-type">GuestbookFormViewModel</span> input)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">var</span> entry = db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Find</span>(id);</span><span class="line">        entry.<span class="tok-type">Name</span> = input.<span class="tok-type">Name</span>;</span><span class="line">        entry.<span class="tok-type">Content</span> = input.<span class="tok-type">Content</span>;</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">RedirectToAction</span>(<span class="tok-string">"Index"</span>);</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">反例：刻意寫錯的程式碼，用於找錯或說明問題，不可照抄；未編譯</figcaption></figure>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<h3 id="第一部分追蹤資料流">第一部分：追蹤資料流<a class="anchor" href="#第一部分追蹤資料流" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><strong>題 1-1</strong>：使用者在編輯頁按下「儲存」，送出 <code>POST /Guestbooks/Edit/5</code>（表單欄位 <code>Name</code>、<code>Content</code>、<code>__RequestVerificationToken</code>）。請用 P01 的改良寫法，依序寫出從請求到瀏覽器看到列表頁的每一步，並標示「框架」或「開發者」。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：</p>
+<ol>
+<li>路由比對 <code>{controller}/{action}/{id}</code>，選出 <code>GuestbooksController.Edit</code>；<code>[HttpPost]</code> 讓 POST 版被選中（框架，M02）。</li>
+<li>框架建立新的 <code>GuestbooksController</code>（MVC 5 預設以無參數建構式建立 <a href="../sources.html#MS50" class="cite">[MS50]</a>）；欄位初始設定式 <code>new GuestbookContext()</code> 與建構式中的 <code>new GuestbookService(_db)</code> 由開發者的程式碼建立物件。</li>
+<li><code>[ValidateAntiForgeryToken]</code> 比對 cookie 與表單中的 token，不符就丟出例外 <a href="../sources.html#MS07" class="cite">[MS07]</a>（框架）。它是授權篩選器，在 Model Binding 之前執行 <a href="../sources.html#MS50" class="cite">[MS50]</a>。</li>
+<li>Model Binding：路由值 <code>5</code> → <code>id</code>（表單沒有 <code>Id</code> 欄位；若有，表單的值優先 <a href="../sources.html#MS51" class="cite">[MS51]</a>）；表單 <code>Name</code>、<code>Content</code> → 新建立的 <code>GuestbookFormViewModel</code>；同時依驗證屬性更新 ModelState（框架，M04）。</li>
+<li>Action 執行：<code>_service.Find(5)</code> → EF6 先查 context、再查資料庫 <a href="../sources.html#MS16" class="cite">[MS16]</a>；檢查 null、授權、<code>ModelState.IsValid</code>（開發者）。</li>
+<li><code>_service.Update(entry, input)</code>：修改被追蹤實體的屬性 → <code>SaveChanges</code> 偵測變更並送出 UPDATE <a href="../sources.html#MS11" class="cite">[MS11]</a>（開發者呼叫；EF6 執行）。</li>
+<li><code>RedirectToAction(&quot;Index&quot;)</code> 回傳 <code>RedirectToRouteResult</code> <a href="../sources.html#MS19" class="cite">[MS19]</a>；框架執行它，回應 HTTP 302、<code>Location: /</code> <a href="../sources.html#MS36" class="cite">[MS36]</a>（開發者選擇；框架執行）。</li>
+<li>請求結束，框架呼叫 Controller 的 <code>Dispose</code>，釋放 context。</li>
+<li>瀏覽器自動送出 <code>GET /</code>，<code>Index</code> 查詢列表、回傳 View，Razor 產生 HTML（新的請求、新的 Controller）。</li>
+</ol>
+<p>對照：examples/mvc5 的流程紀錄（reports/evidence/mvc5-flow-post-edit.log，節錄見 M04）記錄了第 4～7 步實際發生的順序與 SQL。</p>
+</blockquote>
+</details>
+<p><strong>題 1-2</strong>：在題 1-1 中，<code>entry.Name = input.Name;</code> 執行完的那一刻，資料庫裡的 Name 改變了嗎？什麼時候才改變？</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：還沒有。這時只有記憶體中的物件改變，context 會在 <code>SaveChanges</code> 時偵測到變更並送出 UPDATE <a href="../sources.html#MS11" class="cite">[MS11]</a>。追蹤不等於寫入（D01；UT-EF-16 實測：沒有 <code>SaveChanges</code> 時資料庫不變）。</p>
+</blockquote>
+</details>
+<p><strong>題 1-3</strong>：M06 的 AJAX 回覆成功後，瀏覽器收到的回應內容是什麼？是誰把它放進頁面？</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：收到的是 <code>_ReplyItem</code> Partial View 產生的 HTML 片段（沒有 Layout）<a href="../sources.html#MS20" class="cite">[MS20]</a>（HT-16 實測：回應中沒有 <code>&lt;html&gt;</code>）。把它插入頁面的是開發者寫的 JavaScript（<code>insertAdjacentHTML</code>）；Partial View 本身不會發請求，也不會更新畫面（K-partialview-ajax）。</p>
+</blockquote>
+</details>
+<h3 id="第二部分找錯">第二部分：找錯<a class="anchor" href="#第二部分找錯" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><strong>題 2-1</strong>：找出範例中 (A) <code>Delete</code> 的所有問題。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：</p>
+<ol>
+<li><strong>GET 會刪除資料</strong>：沒有 <code>[HttpPost]</code> 等選擇器屬性，這個 Action 接受任何 HTTP 方法，包括 GET <a href="../sources.html#MS50" class="cite">[MS50]</a>。只要點一個連結、或爬蟲預先載入網址，資料就被刪除。GET 應該安全、沒有副作用 <a href="../sources.html#MS05" class="cite">[MS05]</a>。</li>
+<li><strong>沒有 CSRF 防護</strong>：沒有 <code>[ValidateAntiForgeryToken]</code>；別的網站放一張 <code>&lt;img src=&quot;/Guestbooks/Delete/5&quot;&gt;</code> 就能觸發（因為是 GET）。<a href="../sources.html#MS07" class="cite">[MS07]</a></li>
+<li><strong>沒有授權檢查</strong>：任何人都能刪任何留言。</li>
+<li><strong>沒有處理找不到</strong>：<code>Find</code> 找不到時回傳 null <a href="../sources.html#MS16" class="cite">[MS16]</a>，<code>Remove(null)</code> 丟出 ArgumentNullException（UT-EF-17），使用者看到錯誤頁；應回傳 <code>HttpNotFound()</code>。</li>
+<li><strong>沒有處理回覆</strong>：要刪的是有回覆的主留言時，回覆沒有被載入，EF6 只送出主留言的 DELETE，被資料庫外鍵（NO ACTION）擋下，<code>SaveChanges</code> 丟出例外（UT-EF-10）。如果回覆剛好已被載入，結果更糟：回覆的 <code>ParentId</code> 被改成 null，變成主留言（UT-EF-15）。P01 的設計是明確刪除回覆。</li>
+</ol>
+</blockquote>
+</details>
+<p><strong>題 2-2</strong>：找出 (B) <code>Create</code> 的問題。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：</p>
+<ol>
+<li><strong>直接繫結 Entity，可能 overposting</strong>：表單多送 <code>OwnerId</code>、<code>ParentId</code> 就會被繫結並寫入（K-bind-overposting；UT-EF-08 示範了 <code>OwnerId=attacker</code> 被寫進資料庫）。</li>
+<li><strong>手寫驗證取代驗證屬性與 ModelState</strong>：只檢查長度；<code>Content</code> 為 null 時 <code>.Length</code> 會丟出例外；Name 沒有檢查。應該用驗證屬性 + <code>ModelState.IsValid</code>（M04）。</li>
+<li><strong>成功後直接 <code>return View(&quot;Index&quot;, ...)</code>，沒有 PRG</strong>：網址停在 POST 的網址，使用者重新整理時瀏覽器會再送出 POST，就新增重複留言（K-prg-redirecttoaction；BT-07 實測重新整理送出的是 POST，一般瀏覽器會先詢問是否重送，headless 測試無法觀察這個提示）。另外，<code>db.Guestbooks.ToList()</code> 把整張表（包括回覆）都載入記憶體交給 View（D01 練習 3）。</li>
+<li><strong>沒有 CSRF 防護</strong>：缺少 <code>[ValidateAntiForgeryToken]</code>。</li>
+<li><strong>沒有設定 <code>OwnerId</code></strong>：<code>Guestbooks.OwnerId</code> 有 <code>[Required]</code>。這個 Action 沒有檢查 <code>ModelState</code>，但 EF6 在 <code>SaveChanges</code> 時會再驗證一次，丟出 DbEntityValidationException <a href="../sources.html#MS35" class="cite">[MS35]</a>（與 UT-EF-12 同一機制），使用者看到錯誤頁。反過來，若攻擊者自己在表單送了 <code>OwnerId</code>，就能冒充作者（第 1 點）。</li>
+<li><strong>Controller 直接存取 DbContext</strong>：小專案可以接受，但違反本課程 Controller → Service → Context 的設計（C01）。</li>
+</ol>
+</blockquote>
+</details>
+<p><strong>題 2-3</strong>：(C) <code>Edit</code> 送出後，回到列表頁，留言內容有沒有改變？還有什麼問題？</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：沒有改變，因為沒有呼叫 <code>SaveChanges</code>，修改只留在這次請求的 context 中，請求結束就消失了 <a href="../sources.html#MS11" class="cite">[MS11]</a>（UT-EF-16 以同樣的寫法實測）。其他問題：沒有檢查 <code>entry</code> 是否為 null、沒有授權檢查、沒有檢查 <code>ModelState.IsValid</code>。</p>
+</blockquote>
+</details>
+<p><strong>題 2-4</strong>：同學把網路上找到的程式碼貼進 MVC 5 專案：</p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="contrast"><div class="code-head"><span class="code-lang">C#</span><span class="code-status code-status-contrast"><span aria-hidden="true">⇄</span>對照用，非 MVC 5</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbooksController</span> : <span class="tok-type">Controller</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">GuestbookService</span> _service;</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">GuestbooksController</span>(<span class="tok-type">GuestbookService</span> service)   <span class="tok-comment">// 由 DI 容器提供</span></span><span class="line">    {</span><span class="line">        _service = service;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">IActionResult</span> <span class="tok-type">Index</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(_service.<span class="tok-type">ListForUser</span>(<span class="tok-string">"demo-user-1"</span>));</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">對照用程式碼（非 MVC 5 / EF6 / C# 7.3），未編譯</figcaption></figure>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：這是 ASP.NET Core MVC 的寫法。<code>IActionResult</code> 是 Core 範例常見的回傳型別 <a href="../sources.html#MS18" class="cite">[MS18]</a>；建構式參數由 ASP.NET Core 內建的 DI 容器提供 <a href="../sources.html#MS18" class="cite">[MS18 §Dependency injection]</a>。MVC 5 沒有內建 DI 容器：沒有設定 <code>DependencyResolver</code> 時，以無參數建構式建立 Controller <a href="../sources.html#MS50" class="cite">[MS50]</a>，這個 Controller 沒有無參數建構式，執行時就無法建立（依 MVC 5.2.9 原始碼判斷，本專案未實際執行這段程式）。MVC 5 主線寫法見 <a href="../lessons/M01.html">M01</a> 的 <code>Index</code>：回傳 <code>ActionResult</code>，Service 在 Controller 自己的建構式中建立（C01）。</p>
+</blockquote>
+</details>
+<h3 id="第三部分重構">第三部分：重構<a class="anchor" href="#第三部分重構" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><strong>題 3-1</strong>：把 (B) 改寫成分層的寫法。要求：使用 ViewModel、<code>ModelState</code>、CSRF 防護、PRG，並把建立實體的邏輯移到 Service。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>（與 M04 相同，與 examples/mvc5 同步）：</p>
+</blockquote>
+</details>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">GuestbooksController.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// GET /Guestbooks/Create：顯示空白表單</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Create</span>()</span><span class="line">{</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">View</span>(<span class="tok-keyword">new</span> <span class="tok-type">GuestbookFormViewModel</span>());</span><span class="line">}</span><span class="line"></span><span class="line"><span class="tok-comment">// POST /Guestbooks/Create：接收表單</span></span><span class="line">[<span class="tok-attr">HttpPost</span>]</span><span class="line">[<span class="tok-attr">ValidateAntiForgeryToken</span>]</span><span class="line"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Create</span>(<span class="tok-type">GuestbookFormViewModel</span> input)</span><span class="line">{</span><span class="line">    <span class="tok-keyword">if</span> (!<span class="tok-type">ModelState</span>.<span class="tok-type">IsValid</span>)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(input);                       <span class="tok-comment">// 帶著使用者輸入與錯誤訊息，重新顯示表單</span></span><span class="line">    }</span><span class="line">    _service.<span class="tok-type">Create</span>(input, <span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>);</span><span class="line">    <span class="tok-keyword">return</span> <span class="tok-type">RedirectToAction</span>(<span class="tok-string">"Index"</span>);             <span class="tok-comment">// PRG</span></span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create</code></figcaption></figure>
+<blockquote>
+<p><code>_service.Create</code> 只從 ViewModel 複製 <code>Name</code>、<code>Content</code>，<code>CreatedAt</code>、<code>OwnerId</code> 由伺服器設定（M03，UT-SVC-01）。重構前後的差異：驗證規則從 Action 移到 ViewModel 的屬性；建立實體與寫入資料庫移到 Service；Controller 只負責「接收輸入、判斷結果、選擇回應」。行為上的改變：重新整理不會重複新增（PRG，HT-03 實測 302），表單無法寫入 <code>OwnerId</code>（HT-04）。</p>
+</blockquote>
+<p><strong>題 3-2</strong>：下列 View 片段有什麼職責問題？要怎麼改？</p>
+<figure class="code has-lines" data-lang="razor" data-code-status="sketch"><div class="code-head"><span class="code-lang">Razor（cshtml）</span><span class="code-status code-status-sketch"><span aria-hidden="true">✎</span>示意片段，不可單獨執行</span><button type="button" class="copy-btn" aria-label="複製這段 Razor（cshtml） 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-razor"><span class="line"><span class="tok-comment">@* 題目用：Index.cshtml 的一部分（示意） *@</span></span><span class="line"><span class="tok-razor">@{</span></span><span class="line">    <span class="tok-keyword">var</span> db = <span class="tok-keyword">new</span> GuestbookContext();</span><span class="line">    <span class="tok-keyword">var</span> list = db.Guestbooks.Where(g =&gt; g.ParentId == <span class="tok-keyword">null</span>).ToList();</span><span class="line">}</span><span class="line"><span class="tok-razor">@foreach</span> (<span class="tok-keyword">var</span> g <span class="tok-keyword">in</span> list)</span><span class="line">{</span><span class="line">    <span class="tok-tag">&lt;p</span><span class="tok-tag">&gt;</span><span class="tok-razor">@g.Name</span>：<span class="tok-razor">@g.Content</span><span class="tok-tag">&lt;/p</span><span class="tok-tag">&gt;</span></span><span class="line">}</span></code></pre><figcaption class="code-source">示意片段：不是完整可編譯單元，未單獨驗證</figcaption></figure>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：View 直接建立 DbContext 並查詢資料庫，違反「View 只負責呈現」。另外沒有釋放 context。應由 Controller 呼叫 <code>_service.ListForUser(...)</code>，把 <code>List&lt;GuestbookListItemViewModel&gt;</code> 傳給 View，View 以 <code>@model</code> 宣告型別後只負責迴圈輸出（M05、常見疑問 #15：View 是否可以直接操作資料庫？語法上可以，設計上不應該）。</p>
+</blockquote>
+</details>
+<h3 id="第四部分情境題">第四部分：情境題<a class="anchor" href="#第四部分情境題" aria-hidden="true" tabindex="-1">#</a></h3>
+<p><strong>題 4-1</strong>：組長說：「我們用了 MVC，所以已經是三層式架構，不需要 Service。」你同意嗎？</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：不同意。MVC 是職責分離模式，不規定資料存取放在哪裡；三層式架構要求 UI 不直接呼叫資料存取層 <a href="../sources.html#MS22" class="cite">[MS22]</a>。是否需要 Service 是設計選擇：小程式可以讓 Controller 直接用 DbContext，但規則變多時（授權、只回覆一層），放進 Service 可以避免規則散落在多個 Action（K-mvc-vs-three-tier）。</p>
+</blockquote>
+</details>
+<p><strong>題 4-2</strong>：同學問：「MVC 一定要用 OOP 嗎？OOP 跟 MVC 有什麼關係？」請回答。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：MVC 不要求 OOP，它是職責分工模式（S04 的 PHP 範例就不是以類別為主）。在 ASP.NET MVC 5 中，Controller、Model、ViewModel 都是 C# 類別，所以 OOP 的封裝、組合、低耦合會直接影響 MVC 程式寫得好不好（M01、O05）。</p>
+</blockquote>
+</details>
+<p><strong>題 4-3</strong>：專案名稱中有 <code>GuestbookFormViewModel</code>、<code>UpdateData</code>、<code>ReplyData</code> 這些類別。新同學以為它們是 MVC 內建的型別，到處找官方文件。你怎麼解釋？</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：它們是開發者自己取的名字，不是 MVC 內建名稱。Model Binding 只看「Action 參數的型別」與「表單欄位的 name 是否對得上屬性名稱」<a href="../sources.html#MS05" class="cite">[MS05]</a>，類別取什麼名字都可以。MVC 5 的命名慣例只有少數，例如 Controller 類別以 <code>Controller</code> 結尾、View 放在 <code>Views/&lt;Controller 名稱&gt;/</code>（M02）。</p>
+</blockquote>
+</details>
+<p><strong>題 4-4</strong>：老師要求「刪除前要先顯示確認頁」。同學說：「那 POST Delete 就不用再檢查授權了，因為確認頁已經檢查過。」請評論。</p>
+<details class="answer"><summary>查看參考解答</summary>
+<blockquote>
+<p><strong>參考解答</strong>：錯誤。確認頁（GET）與刪除（POST）是兩個獨立的請求，攻擊者可以不經過確認頁直接送出 POST。每個會修改資料的請求都要自己做授權檢查（P01）。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>找到一個錯誤就停</strong>：本頁的範例每個 Action 都有多個問題；實務上也常是多個問題疊在一起。</li>
+<li><strong>「程式能跑」= 正確</strong>：題 2-1 的 Delete 能正常刪除，但有安全問題；題 2-3 的 Edit 不會出錯，但資料沒有存。</li>
+<li><strong>重構要改變功能</strong>：重構是改善結構、不改變外部行為；本頁題 3-1 順便修正了安全問題，這部分是「修正」，不是重構本身。</li>
+<li><strong>情境題只要寫結論</strong>：情境題的重點是理由與適用範圍（例如「小程式可以接受」）。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>本頁的第一到第四部分即為練習，每題附參考解答。以下是自我檢核清單：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>能力</th>
+<th>對應題目</th>
+<th>答錯時回到</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>說出請求的每一步由誰完成</td>
+<td>1-1、1-3</td>
+<td><a href="../lessons/M02.html">M02</a>、<a href="../lessons/M06.html">M06</a></td>
+</tr>
+<tr>
+<td>區分追蹤與寫入</td>
+<td>1-2、2-3</td>
+<td><a href="../lessons/D01.html">D01</a></td>
+</tr>
+<tr>
+<td>安全檢查</td>
+<td>2-1、2-2、4-4</td>
+<td><a href="../lessons/P01.html">P01</a>、<a href="../lessons/M04.html">M04</a></td>
+</tr>
+<tr>
+<td>版本辨識</td>
+<td>2-4</td>
+<td><a href="../lessons/C01.html">C01</a></td>
+</tr>
+<tr>
+<td>職責分配</td>
+<td>3-1、3-2、4-1</td>
+<td><a href="../lessons/M03.html">M03</a>、<a href="../lessons/M05.html">M05</a></td>
+</tr>
+<tr>
+<td>概念判斷</td>
+<td>4-2、4-3</td>
+<td><a href="../lessons/M01.html">M01</a>、<a href="../lessons/O05.html">O05</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>追蹤資料流的固定問題：物件在哪裡建立？資料從哪裡來？誰呼叫誰？何時寫入資料庫？回傳值交給誰？哪些是框架做的？</li>
+<li>找錯時逐項檢查：HTTP 方法、CSRF、授權、驗證、overposting、null、<code>SaveChanges</code>、PRG、版本。</li>
+<li>重構的目標是職責清楚：Controller 接收與回應、Service 執行規則、Context 存取資料、View 只呈現。</li>
+<li>情境題先下結論，再說理由與適用範圍；區分「框架規定」與「開發者設計」。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> GET 不應修改資料、Model Binding 依表單 name 對應屬性。</li>
+<li><a href="../sources.html#MS07" class="cite">[MS07]</a> CSRF 與 anti-forgery token。</li>
+<li><a href="../sources.html#MS11" class="cite">[MS11]</a> 實體狀態與 <code>SaveChanges</code>。</li>
+<li><a href="../sources.html#MS16" class="cite">[MS16]</a> <code>Find</code> 找不到時回傳 null。</li>
+<li><a href="../sources.html#MS19" class="cite">[MS19]</a> <code>RedirectToAction</code> 回傳 <code>RedirectToRouteResult</code>。</li>
+<li><a href="../sources.html#MS20" class="cite">[MS20]</a> <code>PartialView</code> 回傳 <code>PartialViewResult</code>。</li>
+<li><a href="../sources.html#MS22" class="cite">[MS22]</a> 傳統 N-Layer 中 UI 不應直接呼叫資料存取層。</li>
+<li><a href="../sources.html#MS18" class="cite">[MS18]</a> ASP.NET Core 的 DI 與 <code>IActionResult</code>（題 2-4，僅供辨識）；<a href="../sources.html#MS35" class="cite">[MS35]</a> SaveChanges 時的驗證；<a href="../sources.html#MS36" class="cite">[MS36]</a> 302；<a href="../sources.html#MS50" class="cite">[MS50]</a> MVC 5.2.9 原始碼（Controller 的建立、沒有選擇器屬性的 Action、篩選器順序）；<a href="../sources.html#MS51" class="cite">[MS51]</a> value provider 順序。</li>
+<li>行為證據：UT-EF-08、10、12、15～17，UT-SVC-01，HT-03、HT-04、HT-16（reports/evidence/mvc5-latest.log）。題目的錯誤程式碼本身是示意片段，沒有實際執行。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M02.html">M02 請求生命週期</a></li>
+<li><a href="../lessons/M04.html">M04 Controller 深入</a></li>
+<li><a href="../lessons/D01.html">D01 資料存取</a></li>
+<li><a href="../lessons/K-mvc-vs-three-tier.html">MVC 與三層式架構</a></li>
+<li><a href="../lessons/K-partialview-ajax.html">PartialView 與 AJAX</a></li>
+<li><a href="../lessons/K-prg-redirecttoaction.html">PRG 與 RedirectToAction</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="M06.html">非同步更新</a></li><li><a class="rel-link" href="C01.html">架構比較</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M02.html">請求生命週期</a></li><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="D01.html">資料存取（Entity Framework 6）</a></li><li><a class="rel-link" href="K-mvc-vs-three-tier.html">MVC 與三層式架構</a></li><li><a class="rel-link" href="K-partialview-ajax.html">PartialView 與 AJAX</a></li><li><a class="rel-link" href="K-prg-redirecttoaction.html">RedirectToAction 與 PRG</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="C01.html">架構比較</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS07">MS07</a><span>XSRF/CSRF Prevention in ASP.NET MVC and Web Pages</span></li><li><a class="sid" href="../sources.html#MS11">MS11</a><span>Working with entity states - EF6</span></li><li><a class="sid" href="../sources.html#MS16">MS16</a><span>Querying and Finding Entities - EF6</span></li><li><a class="sid" href="../sources.html#MS18">MS18</a><span>Overview of ASP.NET Core MVC</span></li><li><a class="sid" href="../sources.html#MS19">MS19</a><span>Controller.RedirectToAction Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS20">MS20</a><span>Controller.PartialView Method (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS22">MS22</a><span>Common web application architectures</span></li><li><a class="sid" href="../sources.html#MS35">MS35</a><span>Code First Data Annotations - EF6</span></li><li><a class="sid" href="../sources.html#MS36">MS36</a><span>HttpResponse.Redirect Method (System.Web)</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><a class="sid" href="../sources.html#MS51">MS51</a><span>ASP.NET Web Stack 原始碼：ValueProviderFactories 與表單/路由 value provider（tag v3.2.9）</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-09</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="P01.html"><span class="pg-label">← 上一篇</span><span class="pg-title">留言板實作</span></a><a class="pg-next" rel="next" href="K-class-object.html"><span class="pg-label">下一篇 →</span><span class="pg-title">類別、物件與實例</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例本頁題目使用的程式碼">範例：本頁題目使用的程式碼</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

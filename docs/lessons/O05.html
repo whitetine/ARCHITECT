@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>O05 物件協作｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="物件如何合作完成一件事：has-a 與組合、依賴、耦合與內聚；把 Guestbook 拆成 Guestbooks、GuestbookService 與儲存介面。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-oop">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html" aria-current="page"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc"><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-oop">物件導向基礎</a></li><li><span aria-current="page">物件協作</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span class="kicker-id">O05</span></p>
+<h1><span class="visually-hidden">O05 </span>物件協作</h1>
+<p class="summary">物件如何合作完成一件事：has-a 與組合、依賴、耦合與內聚；把 Guestbook 拆成 Guestbooks、GuestbookService 與儲存介面。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>C# 7.3 / .NET Framework 4.8</dd></div><div><dt>程式碼</dt><dd class="is-ok">已驗證 2 / 2</dd></div></dl>
+</header>
+<p class="notice notice-code-ok" role="note">本頁的 C# / Razor 範例已與範例專案同步，並在 Visual Studio 2022（MSBuild 17）實際建置、測試；Visual Studio 2019 未測。</p>
+<details class="toc-inline"><summary>本頁目錄（12 節）</summary><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-34-步">範例：Guestbook 演進第 3、4 步</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section class="sec-objectives">
+<h2 id="學習目標">學習目標<a class="anchor" href="#學習目標" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li>區分 is-a（繼承）與 has-a（組合）關係。</li>
+<li>說出「依賴」是什麼，並看出程式碼中誰依賴誰。</li>
+<li>用自己的話解釋耦合（coupling）與內聚（cohesion），並知道教學來源與一般定義的差異。</li>
+<li>把一個「什麼都做」的類別拆成數個職責單一的類別（Guestbook 演進第 3、4 步）。</li>
+</ol>
+</section>
+<section>
+<h2 id="先修知識">先修知識<a class="anchor" href="#先修知識" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/O04.html">O04 繼承與多型</a>：is-a、多型。</li>
+<li><a href="../lessons/K-interface.html">介面</a>：呼叫端依賴介面、實作可替換。</li>
+</ul>
+</section>
+<section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>一間餐廳不會讓同一個人負責點餐、煮菜、洗碗和記帳。每個人負責一件事，彼此透過明確的方式合作：服務生把單子交給廚房，廚房做好交回來。</p>
+<ul>
+<li><strong>組合（has-a）</strong>：餐廳「有」廚房、「有」收銀台。程式中，<code>GuestbookService</code>「有」一個儲存元件。</li>
+<li><strong>依賴</strong>：服務生需要廚房才能出餐，服務生<strong>依賴</strong>廚房。</li>
+<li><strong>耦合</strong>：服務生和廚房綁得多緊。如果服務生必須知道每一個爐子怎麼開，耦合就很高；如果只要把單子遞進窗口，耦合就低。</li>
+<li><strong>內聚</strong>：一個人負責的事情是否都屬於同一個目標。廚師只管煮菜是高內聚；廚師同時記帳、修水管是低內聚。</li>
+</ul>
+<blockquote>
+<p>比喻的限制：人可以靠溝通臨機應變，程式中的協作必須事先以方法簽章（參數與回傳型別）約定清楚。</p>
+</blockquote>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><strong>組合（composition）</strong>：一個物件以欄位持有另一個物件，並把部分工作交給它（has-a）。與繼承相比，組合的關係較鬆，可以在執行時替換被持有的物件。</li>
+<li><strong>依賴（dependency）</strong>：A 使用 B（呼叫 B 的方法、以 B 為參數或欄位型別），B 改變時 A 可能受影響，就說 A 依賴 B。</li>
+<li><strong>耦合</strong>：模組之間的關聯程度。只要有關聯就有耦合，關聯越緊密、越難分離，耦合越高；繼承是強耦合的代表。<a href="../sources.html#S02-08" class="cite">[S02-08 §耦合]</a></li>
+<li><strong>內聚</strong>：來源與一般說法的重點不同，本課程並列兩者：
+<ul>
+<li>教學來源 S02-08：內聚代表模組的獨立性，即模組能否靠自己完成工作；良好的內聚是只專注在一件事，並把不屬於自己的工作交給別人。<a href="../sources.html#S02-08" class="cite">[S02-08 §內聚]</a></li>
+<li>軟體工程一般定義（SELF 整理）：模組內部各元素彼此相關、為同一個目的服務的程度。</li>
+<li>兩者都導向「一個模組專心做好一件事」。差別在於：照 S02-08 的說法，「什麼都自己做」似乎也算高內聚，但同一篇也明白反對把不相關的東西硬塞進同一個類別；一般定義則直接把「塞入不相關的東西」判定為低內聚。</li>
+</ul>
+</li>
+<li><strong>目標</strong>：高內聚、低耦合，但不是零耦合：物件總要合作，追求的是健康的平衡。<a href="../sources.html#S02-08" class="cite">[S02-08 §內聚與耦合]</a></li>
+<li><strong>關注點分離（separation of concerns）</strong>：依職責或關注點拆分程式，讓程式碼容易找到、容易修改。<a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a> 見 <a href="../lessons/K-separation-of-concerns.html">K-separation-of-concerns</a>。</li>
+</ul>
+</section>
+<section>
+<h2 id="為何需要">為何需要<a class="anchor" href="#為何需要" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>到 O04 為止，Guestbook 的程式都塞在 <code>Main</code> 裡。假設要加上「新增留言、列出留言、修改留言」三個功能，最直覺的寫法是一個 <code>GuestbookManager</code> 類別包辦一切：檢查輸入、存放資料、產生 HTML、寫 log……</p>
+<p>這種「什麼都做」的類別，來源 S02-04 稱為神之物件（god object）。它的問題是：改顯示方式要動它、換儲存方式也要動它，任何修改都可能波及其他功能。<a href="../sources.html#S02-04" class="cite">[S02-04]</a></p>
+<p>拆分職責之後，每個類別只有一個改變的理由。這個想法會直接延續到 MVC：Controller、Model、View 本質上也是「依職責拆分」（M01）。</p>
+</section>
+<section>
+<h2 id="範例guestbook-演進第-34-步">範例：Guestbook 演進第 3、4 步<a class="anchor" href="#範例guestbook-演進第-34-步" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>拆分前（反例）</strong></p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">GuestbookManager.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：反例——一個類別包辦所有事</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbookManager</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">List</span>&lt;<span class="tok-keyword">string</span>&gt; _names = <span class="tok-keyword">new</span> <span class="tok-type">List</span>&lt;<span class="tok-keyword">string</span>&gt;();</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">List</span>&lt;<span class="tok-keyword">string</span>&gt; _contents = <span class="tok-keyword">new</span> <span class="tok-type">List</span>&lt;<span class="tok-keyword">string</span>&gt;();</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">string</span> <span class="tok-type">Post</span>(<span class="tok-keyword">string</span> name, <span class="tok-keyword">string</span> content)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (<span class="tok-keyword">string</span>.<span class="tok-type">IsNullOrWhiteSpace</span>(content)) <span class="tok-keyword">return</span> <span class="tok-string">"&lt;p&gt;錯誤：內容空白&lt;/p&gt;"</span>; <span class="tok-comment">// 驗證</span></span><span class="line">        _names.<span class="tok-type">Add</span>(name);                                                   <span class="tok-comment">// 儲存</span></span><span class="line">        _contents.<span class="tok-type">Add</span>(content);</span><span class="line">        <span class="tok-type">System</span>.<span class="tok-type">IO</span>.<span class="tok-type">File</span>.<span class="tok-type">AppendAllText</span>(<span class="tok-string">"log.txt"</span>, name + <span class="tok-string">" posted\n"</span>);        <span class="tok-comment">// 記錄</span></span><span class="line">        <span class="tok-keyword">return</span> <span class="tok-string">"&lt;p&gt;"</span> + name + <span class="tok-string">"："</span> + content + <span class="tok-string">"&lt;/p&gt;"</span>;                       <span class="tok-comment">// 產生 HTML（還沒編碼，有 XSS 風險）</span></span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O05/GuestbookManager.cs#O05-manager</code></figcaption></figure>
+<p><strong>拆分後</strong></p>
+<figure class="code has-lines" data-lang="csharp" data-code-status="verified"><div class="code-head"><span class="code-lang">C#</span><span class="code-file">GuestbookService.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span><button type="button" class="copy-btn" aria-label="複製這段 C# 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-csharp"><span class="line"><span class="tok-comment">// 自製範例：Guestbook 演進第 3、4 步（組合 + 職責拆分）</span></span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>;</span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Collections</span>.<span class="tok-type">Generic</span>;</span><span class="line"><span class="tok-keyword">using</span> <span class="tok-type">System</span>.<span class="tok-type">Linq</span>;</span><span class="line"></span><span class="line"><span class="tok-comment">// 職責 1：留言本身的規則 → Guestbooks（O03 已完成，略）</span></span><span class="line"></span><span class="line"><span class="tok-comment">// 職責 2：儲存 → 介面 + 實作（O03 已定義 IGuestbookStore）</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">MemoryGuestbookStore</span> : <span class="tok-type">IGuestbookStore</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">List</span>&lt;<span class="tok-type">Guestbooks</span>&gt; _items = <span class="tok-keyword">new</span> <span class="tok-type">List</span>&lt;<span class="tok-type">Guestbooks</span>&gt;();</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">void</span> <span class="tok-type">Add</span>(<span class="tok-type">Guestbooks</span> entry) { _items.<span class="tok-type">Add</span>(entry); }</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">IList</span>&lt;<span class="tok-type">Guestbooks</span>&gt; <span class="tok-type">GetAll</span>() { <span class="tok-keyword">return</span> _items.<span class="tok-type">AsReadOnly</span>(); }</span><span class="line">}</span><span class="line"></span><span class="line"><span class="tok-comment">// 職責 3：使用情境（新增、列出）→ GuestbookService，以「組合」持有儲存元件</span></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">class</span> <span class="tok-type">GuestbookService</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">private</span> <span class="tok-keyword">readonly</span> <span class="tok-type">IGuestbookStore</span> _store;   <span class="tok-comment">// has-a：Service 有一個 store</span></span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">GuestbookService</span>(<span class="tok-type">IGuestbookStore</span> store)  <span class="tok-comment">// 由外部把實作傳進來</span></span><span class="line">    {</span><span class="line">        <span class="tok-keyword">if</span> (store == <span class="tok-keyword">null</span>) <span class="tok-keyword">throw</span> <span class="tok-keyword">new</span> <span class="tok-type">ArgumentNullException</span>(<span class="tok-keyword">nameof</span>(store));</span><span class="line">        _store = store;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">Guestbooks</span> <span class="tok-type">Post</span>(<span class="tok-keyword">string</span> name, <span class="tok-keyword">string</span> content)</span><span class="line">    {</span><span class="line">        <span class="tok-keyword">var</span> entry = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span>(name, content);  <span class="tok-comment">// 規則由 Guestbooks 自己檢查</span></span><span class="line">        _store.<span class="tok-type">Add</span>(entry);</span><span class="line">        <span class="tok-keyword">return</span> entry;</span><span class="line">    }</span><span class="line"></span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-type">IList</span>&lt;<span class="tok-type">Guestbooks</span>&gt; <span class="tok-type">ListNewestFirst</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-comment">// 不用 CreatedAt 排序：連續建立的兩則留言，DateTime.Now 可能相同，排序結果會維持舊的在前</span></span><span class="line">        <span class="tok-keyword">return</span> _store.<span class="tok-type">GetAll</span>().<span class="tok-type">Reverse</span>().<span class="tok-type">ToList</span>();   <span class="tok-comment">// GetAll 依新增順序傳回，反轉後最新的在前</span></span><span class="line">    }</span><span class="line">}</span><span class="line"></span><span class="line"><span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">class</span> <span class="tok-type">Program</span></span><span class="line">{</span><span class="line">    <span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-type">Main</span>()</span><span class="line">    {</span><span class="line">        <span class="tok-type">IGuestbookStore</span> store = <span class="tok-keyword">new</span> <span class="tok-type">MemoryGuestbookStore</span>();</span><span class="line">        <span class="tok-keyword">var</span> service = <span class="tok-keyword">new</span> <span class="tok-type">GuestbookService</span>(store);   <span class="tok-comment">// 手動「組裝」物件，不使用 DI 框架</span></span><span class="line"></span><span class="line">        service.<span class="tok-type">Post</span>(<span class="tok-string">"小明"</span>, <span class="tok-string">"第一則"</span>);</span><span class="line">        service.<span class="tok-type">Post</span>(<span class="tok-string">"小華"</span>, <span class="tok-string">"第二則"</span>);</span><span class="line"></span><span class="line">        <span class="tok-keyword">var</span> formatter = <span class="tok-keyword">new</span> <span class="tok-type">PreviewFormatter</span>(<span class="tok-number">10</span>);   <span class="tok-comment">// O04 的顯示職責</span></span><span class="line">        <span class="tok-keyword">foreach</span> (<span class="tok-keyword">var</span> e <span class="tok-keyword">in</span> service.<span class="tok-type">ListNewestFirst</span>())</span><span class="line">        {</span><span class="line">            <span class="tok-type">Console</span>.<span class="tok-type">WriteLine</span>(formatter.<span class="tok-type">Format</span>(e));</span><span class="line">        }</span><span class="line">    }</span><span class="line">}</span></code></pre><figcaption class="code-source">自製範例 · 範例檔 <code>examples/oop/Architect.Oop/O05/GuestbookService.cs#O05-service</code></figcaption></figure>
+<p>實際執行輸出（examples/oop，KV-OOP-16～19）：</p>
+<figure class="code is-diagram" data-lang="text" data-code-status="none"><div class="code-head"><span class="code-lang">文字 / 圖解</span><button type="button" class="copy-btn" aria-label="複製這段 文字 / 圖解 程式碼" data-requires-js><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2" stroke="currentColor" stroke-width="1.7" fill="none"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" stroke="currentColor" stroke-width="1.7" fill="none"/></svg><span class="copy-label">複製</span></button></div><pre tabindex="0"><code class="language-text"><span class="line">小華：第二則</span><span class="line">小明：第一則</span></code></pre></figure>
+<p><strong>Phase 3 實測修正</strong>：這個範例原本寫成 <code>_store.GetAll().OrderByDescending(e =&gt; e.CreatedAt).ToList()</code>（依建立時間由新到舊排序）。實際執行時，兩則留言在同一瞬間建立，<code>DateTime.Now</code> 的值相同；<code>OrderByDescending</code> 遇到相同的鍵會保留原本的順序，於是「小明：第一則」反而排在前面，與預期相反。現在改成依賴介面的約定：<code>IGuestbookStore.GetAll()</code> 依新增順序傳回（O03 介面上的註解），<code>Reverse()</code> 反轉後最新的就在前面。</p>
+<p>這個錯誤的教訓：<strong>用時間戳記排序時，要考慮時間相同的情況</strong>。到了資料庫版本（M03），<code>GuestbookService.ListForUser</code> 以 <code>OrderByDescending(g =&gt; g.CreatedAt).ThenByDescending(g =&gt; g.Id)</code> 處理同一時間的資料：先比時間，時間相同時再比 Id（Id 較大的是較晚新增的）。</p>
+<p><code>Reverse()</code>、<code>OrderByDescending(...)</code> 都是 LINQ 方法；<code>e =&gt; e.CreatedAt</code> 是 lambda 運算式，意思是「對每一則留言 e，取出它的 CreatedAt」。D01 會再遇到 LINQ。</p>
+</section>
+<section>
+<h2 id="逐步解說">逐步解說<a class="anchor" href="#逐步解說" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>追蹤 <code>service.Post(&quot;小明&quot;, &quot;第一則&quot;)</code>：</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>步驟</th>
+<th>發生什麼</th>
+<th>誰呼叫誰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><code>Main</code> 先建立 <code>MemoryGuestbookStore</code>，再把它傳進 <code>GuestbookService</code> 的建構式</td>
+<td><code>Main</code> → 建構式</td>
+</tr>
+<tr>
+<td>2</td>
+<td><code>GuestbookService</code> 把收到的物件存進私有欄位 <code>_store</code>（組合）</td>
+<td>—</td>
+</tr>
+<tr>
+<td>3</td>
+<td><code>Main</code> 呼叫 <code>service.Post</code>，傳入名稱與內容</td>
+<td><code>Main</code> → <code>GuestbookService.Post</code></td>
+</tr>
+<tr>
+<td>4</td>
+<td><code>Post</code> 用 <code>new Guestbooks(...)</code> 建立留言；不合法時建構式丟出例外，後面的步驟不會執行</td>
+<td><code>Post</code> → <code>Guestbooks</code> 建構式</td>
+</tr>
+<tr>
+<td>5</td>
+<td><code>Post</code> 呼叫 <code>_store.Add(entry)</code>；<code>Post</code> 只知道 <code>_store</code> 是 <code>IGuestbookStore</code>，不知道它是記憶體版</td>
+<td><code>Post</code> → <code>IGuestbookStore.Add</code>（多型）</td>
+</tr>
+<tr>
+<td>6</td>
+<td><code>Post</code> 回傳建立好的留言給 <code>Main</code></td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p>依賴方向：<code>Program</code> 依賴 <code>GuestbookService</code>、<code>MemoryGuestbookStore</code>；<code>GuestbookService</code> 只依賴 <code>IGuestbookStore</code> 與 <code>Guestbooks</code>。要把儲存改成資料庫時，只需要寫一個新的 <code>IGuestbookStore</code> 實作，並在 <code>Main</code>（之後是 Controller）改傳入的物件；<code>GuestbookService</code> 不必修改。這就是依賴介面降低耦合的效果。<a href="../sources.html#S02-07" class="cite">[S02-07 §變更的彈性]</a></p>
+<p>「由外部把依賴傳進建構式」的寫法，是相依性注入（Dependency Injection，DI）的基本形式。本課程只用手動傳入；DI 容器屬於進階主題，暫不介紹。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>「低耦合就是類別之間完全不要有關係。」</strong> 物件必須合作；目標是健康的耦合（關係清楚、可替換），不是零耦合。過度追求只會把所有東西塞進同一個類別。<a href="../sources.html#S02-08" class="cite">[S02-08 §內聚與耦合]</a></li>
+<li><strong>「高內聚就是一個類別把需要的東西全部自己做。」</strong> 這是對來源字面的誤讀。同一篇文章也提醒，盲目追求內聚、把不相干的功能硬塞進同一個類別，會變成巨大的怪物。<a href="../sources.html#S02-08" class="cite">[S02-08 §內聚]</a></li>
+<li><strong>「組合一定比繼承好。」</strong> 真正的 is-a 關係（例如 O04 的各種 Formatter）用繼承很自然。原則是：只為共用程式碼時，優先考慮組合。</li>
+<li><strong>「用了介面就要用 DI 框架。」</strong> 不必。本單元手動在 <code>Main</code> 組裝物件。</li>
+<li><strong>「依建立時間排序一定能得到新增順序。」</strong> 連續建立的物件可能有相同的時間戳記，排序結果就不一定符合預期（本頁範例在 Phase 3 實測時就發生過，見上方「實測修正」）。需要穩定順序時，要加上第二個排序條件（例如 Id），或使用有明確順序約定的資料來源。</li>
+</ol>
+</section>
+<section class="sec-practice">
+<h2 id="練習與解析">練習與解析<a class="anchor" href="#練習與解析" aria-hidden="true" tabindex="-1">#</a></h2>
+<p><strong>練習 1</strong>：指出下列關係是 is-a 還是 has-a：(a) <code>GuestbookService</code> 與 <code>IGuestbookStore</code> (b) <code>PreviewFormatter</code> 與 <code>EntryFormatter</code> (c) <code>Guestbooks</code> 與 <code>DateTime CreatedAt</code></p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：(a) has-a（組合）。(b) is-a（繼承）。(c) has-a：留言「有」建立時間。</p>
+</blockquote>
+</details>
+<p><strong>練習 2</strong>：在反例 <code>GuestbookManager.Post</code> 中，找出至少三個不同的職責，並說明各自的「改變理由」。</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：驗證（規則改變時）、儲存（換成資料庫時）、記錄 log（換記錄方式時）、產生 HTML（改畫面時）。四個改變理由集中在同一個方法，任何一個改變都要修改它，這就是低內聚、高耦合。</p>
+</blockquote>
+</details>
+<p><strong>練習 3</strong>：新增「依名稱搜尋留言」功能，應該加在哪個類別？</p>
+<details class="answer"><summary>查看解析</summary>
+<blockquote>
+<p><strong>解析</strong>：搜尋是使用情境，可以在 <code>GuestbookService</code> 加 <code>SearchByName(string keyword)</code>，內部用 <code>_store.GetAll()</code> 篩選。若資料量大、需要由資料庫搜尋，可以在 <code>IGuestbookStore</code> 加對應的方法，讓實作決定怎麼查。重點是不放進 <code>Guestbooks</code>（單一留言不負責「找其他留言」）。</p>
+</blockquote>
+</details>
+</section>
+<section class="sec-summary">
+<h2 id="重點整理">重點整理<a class="anchor" href="#重點整理" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>is-a 用繼承；has-a 用組合（以欄位持有另一個物件並委派工作）。</li>
+<li>依賴介面而非具體類別，可以降低耦合、方便替換。</li>
+<li>內聚：來源強調「模組的獨立性」，一般定義強調「內部元素為同一目的服務」；兩者都導向單一職責。</li>
+<li>目標是健康的高內聚、低耦合，不是零耦合。</li>
+<li>Guestbook 第 3、4 步：<code>Guestbooks</code>（規則）、<code>IGuestbookStore</code>（儲存）、<code>GuestbookService</code>（使用情境）、<code>EntryFormatter</code>（顯示）各司其職。</li>
+</ul>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#S02-08" class="cite">[S02-08 §內聚]</a> <a href="../sources.html#S02-08" class="cite">[S02-08 §耦合]</a> <a href="../sources.html#S02-08" class="cite">[S02-08 §內聚與耦合]</a> 內聚與耦合；內聚定義的差異見上方「正式定義」。</li>
+<li><a href="../sources.html#S02-04" class="cite">[S02-04]</a> 神之物件的反例、繼承是強耦合。</li>
+<li><a href="../sources.html#S02-07" class="cite">[S02-07 §變更的彈性]</a> 依賴介面以保留替換彈性。</li>
+<li><a href="../sources.html#MS22" class="cite">[MS22 §What are layers?]</a> 依關注點分層的動機（C01 詳述）。此來源的範例以 ASP.NET Core 為主，本頁只採用與框架無關的分層概念。</li>
+<li>本頁程式碼已在 examples/oop 建置、執行，並以 KV-OOP-16～19 斷言驗證（reports/evidence/oop-latest.log）；<code>GuestbookManager</code> 反例只編譯、不執行。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/K-composition.html">組合</a></li>
+<li><a href="../lessons/K-coupling-cohesion.html">內聚與耦合</a></li>
+<li><a href="../lessons/K-interface.html">介面</a></li>
+<li><a href="../lessons/K-separation-of-concerns.html">關注點分離</a></li>
+<li>下一步：<a href="../lessons/W01.html">W01 Web 基礎</a>、<a href="../lessons/M01.html">M01 MVC 概念</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="O04.html">繼承與多型</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="K-composition.html">組合（has-a）</a></li><li><a class="rel-link" href="K-coupling-cohesion.html">內聚與耦合</a></li><li><a class="rel-link" href="K-interface.html">介面</a></li><li><a class="rel-link" href="K-separation-of-concerns.html">關注點分離（SoC）</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="D01.html">資料存取（Entity Framework 6）</a></li><li><a class="rel-link" href="K-composition.html">組合（has-a）</a></li><li><a class="rel-link" href="K-coupling-cohesion.html">內聚與耦合</a></li><li><a class="rel-link" href="K-interface.html">介面</a></li><li><a class="rel-link" href="K-separation-of-concerns.html">關注點分離（SoC）</a></li><li><a class="rel-link" href="M01.html">MVC 概念</a></li><li><a class="rel-link" href="M03.html">Model 深入</a></li><li><a class="rel-link" href="O04.html">繼承與多型</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li><li><a class="rel-link" href="P02.html">綜合評量</a></li><li><a class="rel-link" href="W02.html">為何需要架構</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#S02-04">S02-04</a><span>菜雞與物件導向 (4): 繼承</span></li><li><a class="sid" href="../sources.html#S02-07">S02-07</a><span>菜雞與物件導向 (7): 介面</span></li><li><a class="sid" href="../sources.html#S02-08">S02-08</a><span>菜雞與物件導向 (8): 內聚、耦合</span></li><li><a class="sid" href="../sources.html#MS22">MS22</a><span>Common web application architectures</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="O04.html"><span class="pg-label">← 上一篇</span><span class="pg-title">繼承與多型</span></a><a class="pg-next" rel="next" href="W01.html"><span class="pg-label">下一篇 →</span><span class="pg-title">Web 基礎</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#學習目標">學習目標</a></li><li><a href="#先修知識">先修知識</a></li><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#為何需要">為何需要</a></li><li><a href="#範例guestbook-演進第-34-步">範例：Guestbook 演進第 3、4 步</a></li><li><a href="#逐步解說">逐步解說</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#練習與解析">練習與解析</a></li><li><a href="#重點整理">重點整理</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

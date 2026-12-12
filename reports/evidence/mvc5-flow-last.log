@@ -1,0 +1,424 @@
+02:46:38.362 [瀏覽器 → 伺服器] POST /Guestbooks/Edit/2
+02:46:38.364 [MVC 框架] 已選擇 Action Guestbooks.Edit（POST），Model Binding 完成：id=1, input=GuestbookFormViewModel{Name=偷改, Content=b}；ModelState.IsValid=True
+02:46:38.364 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.365 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.365 [EF6] -- p0: '1' (Type = Int32)
+02:46:38.365 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.366 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.366 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.367 [MVC 框架] Action 回傳 HttpStatusCodeResult
+02:46:38.367 [MVC 框架] 開始執行結果 HttpStatusCodeResult
+02:46:38.367 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.368 [伺服器 → 瀏覽器] HTTP 403
+02:46:38.438 [瀏覽器 → 伺服器] POST /Guestbooks/Edit/99999
+02:46:38.439 [MVC 框架] 已選擇 Action Guestbooks.Edit（POST），Model Binding 完成：id=99999, input=GuestbookFormViewModel{Name=a, Content=b}；ModelState.IsValid=True
+02:46:38.440 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.441 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.442 [EF6] -- p0: '99999' (Type = Int32)
+02:46:38.442 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.442 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.443 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.443 [MVC 框架] Action 回傳 HttpNotFoundResult
+02:46:38.443 [MVC 框架] 開始執行結果 HttpNotFoundResult
+02:46:38.443 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.444 [伺服器 → 瀏覽器] HTTP 404
+02:46:38.472 [瀏覽器 → 伺服器] GET /
+02:46:38.473 [MVC 框架] 已選擇 Action Guestbooks.Index（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:38.474 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.474 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId],  ⏎     [Project1].[C1] AS [C1],  ⏎     [Project1].[Id1] AS [Id1],  ⏎     [Project1].[Name1] AS [Name1],  ⏎     [Project1].[Content1] AS [Content1],  ⏎     [Project1].[CreatedAt1] AS [CreatedAt1],  ⏎     [Project1].[UpdatedAt1] AS [UpdatedAt1],  ⏎     [Project1].[OwnerId1] AS [OwnerId1],  ⏎     [Project1].[ParentId1] AS [ParentId1] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId],  ⏎         [Extent2].[Id] AS [Id1],  ⏎         [Extent2].[Name] AS [Name1],  ⏎         [Extent2].[Content] AS [Content1],  ⏎         [Extent2].[CreatedAt] AS [CreatedAt1],  ⏎         [Extent2].[UpdatedAt] AS [UpdatedAt1],  ⏎         [Extent2].[OwnerId] AS [OwnerId1],  ⏎         [Extent2].[ParentId] AS [ParentId1],  ⏎         CASE WHEN ([Extent2].[Id] IS NULL) THEN CAST(NULL AS int) ELSE 1 END AS [C1] ⏎         FROM  [dbo].[Guestbooks] AS [Extent1] ⏎         LEFT OUTER JOIN [dbo].[Guestbooks] AS [Extent2] ON [Extent1].[Id] = [Extent2].[ParentId] ⏎         WHERE [Extent1].[ParentId] IS NULL ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] DESC, [Project1].[Id] DESC, [Project1].[C1] ASC
+02:46:38.474 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.475 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.475 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.476 [MVC 框架] Action 回傳 ViewResult
+02:46:38.476 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:38.479 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.480 [伺服器 → 瀏覽器] HTTP 200
+02:46:38.568 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/2
+02:46:38.570 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=2, input=GuestbookFormViewModel{Name=回覆者, Content=AJAX 回覆}；ModelState.IsValid=True
+02:46:38.572 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.572 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.572 [EF6] -- p0: '2' (Type = Int32)
+02:46:38.573 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.573 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.574 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.577 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.578 [EF6] Started transaction at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.579 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, @4) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:38.579 [EF6] -- @0: '回覆者' (Type = String, Size = 20)
+02:46:38.579 [EF6] -- @1: 'AJAX 回覆' (Type = String, Size = 500)
+02:46:38.580 [EF6] -- @2: '2026/12/9 上午 02:46:38' (Type = DateTime2)
+02:46:38.580 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:38.580 [EF6] -- @4: '2' (Type = Int32)
+02:46:38.580 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.581 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.583 [EF6] Committed transaction at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.583 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.590 [MVC 框架] Action 回傳 PartialViewResult
+02:46:38.591 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyItem）
+02:46:38.592 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.592 [伺服器 → 瀏覽器] HTTP 200
+02:46:38.867 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/2
+02:46:38.868 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=2, input=GuestbookFormViewModel{Name=一般表單, Content=沒有 JavaScript}；ModelState.IsValid=True
+02:46:38.869 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.869 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.869 [EF6] -- p0: '2' (Type = Int32)
+02:46:38.870 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.870 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.871 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.871 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.872 [EF6] Started transaction at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.872 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, @4) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:38.873 [EF6] -- @0: '一般表單' (Type = String, Size = 20)
+02:46:38.873 [EF6] -- @1: '沒有 JavaScript' (Type = String, Size = 500)
+02:46:38.873 [EF6] -- @2: '2026/12/9 上午 02:46:38' (Type = DateTime2)
+02:46:38.874 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:38.874 [EF6] -- @4: '2' (Type = Int32)
+02:46:38.874 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.875 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.877 [EF6] Committed transaction at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.877 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.877 [MVC 框架] Action 回傳 RedirectToRouteResult
+02:46:38.878 [MVC 框架] 開始執行結果 RedirectToRouteResult
+02:46:38.878 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.878 [伺服器 → 瀏覽器] HTTP 302，Location: /
+02:46:38.945 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/3
+02:46:38.946 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=3, input=GuestbookFormViewModel{Name=a, Content=b}；ModelState.IsValid=True
+02:46:38.947 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.947 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.947 [EF6] -- p0: '3' (Type = Int32)
+02:46:38.948 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.948 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.949 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.949 [MVC 框架] Action 回傳 HttpStatusCodeResult
+02:46:38.949 [MVC 框架] 開始執行結果 HttpStatusCodeResult
+02:46:38.950 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.950 [伺服器 → 瀏覽器] HTTP 400
+02:46:38.975 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/2
+02:46:38.977 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=2, input=GuestbookFormViewModel{Name=, Content=}；ModelState.IsValid=False
+02:46:38.977 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.978 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.978 [EF6] -- p0: '2' (Type = Int32)
+02:46:38.978 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.979 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.979 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.984 [MVC 框架] Action 回傳 PartialViewResult
+02:46:38.984 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyForm）
+02:46:38.985 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.985 [伺服器 → 瀏覽器] HTTP 400
+02:46:38.988 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/99999
+02:46:38.989 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=99999, input=GuestbookFormViewModel{Name=a, Content=b}；ModelState.IsValid=True
+02:46:38.990 [EF6] Opened connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.990 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:38.991 [EF6] -- p0: '99999' (Type = Int32)
+02:46:38.991 [EF6] -- Executing at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.992 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:38.992 [EF6] Closed connection at 2026/12/9 上午 02:46:38 +08:00
+02:46:38.992 [MVC 框架] Action 回傳 HttpNotFoundResult
+02:46:38.993 [MVC 框架] 開始執行結果 HttpNotFoundResult
+02:46:38.993 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:38.993 [伺服器 → 瀏覽器] HTTP 404
+02:46:39.008 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/2
+02:46:39.009 [伺服器 → 瀏覽器] HTTP 500
+02:46:39.087 [瀏覽器 → 伺服器] GET /Guestbooks/Replies/2
+02:46:39.088 [MVC 框架] 已選擇 Action Guestbooks.Replies（GET），Model Binding 完成：id=2；ModelState.IsValid=True
+02:46:39.089 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.089 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.090 [EF6] -- p0: '2' (Type = Int32)
+02:46:39.090 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.091 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.091 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.093 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.106 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId] ⏎         FROM [dbo].[Guestbooks] AS [Extent1] ⏎         WHERE [Extent1].[ParentId] = @p__linq__0 ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] ASC, [Project1].[Id] ASC
+02:46:39.107 [EF6] -- p__linq__0: '2' (Type = Int32, IsNullable = false)
+02:46:39.107 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.109 [EF6] -- Completed in 1 ms with result: SqlDataReader
+02:46:39.109 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.110 [MVC 框架] Action 回傳 PartialViewResult
+02:46:39.110 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyList）
+02:46:39.111 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.111 [伺服器 → 瀏覽器] HTTP 200
+02:46:39.134 [瀏覽器 → 伺服器] GET /Guestbooks/Replies/2
+02:46:39.135 [MVC 框架] 已選擇 Action Guestbooks.Replies（GET），Model Binding 完成：id=2；ModelState.IsValid=True
+02:46:39.135 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.136 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.136 [EF6] -- p0: '2' (Type = Int32)
+02:46:39.137 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.137 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.138 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.139 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.139 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId] ⏎         FROM [dbo].[Guestbooks] AS [Extent1] ⏎         WHERE [Extent1].[ParentId] = @p__linq__0 ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] ASC, [Project1].[Id] ASC
+02:46:39.140 [EF6] -- p__linq__0: '2' (Type = Int32, IsNullable = false)
+02:46:39.140 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.141 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.141 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.141 [MVC 框架] Action 回傳 PartialViewResult
+02:46:39.142 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyList）
+02:46:39.142 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.142 [伺服器 → 瀏覽器] HTTP 200
+02:46:39.165 [瀏覽器 → 伺服器] GET /Guestbooks/Replies/3
+02:46:39.166 [MVC 框架] 已選擇 Action Guestbooks.Replies（GET），Model Binding 完成：id=3；ModelState.IsValid=True
+02:46:39.167 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.167 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.167 [EF6] -- p0: '3' (Type = Int32)
+02:46:39.168 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.168 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.169 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.169 [MVC 框架] Action 回傳 HttpNotFoundResult
+02:46:39.169 [MVC 框架] 開始執行結果 HttpNotFoundResult
+02:46:39.169 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.170 [伺服器 → 瀏覽器] HTTP 404
+02:46:39.172 [瀏覽器 → 伺服器] GET /Guestbooks/Delete
+02:46:39.174 [MVC 框架] 已選擇 Action Guestbooks.Delete（GET），Model Binding 完成：id=null；ModelState.IsValid=True
+02:46:39.175 [MVC 框架] Action 回傳 HttpStatusCodeResult
+02:46:39.175 [MVC 框架] 開始執行結果 HttpStatusCodeResult
+02:46:39.176 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.176 [伺服器 → 瀏覽器] HTTP 400
+02:46:39.240 [瀏覽器 → 伺服器] GET /Guestbooks/Delete/2
+02:46:39.241 [MVC 框架] 已選擇 Action Guestbooks.Delete（GET），Model Binding 完成：id=2；ModelState.IsValid=True
+02:46:39.242 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.243 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.243 [EF6] -- p0: '2' (Type = Int32)
+02:46:39.244 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.244 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.245 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.245 [MVC 框架] Action 回傳 ViewResult
+02:46:39.245 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:39.249 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.250 [伺服器 → 瀏覽器] HTTP 200
+02:46:39.339 [瀏覽器 → 伺服器] POST /Guestbooks/Delete/1
+02:46:39.341 [MVC 框架] 已選擇 Action Guestbooks.Delete（POST），Model Binding 完成：id=1；ModelState.IsValid=True
+02:46:39.342 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.343 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.343 [EF6] -- p0: '1' (Type = Int32)
+02:46:39.343 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.344 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.344 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.345 [MVC 框架] Action 回傳 HttpStatusCodeResult
+02:46:39.345 [MVC 框架] 開始執行結果 HttpStatusCodeResult
+02:46:39.345 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.346 [伺服器 → 瀏覽器] HTTP 403
+02:46:39.349 [瀏覽器 → 伺服器] POST /Guestbooks/Delete/2
+02:46:39.351 [伺服器 → 瀏覽器] HTTP 500
+02:46:39.604 [瀏覽器 → 伺服器] POST /Guestbooks/Delete/2
+02:46:39.606 [MVC 框架] 已選擇 Action Guestbooks.Delete（POST），Model Binding 完成：id=2；ModelState.IsValid=True
+02:46:39.607 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.608 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:39.609 [EF6] -- p0: '2' (Type = Int32)
+02:46:39.609 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.610 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:39.611 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.613 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.616 [EF6] SELECT  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[ParentId] = @p__linq__0
+02:46:39.617 [EF6] -- p__linq__0: '2' (Type = Int32, IsNullable = false)
+02:46:39.617 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.619 [EF6] -- Completed in 1 ms with result: SqlDataReader
+02:46:39.621 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.633 [EF6] Opened connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.634 [EF6] Started transaction at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.636 [EF6] DELETE [dbo].[Guestbooks] ⏎ WHERE ([Id] = @0)
+02:46:39.636 [EF6] -- @0: '6' (Type = Int32)
+02:46:39.636 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.638 [EF6] -- Completed in 1 ms with result: 1
+02:46:39.639 [EF6] DELETE [dbo].[Guestbooks] ⏎ WHERE ([Id] = @0)
+02:46:39.640 [EF6] -- @0: '7' (Type = Int32)
+02:46:39.640 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.641 [EF6] -- Completed in 0 ms with result: 1
+02:46:39.641 [EF6] DELETE [dbo].[Guestbooks] ⏎ WHERE ([Id] = @0)
+02:46:39.641 [EF6] -- @0: '2' (Type = Int32)
+02:46:39.642 [EF6] -- Executing at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.642 [EF6] -- Completed in 0 ms with result: 1
+02:46:39.643 [EF6] Committed transaction at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.643 [EF6] Closed connection at 2026/12/9 上午 02:46:39 +08:00
+02:46:39.645 [MVC 框架] Action 回傳 RedirectToRouteResult
+02:46:39.645 [MVC 框架] 開始執行結果 RedirectToRouteResult
+02:46:39.646 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:39.646 [伺服器 → 瀏覽器] HTTP 302，Location: /
+02:46:39.909 [瀏覽器 → 伺服器] GET /Guestbooks/NoSuchAction
+02:46:39.912 [伺服器 → 瀏覽器] HTTP 404
+02:46:40.692 [瀏覽器 → 伺服器] GET /
+02:46:40.693 [MVC 框架] 已選擇 Action Guestbooks.Index（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:40.693 [EF6] Opened connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.694 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId],  ⏎     [Project1].[C1] AS [C1],  ⏎     [Project1].[Id1] AS [Id1],  ⏎     [Project1].[Name1] AS [Name1],  ⏎     [Project1].[Content1] AS [Content1],  ⏎     [Project1].[CreatedAt1] AS [CreatedAt1],  ⏎     [Project1].[UpdatedAt1] AS [UpdatedAt1],  ⏎     [Project1].[OwnerId1] AS [OwnerId1],  ⏎     [Project1].[ParentId1] AS [ParentId1] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId],  ⏎         [Extent2].[Id] AS [Id1],  ⏎         [Extent2].[Name] AS [Name1],  ⏎         [Extent2].[Content] AS [Content1],  ⏎         [Extent2].[CreatedAt] AS [CreatedAt1],  ⏎         [Extent2].[UpdatedAt] AS [UpdatedAt1],  ⏎         [Extent2].[OwnerId] AS [OwnerId1],  ⏎         [Extent2].[ParentId] AS [ParentId1],  ⏎         CASE WHEN ([Extent2].[Id] IS NULL) THEN CAST(NULL AS int) ELSE 1 END AS [C1] ⏎         FROM  [dbo].[Guestbooks] AS [Extent1] ⏎         LEFT OUTER JOIN [dbo].[Guestbooks] AS [Extent2] ON [Extent1].[Id] = [Extent2].[ParentId] ⏎         WHERE [Extent1].[ParentId] IS NULL ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] DESC, [Project1].[Id] DESC, [Project1].[C1] ASC
+02:46:40.695 [EF6] -- Executing at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.696 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:40.696 [EF6] Closed connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.697 [MVC 框架] Action 回傳 ViewResult
+02:46:40.697 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:40.714 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:40.715 [伺服器 → 瀏覽器] HTTP 200
+02:46:40.941 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/5
+02:46:40.948 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=5, input=GuestbookFormViewModel{Name=瀏覽器, Content=BT-02 由 guestbook.js 送出的回覆}；ModelState.IsValid=True
+02:46:40.949 [EF6] Opened connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.950 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:40.951 [EF6] -- p0: '5' (Type = Int32)
+02:46:40.951 [EF6] -- Executing at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.952 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:40.952 [EF6] Closed connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.953 [EF6] Opened connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.953 [EF6] Started transaction at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.954 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, @4) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:40.955 [EF6] -- @0: '瀏覽器' (Type = String, Size = 20)
+02:46:40.955 [EF6] -- @1: 'BT-02 由 guestbook.js 送出的回覆' (Type = String, Size = 500)
+02:46:40.956 [EF6] -- @2: '2026/12/9 上午 02:46:40' (Type = DateTime2)
+02:46:40.956 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:40.956 [EF6] -- @4: '5' (Type = Int32)
+02:46:40.957 [EF6] -- Executing at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.957 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:40.958 [EF6] Committed transaction at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.958 [EF6] Closed connection at 2026/12/9 上午 02:46:40 +08:00
+02:46:40.959 [MVC 框架] Action 回傳 PartialViewResult
+02:46:40.959 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyItem）
+02:46:40.960 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:40.960 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.202 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/5
+02:46:41.203 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=5, input=GuestbookFormViewModel{Name=, Content=}；ModelState.IsValid=False
+02:46:41.204 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.204 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:41.205 [EF6] -- p0: '5' (Type = Int32)
+02:46:41.205 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.206 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.206 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.206 [MVC 框架] Action 回傳 PartialViewResult
+02:46:41.207 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyForm）
+02:46:41.208 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.208 [伺服器 → 瀏覽器] HTTP 400
+02:46:41.387 [瀏覽器 → 伺服器] GET /Guestbooks/Replies/5
+02:46:41.389 [MVC 框架] 已選擇 Action Guestbooks.Replies（GET），Model Binding 完成：id=5；ModelState.IsValid=True
+02:46:41.390 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.390 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:41.391 [EF6] -- p0: '5' (Type = Int32)
+02:46:41.391 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.392 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.392 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.393 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.394 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId] ⏎         FROM [dbo].[Guestbooks] AS [Extent1] ⏎         WHERE [Extent1].[ParentId] = @p__linq__0 ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] ASC, [Project1].[Id] ASC
+02:46:41.394 [EF6] -- p__linq__0: '5' (Type = Int32, IsNullable = false)
+02:46:41.395 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.395 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.396 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.396 [MVC 框架] Action 回傳 PartialViewResult
+02:46:41.396 [MVC 框架] 開始執行結果 PartialViewResult（View 名稱：_ReplyList）
+02:46:41.397 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.398 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.501 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/5
+02:46:41.504 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=5, input=GuestbookFormViewModel{Name=fetch-follow, Content=沒有 X-Requested-With 的 fetch}；ModelState.IsValid=True
+02:46:41.505 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.506 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:41.506 [EF6] -- p0: '5' (Type = Int32)
+02:46:41.506 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.507 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.508 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.509 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.509 [EF6] Started transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.510 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, @4) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:41.510 [EF6] -- @0: 'fetch-follow' (Type = String, Size = 20)
+02:46:41.511 [EF6] -- @1: '沒有 X-Requested-With 的 fetch' (Type = String, Size = 500)
+02:46:41.511 [EF6] -- @2: '2026/12/9 上午 02:46:41' (Type = DateTime2)
+02:46:41.511 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:41.512 [EF6] -- @4: '5' (Type = Int32)
+02:46:41.512 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.513 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.516 [EF6] Committed transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.516 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.517 [MVC 框架] Action 回傳 RedirectToRouteResult
+02:46:41.517 [MVC 框架] 開始執行結果 RedirectToRouteResult
+02:46:41.517 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.518 [伺服器 → 瀏覽器] HTTP 302，Location: /
+02:46:41.520 [瀏覽器 → 伺服器] GET /
+02:46:41.521 [MVC 框架] 已選擇 Action Guestbooks.Index（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:41.522 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.541 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId],  ⏎     [Project1].[C1] AS [C1],  ⏎     [Project1].[Id1] AS [Id1],  ⏎     [Project1].[Name1] AS [Name1],  ⏎     [Project1].[Content1] AS [Content1],  ⏎     [Project1].[CreatedAt1] AS [CreatedAt1],  ⏎     [Project1].[UpdatedAt1] AS [UpdatedAt1],  ⏎     [Project1].[OwnerId1] AS [OwnerId1],  ⏎     [Project1].[ParentId1] AS [ParentId1] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId],  ⏎         [Extent2].[Id] AS [Id1],  ⏎         [Extent2].[Name] AS [Name1],  ⏎         [Extent2].[Content] AS [Content1],  ⏎         [Extent2].[CreatedAt] AS [CreatedAt1],  ⏎         [Extent2].[UpdatedAt] AS [UpdatedAt1],  ⏎         [Extent2].[OwnerId] AS [OwnerId1],  ⏎         [Extent2].[ParentId] AS [ParentId1],  ⏎         CASE WHEN ([Extent2].[Id] IS NULL) THEN CAST(NULL AS int) ELSE 1 END AS [C1] ⏎         FROM  [dbo].[Guestbooks] AS [Extent1] ⏎         LEFT OUTER JOIN [dbo].[Guestbooks] AS [Extent2] ON [Extent1].[Id] = [Extent2].[ParentId] ⏎         WHERE [Extent1].[ParentId] IS NULL ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] DESC, [Project1].[Id] DESC, [Project1].[C1] ASC
+02:46:41.542 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.543 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.543 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.543 [MVC 框架] Action 回傳 ViewResult
+02:46:41.544 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:41.548 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.548 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.551 [瀏覽器 → 伺服器] POST /Guestbooks/Reply/5
+02:46:41.553 [MVC 框架] 已選擇 Action Guestbooks.Reply（POST），Model Binding 完成：id=5, input=GuestbookFormViewModel{Name=fetch-manual, Content=沒有 X-Requested-With 的 fetch}；ModelState.IsValid=True
+02:46:41.555 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.555 [EF6] SELECT TOP (2)  ⏎     [Extent1].[Id] AS [Id],  ⏎     [Extent1].[Name] AS [Name],  ⏎     [Extent1].[Content] AS [Content],  ⏎     [Extent1].[CreatedAt] AS [CreatedAt],  ⏎     [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Extent1].[OwnerId] AS [OwnerId],  ⏎     [Extent1].[ParentId] AS [ParentId] ⏎     FROM [dbo].[Guestbooks] AS [Extent1] ⏎     WHERE [Extent1].[Id] = @p0
+02:46:41.556 [EF6] -- p0: '5' (Type = Int32)
+02:46:41.556 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.557 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.557 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.558 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.558 [EF6] Started transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.559 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, @4) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:41.559 [EF6] -- @0: 'fetch-manual' (Type = String, Size = 20)
+02:46:41.560 [EF6] -- @1: '沒有 X-Requested-With 的 fetch' (Type = String, Size = 500)
+02:46:41.560 [EF6] -- @2: '2026/12/9 上午 02:46:41' (Type = DateTime2)
+02:46:41.560 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:41.561 [EF6] -- @4: '5' (Type = Int32)
+02:46:41.561 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.562 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.562 [EF6] Committed transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.563 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.563 [MVC 框架] Action 回傳 RedirectToRouteResult
+02:46:41.564 [MVC 框架] 開始執行結果 RedirectToRouteResult
+02:46:41.564 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.564 [伺服器 → 瀏覽器] HTTP 302，Location: /
+02:46:41.638 [瀏覽器 → 伺服器] GET /Guestbooks/Create
+02:46:41.639 [MVC 框架] 已選擇 Action Guestbooks.Create（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:41.639 [MVC 框架] Action 回傳 ViewResult
+02:46:41.639 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:41.640 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.641 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.783 [瀏覽器 → 伺服器] POST /Guestbooks/Create
+02:46:41.784 [MVC 框架] 已選擇 Action Guestbooks.Create（POST），Model Binding 完成：input=GuestbookFormViewModel{Name=PRG, Content=BT-06 一般表單送出}；ModelState.IsValid=True
+02:46:41.785 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.786 [EF6] Started transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.786 [EF6] INSERT [dbo].[Guestbooks]([Name], [Content], [CreatedAt], [UpdatedAt], [OwnerId], [ParentId]) ⏎ VALUES (@0, @1, @2, NULL, @3, NULL) ⏎ SELECT [Id] ⏎ FROM [dbo].[Guestbooks] ⏎ WHERE @@ROWCOUNT > 0 AND [Id] = scope_identity()
+02:46:41.787 [EF6] -- @0: 'PRG' (Type = String, Size = 20)
+02:46:41.787 [EF6] -- @1: 'BT-06 一般表單送出' (Type = String, Size = 500)
+02:46:41.787 [EF6] -- @2: '2026/12/9 上午 02:46:41' (Type = DateTime2)
+02:46:41.788 [EF6] -- @3: 'demo-user-1' (Type = String, Size = 50)
+02:46:41.788 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.788 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.791 [EF6] Committed transaction at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.791 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.791 [MVC 框架] Action 回傳 RedirectToRouteResult
+02:46:41.792 [MVC 框架] 開始執行結果 RedirectToRouteResult
+02:46:41.792 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.792 [伺服器 → 瀏覽器] HTTP 302，Location: /
+02:46:41.795 [瀏覽器 → 伺服器] GET /
+02:46:41.796 [MVC 框架] 已選擇 Action Guestbooks.Index（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:41.797 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.797 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId],  ⏎     [Project1].[C1] AS [C1],  ⏎     [Project1].[Id1] AS [Id1],  ⏎     [Project1].[Name1] AS [Name1],  ⏎     [Project1].[Content1] AS [Content1],  ⏎     [Project1].[CreatedAt1] AS [CreatedAt1],  ⏎     [Project1].[UpdatedAt1] AS [UpdatedAt1],  ⏎     [Project1].[OwnerId1] AS [OwnerId1],  ⏎     [Project1].[ParentId1] AS [ParentId1] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId],  ⏎         [Extent2].[Id] AS [Id1],  ⏎         [Extent2].[Name] AS [Name1],  ⏎         [Extent2].[Content] AS [Content1],  ⏎         [Extent2].[CreatedAt] AS [CreatedAt1],  ⏎         [Extent2].[UpdatedAt] AS [UpdatedAt1],  ⏎         [Extent2].[OwnerId] AS [OwnerId1],  ⏎         [Extent2].[ParentId] AS [ParentId1],  ⏎         CASE WHEN ([Extent2].[Id] IS NULL) THEN CAST(NULL AS int) ELSE 1 END AS [C1] ⏎         FROM  [dbo].[Guestbooks] AS [Extent1] ⏎         LEFT OUTER JOIN [dbo].[Guestbooks] AS [Extent2] ON [Extent1].[Id] = [Extent2].[ParentId] ⏎         WHERE [Extent1].[ParentId] IS NULL ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] DESC, [Project1].[Id] DESC, [Project1].[C1] ASC
+02:46:41.798 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.799 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.799 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.800 [MVC 框架] Action 回傳 ViewResult
+02:46:41.800 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:41.804 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.804 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.890 [瀏覽器 → 伺服器] GET /
+02:46:41.891 [MVC 框架] 已選擇 Action Guestbooks.Index（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:41.892 [EF6] Opened connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.892 [EF6] SELECT  ⏎     [Project1].[Id] AS [Id],  ⏎     [Project1].[Name] AS [Name],  ⏎     [Project1].[Content] AS [Content],  ⏎     [Project1].[CreatedAt] AS [CreatedAt],  ⏎     [Project1].[UpdatedAt] AS [UpdatedAt],  ⏎     [Project1].[OwnerId] AS [OwnerId],  ⏎     [Project1].[ParentId] AS [ParentId],  ⏎     [Project1].[C1] AS [C1],  ⏎     [Project1].[Id1] AS [Id1],  ⏎     [Project1].[Name1] AS [Name1],  ⏎     [Project1].[Content1] AS [Content1],  ⏎     [Project1].[CreatedAt1] AS [CreatedAt1],  ⏎     [Project1].[UpdatedAt1] AS [UpdatedAt1],  ⏎     [Project1].[OwnerId1] AS [OwnerId1],  ⏎     [Project1].[ParentId1] AS [ParentId1] ⏎     FROM ( SELECT  ⏎         [Extent1].[Id] AS [Id],  ⏎         [Extent1].[Name] AS [Name],  ⏎         [Extent1].[Content] AS [Content],  ⏎         [Extent1].[CreatedAt] AS [CreatedAt],  ⏎         [Extent1].[UpdatedAt] AS [UpdatedAt],  ⏎         [Extent1].[OwnerId] AS [OwnerId],  ⏎         [Extent1].[ParentId] AS [ParentId],  ⏎         [Extent2].[Id] AS [Id1],  ⏎         [Extent2].[Name] AS [Name1],  ⏎         [Extent2].[Content] AS [Content1],  ⏎         [Extent2].[CreatedAt] AS [CreatedAt1],  ⏎         [Extent2].[UpdatedAt] AS [UpdatedAt1],  ⏎         [Extent2].[OwnerId] AS [OwnerId1],  ⏎         [Extent2].[ParentId] AS [ParentId1],  ⏎         CASE WHEN ([Extent2].[Id] IS NULL) THEN CAST(NULL AS int) ELSE 1 END AS [C1] ⏎         FROM  [dbo].[Guestbooks] AS [Extent1] ⏎         LEFT OUTER JOIN [dbo].[Guestbooks] AS [Extent2] ON [Extent1].[Id] = [Extent2].[ParentId] ⏎         WHERE [Extent1].[ParentId] IS NULL ⏎     )  AS [Project1] ⏎     ORDER BY [Project1].[CreatedAt] DESC, [Project1].[Id] DESC, [Project1].[C1] ASC
+02:46:41.893 [EF6] -- Executing at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.893 [EF6] -- Completed in 0 ms with result: SqlDataReader
+02:46:41.894 [EF6] Closed connection at 2026/12/9 上午 02:46:41 +08:00
+02:46:41.894 [MVC 框架] Action 回傳 ViewResult
+02:46:41.895 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:41.898 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.899 [伺服器 → 瀏覽器] HTTP 200
+02:46:41.994 [瀏覽器 → 伺服器] GET /Guestbooks/Create
+02:46:41.995 [MVC 框架] 已選擇 Action Guestbooks.Create（GET），Model Binding 完成：；ModelState.IsValid=True
+02:46:41.995 [MVC 框架] Action 回傳 ViewResult
+02:46:41.995 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:41.996 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:41.997 [伺服器 → 瀏覽器] HTTP 200
+02:46:42.066 [瀏覽器 → 伺服器] POST /Guestbooks/Create
+02:46:42.068 [MVC 框架] 已選擇 Action Guestbooks.Create（POST），Model Binding 完成：input=GuestbookFormViewModel{Name=, Content=}；ModelState.IsValid=False
+02:46:42.068 [MVC 框架] Action 回傳 ViewResult
+02:46:42.068 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:42.069 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:42.069 [伺服器 → 瀏覽器] HTTP 200
+02:46:42.081 [瀏覽器 → 伺服器] POST /Guestbooks/Create
+02:46:42.083 [MVC 框架] 已選擇 Action Guestbooks.Create（POST），Model Binding 完成：input=GuestbookFormViewModel{Name=, Content=}；ModelState.IsValid=False
+02:46:42.083 [MVC 框架] Action 回傳 ViewResult
+02:46:42.083 [MVC 框架] 開始執行結果 ViewResult（View 名稱：依 Action 名稱）
+02:46:42.084 [MVC 框架] 結果執行完畢（Razor 已產生 HTML，或已設定重新導向）
+02:46:42.084 [伺服器 → 瀏覽器] HTTP 200

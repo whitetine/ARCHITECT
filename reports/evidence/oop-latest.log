@@ -1,0 +1,123 @@
+# 範例驗證證據：oop
+# 開始：2026-12-08T03:39:21+08:00
+# 結束：2026-12-08T03:39:34+08:00
+# 結果：PASS（14/14 步驟成功）
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" -version -nologo
+17.14.40.60911
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" -version
+4.14.0-3.25412.6 (c167adef)
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" <ROOT>\examples\oop\Architect.Oop\Architect.Oop.csproj /t:Rebuild /p:Configuration=Release /nologo /v:minimal
+
+  Architect.Oop -> <ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe
+[exit code 0]
+
+$ <ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe
+== O01 程序式（wiki:O01-procedural） ==
+小明：大家好，這是我的第一…
+小華：Hi
+
+== O01 物件導向（wiki:O01-oop） ==
+小明：大家好，這是我的第一…
+小華：Hi
+
+== O01 練習：兩個變數參考同一個物件（wiki:O01-alias） ==
+B：1234567890…
+
+== O02 類別與物件（wiki:O02-guestbooks） ==
+小明：大家好，這是我的第一…
+匿名：路過看看
+2
+
+== O02 值型別與參考型別（wiki:O02-value-reference） ==
+struct：v1.X = 1，v2.X = 99
+class：o1.X = 99，o2.X = 99
+
+== K-constructor 建構順序（wiki:K-constructor-order） ==
+衍生類別的欄位初始設定式
+基底類別的欄位初始設定式
+基底類別建構式
+衍生類別建構式
+物件初始設定式（設定 Note）
+
+== O04 抽象類別與多型（wiki:O04-formatters） ==
+留言 → 小明（2026-12-08）：大家好，這是我的第一則留言！
+留言預覽 → 小明：大家好，這…
+
+== O04 override 與 new（wiki:O04-override-new） ==
+汪
+動物
+狗
+
+== O04 多載與覆寫（wiki:O04-overload-override） ==
+int 版本：3
+string 版本：三
+緊急公告
+
+== O04 介面（wiki:O04-interface） ==
+寄信：有新留言
+簡訊：有新留言
+
+== O05 組合與職責分離（wiki:O05-service） ==
+小華：第二則
+小明：第一則
+[exit code 0]
+
+# 輸出與 expected-output.txt 一致（日期正規化為 <DATE>）: OK — 一致
+
+$ <ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe --check
+PASS KV-OOP-01 class 與 object：同一類別建立的兩個物件各自保存資料
+PASS KV-OOP-02 參考型別：b = a 之後兩個變數指向同一個物件（O01 練習答案為 B：1234567890…）
+PASS KV-OOP-03 值型別：struct 指派時複製整個值
+PASS KV-OOP-04 建構順序：衍生欄位初始設定式 → 基底欄位初始設定式 → 基底建構式 → 衍生建構式 → 物件初始設定式
+PASS KV-OOP-05 建構式多載與 this(...) 串接：只給內容時名稱為「匿名」，static 計數每次 +1
+PASS KV-OOP-06 屬性 vs 欄位：O02 的 Name 是屬性（有 get/set 存取子），O01 的 Name 是欄位
+PASS KV-OOP-07 存取修飾詞：O03 的 Content set 存取子是 private，_content 欄位是 private
+PASS KV-OOP-08 封裝：空白內容被拒絕
+PASS KV-OOP-09 封裝：500 字可接受、501 字被拒絕（邊界）
+PASS KV-OOP-10 封裝：Edit 失敗時 Content 與 UpdatedAt 都不變
+PASS KV-OOP-11 抽象類別不能被實例化
+PASS KV-OOP-12 多型：以基底型別變數呼叫 virtual / abstract 方法時，執行物件實際型別的版本
+PASS KV-OOP-13 override 依物件實際型別；new 依變數宣告型別
+PASS KV-OOP-14 多載在編譯時依引數型別選擇；覆寫在執行時依物件型別選擇
+PASS KV-OOP-15 介面：不同類別實作同一介面，呼叫端只依賴介面
+PASS KV-OOP-16 組合：GuestbookService 可搭配任何 IGuestbookStore 實作（以測試替身驗證）
+PASS KV-OOP-17 組合：建構式拒絕 null 的 store
+PASS KV-OOP-18 AsReadOnly：GetAll 傳回的清單不能被外部新增
+PASS KV-OOP-19 ListNewestFirst：連續快速新增兩則時，較新的一則排在前面
+PASS KV-OOP-20 O02 練習 2 解答：兩個參數的建構式經 this(...) 串接到三個參數的版本，計數只加一次
+PASS KV-OOP-21 O03 練習 3 解答：GetAll 傳回唯讀包裝，外部呼叫 Add 會丟出 NotSupportedException
+
+RESULT pass=21 fail=0
+[exit code 0]
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpvwl7xsce\x.dll <ROOT>\examples\oop\compile-fail\O02-missing-ctor.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+examples\oop\compile-fail\O02-missing-ctor.cs(10,21): error CS1729: 'Guestbooks' 未包含使用 0 個引數的建構函式
+[exit code 1]
+
+# 錯誤碼檢查：O02-missing-ctor.cs: OK — 全部出現
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmppqu0o7ea\x.dll <ROOT>\examples\oop\compile-fail\O03-private-members.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+examples\oop\compile-fail\O03-private-members.cs(13,9): error CS0272: 無法在此內容中使用屬性或索引子 'Guestbooks.Content'，因為無法存取 set 存取子
+examples\oop\compile-fail\O03-private-members.cs(15,19): error CS0122: 'Guestbooks._content' 由於其保護層級之故，所以無法存取
+[exit code 1]
+
+# 錯誤碼檢查：O03-private-members.cs: OK — 全部出現
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmptto1ap9e\x.dll /r:<ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe <ROOT>\examples\oop\compile-fail\O03-private-members.cs
+examples\oop\compile-fail\O03-private-members.cs(13,9): error CS0200: 無法指派為屬性或索引子 'Guestbooks.Content' -- 其為唯讀
+examples\oop\compile-fail\O03-private-members.cs(15,19): error CS1061: 'Guestbooks' 未包含 '_content' 的定義，也找不到可接受類型 'Guestbooks' 第一個引數的可存取擴充方法 '_content' (是否遺漏 using 指示詞或組件參考?)
+[exit code 1]
+
+# 錯誤碼檢查（跨組件）：O03-private-members.cs: OK — 全部出現
+
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpdxzkk1pe\x.dll <ROOT>\examples\oop\compile-fail\O04-override-nonvirtual.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+examples\oop\compile-fail\O04-override-nonvirtual.cs(25,23): warning CS0114: 'Cat.Speak()' 會隱藏繼承的成員 'Animal.Speak()'。若要讓目前的成員覆寫該實作，請加入 override 關鍵字; 否則請加入 new 關鍵字。
+examples\oop\compile-fail\O04-override-nonvirtual.cs(14,32): error CS0506: 'PreviewFormatter.Title()': 無法覆寫繼承的成員 'EntryFormatter.Title()'，因為其未標記為 virtual、abstract 或 override
+[exit code 1]
+
+# 錯誤碼檢查：O04-override-nonvirtual.cs: OK — 全部出現

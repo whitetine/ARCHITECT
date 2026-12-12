@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>K-modelstate-validation ModelState 與伺服端驗證｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="DataAnnotations 宣告規則，繫結時檢查並把錯誤寫入 ModelState；Action 以 ModelState.IsValid 決定重新顯示表單或繼續處理。本頁並列官方教學對「驗證何時發生」的兩種描述。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+</head>
+<body class="page-article">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html" aria-current="page">知識庫</a>
+    <a href="../lab.html">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<div class="layout-article t-mvc">
+<nav class="sidenav" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop"><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web"><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html" aria-current="page"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access"><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons"><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice"><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<main id="main" class="article" tabindex="-1">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../index.html">首頁</a></li><li><a href="../explore.html#cat-mvc">ASP.NET MVC 5</a></li><li><span aria-current="page">ModelState 與伺服端驗證</span></li></ol></nav>
+<header class="article-head">
+<p class="article-kicker"><span>概念頁</span></p>
+<h1><span class="visually-hidden">K-modelstate-validation </span>ModelState 與伺服端驗證</h1>
+<p class="summary">DataAnnotations 宣告規則，繫結時檢查並把錯誤寫入 ModelState；Action 以 ModelState.IsValid 決定重新顯示表單或繼續處理。本頁並列官方教學對「驗證何時發生」的兩種描述。</p>
+<dl class="article-meta"><div><dt>適用版本</dt><dd>ASP.NET MVC 5.2 / EF6</dd></div></dl>
+</header>
+
+<details class="toc-inline"><summary>本頁目錄（5 節）</summary><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></details>
+<div class="doc-content"><section>
+<h2 id="白話解釋">白話解釋<a class="anchor" href="#白話解釋" aria-hidden="true" tabindex="-1">#</a></h2>
+<p>ModelState 是框架給你的「檢查報告」：每個欄位的值是什麼、有沒有錯、錯在哪裡。你在 Action 裡看報告：全部合格就存檔；有錯就把表單和錯誤訊息一起退回給使用者。</p>
+</section>
+<section>
+<h2 id="正式定義">正式定義<a class="anchor" href="#正式定義" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li>驗證規則以 <code>System.ComponentModel.DataAnnotations</code> 的屬性宣告在類別上，例如 <code>Required</code>、<code>StringLength</code>、<code>Range</code>、<code>RegularExpression</code>；<code>DataType</code> 只提供顯示提示，<strong>不提供驗證</strong>。<a href="../sources.html#MS06" class="cite">[MS06 §Using DataType Attributes]</a></li>
+<li>DRY：規則只定義一次，整個應用程式共用。<a href="../sources.html#MS06" class="cite">[MS06 §Keeping Things DRY]</a></li>
+<li>驗證在用戶端（未停用 JavaScript 時）與伺服端都會執行。<a href="../sources.html#MS06" class="cite">[MS06]</a></li>
+<li><code>ModelState.IsValid</code> 為 false 時重新顯示表單與錯誤；為 true 時才儲存。<a href="../sources.html#MS06" class="cite">[MS06]</a> <a href="../sources.html#MS05" class="cite">[MS05]</a></li>
+<li>EF6 Code First 在 <code>SaveChanges</code> 時也會依實體上的驗證屬性再檢查一次，失敗丟出 <code>DbEntityValidationException</code>。<a href="../sources.html#MS06" class="cite">[MS06]</a> <a href="../sources.html#MS35" class="cite">[MS35]</a> 實測：直接把 21 字的名稱交給 <code>SaveChanges</code>，丟出 DbEntityValidationException「欄位 Name 必須是最大長度為 20 的字串。」，資料沒有寫入（UT-EF-12）。</li>
+</ul>
+<h3 id="知識衝突-3驗證在什麼時候發生">知識衝突 #3：驗證在什麼時候發生？<a class="anchor" href="#知識衝突-3驗證在什麼時候發生" aria-hidden="true" tabindex="-1">#</a></h3>
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>說法</th>
+<th>出處</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>讀取 <code>ModelState.IsValid</code> 時評估套用在物件上的驗證屬性</td>
+<td><a href="../sources.html#MS06" class="cite">[MS06 §How Validation Occurs in the Create View and Create Action Method]</a></td>
+</tr>
+<tr>
+<td>DefaultModelBinder 在繫結過程中有 <code>OnPropertyValidating</code>、<code>OnPropertyValidated</code>、<code>OnModelUpdated</code>、<code>IsModelValid</code> 等驗證相關成員</td>
+<td><a href="../sources.html#MS23" class="cite">[MS23]</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p><strong>Phase 3 判定（衝突已解決）</strong>：驗證在 Model Binding 過程中完成。MVC 5.2.9 原始碼中，<code>DefaultModelBinder</code> 在繫結完複雜型別後呼叫 <code>OnModelUpdated</code>，由它執行模型驗證並把錯誤加入 ModelState；<code>ModelState.IsValid</code> 只是檢查字典中是否有錯誤。<a href="../sources.html#MS50" class="cite">[MS50]</a> 直接呼叫 DefaultModelBinder（沒有任何 Action）的測試證實，繫結一結束 ModelState 就已含「請輸入名稱」「留言最多 500 字」（UT-MB-02）。MS06 的「讀取 IsValid 時評估」是入門教學的簡化說法，不是實際執行時機。兩種描述對寫程式的結論相同：<strong>一定要在使用輸入之前檢查 <code>ModelState.IsValid</code></strong>。</p>
+<p><strong>驗證的範圍是整個模型</strong>：<code>OnModelUpdated</code> 驗證模型的所有屬性，包括沒有被繫結（或被 <code>Bind</code> 排除）的屬性。例如實體 <code>Guestbooks.OwnerId</code> 有 <code>[Required]</code>，用 <code>Bind(Include = &quot;Name,Content&quot;)</code> 接收時，<code>OwnerId</code> 沒有值，ModelState 因此出現「OwnerId 欄位是必要項。」（UT-MB-04、UT-MB-05）。</p>
+</section>
+<section class="sec-pitfalls">
+<h2 id="常見誤解">常見誤解<a class="anchor" href="#常見誤解" aria-hidden="true" tabindex="-1">#</a></h2>
+<ol>
+<li><strong>用戶端驗證過就不用伺服端驗證</strong>：攻擊者可直接送請求，伺服端驗證一定要有。<a href="../sources.html#S07" class="cite">[S07]</a></li>
+<li><strong>物件內有封裝檢查就不需要 ModelState</strong>：物件內的檢查（O03）在違規時丟例外，適合保護程式邏輯；ModelState 適合把錯誤友善地顯示在表單上。兩者分工不同（<a href="../lessons/K-encapsulation.html">封裝</a>）。</li>
+<li><strong><code>[DataType(DataType.EmailAddress)]</code> 會驗證 email 格式</strong>：DataType 只提供格式提示。<a href="../sources.html#MS06" class="cite">[MS06]</a></li>
+<li><strong>ModelState 無效時不能回傳 View</strong>：正好相反，無效時就是要 <code>return View(input)</code>，讓使用者看到自己的輸入與錯誤訊息（HT-07、HT-08：回應 200、顯示錯誤訊息、保留使用者輸入）。</li>
+<li><strong><code>ModelState.IsValid</code> 被讀取時才開始驗證</strong>：驗證在繫結時就完成了（見上方知識衝突 #3）。<a href="../sources.html#MS50" class="cite">[MS50]</a></li>
+<li><strong>被 <code>Bind</code> 排除的屬性不會被驗證</strong>：仍會被驗證（UT-MB-04）。</li>
+</ol>
+</section>
+<section class="sec-sources">
+<h2 id="延伸與來源">延伸與來源<a class="anchor" href="#延伸與來源" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../sources.html#MS06" class="cite">[MS06]</a> DataAnnotations、用戶端與伺服端驗證、<code>ModelState.IsValid</code>、<code>DbEntityValidationException</code>。</li>
+<li><a href="../sources.html#MS23" class="cite">[MS23]</a> DefaultModelBinder 的驗證相關成員。</li>
+<li><a href="../sources.html#MS50" class="cite">[MS50]</a> MVC 5.2.9 原始碼：<code>OnModelUpdated</code> 的驗證時機與範圍。</li>
+<li><a href="../sources.html#MS35" class="cite">[MS35]</a> EF6 Code First 的 Data Annotations 與 SaveChanges 時的驗證。</li>
+<li>行為證據：UT-MB-02、UT-MB-04、UT-MB-05、UT-EF-12、HT-07、HT-08。</li>
+<li><a href="../sources.html#MS05" class="cite">[MS05]</a> POST Edit 中 <code>ModelState.IsValid</code> 的用法。</li>
+<li><a href="../sources.html#S07" class="cite">[S07]</a> 不要信任使用者輸入。</li>
+</ul>
+</section>
+<section>
+<h2 id="相關知識頁面">相關知識頁面<a class="anchor" href="#相關知識頁面" aria-hidden="true" tabindex="-1">#</a></h2>
+<ul>
+<li><a href="../lessons/M04.html">M04 Controller 深入</a></li>
+<li><a href="../lessons/M05.html">M05 View 深入</a>：<code>ValidationMessageFor</code> 顯示錯誤。</li>
+<li><a href="../lessons/K-encapsulation.html">封裝</a></li>
+<li><a href="../lessons/P01.html">P01 留言板實作</a></li>
+</ul>
+</section>
+</div>
+<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2><div class="rel-groups"><div class="rel-group"><h3>先修</h3><ul><li><a class="rel-link" href="K-model-binding.html">Model Binding（模型繫結）</a></li></ul></div><div class="rel-group"><h3>相關</h3><ul><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="K-encapsulation.html">封裝</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li></ul></div><div class="rel-group"><h3>被這些頁面引用</h3><ul><li><a class="rel-link" href="K-encapsulation.html">封裝</a></li><li><a class="rel-link" href="K-model-binding.html">Model Binding（模型繫結）</a></li><li><a class="rel-link" href="M04.html">Controller 深入</a></li><li><a class="rel-link" href="M05.html">View 深入</a></li><li><a class="rel-link" href="O03.html">封裝與抽象</a></li><li><a class="rel-link" href="P01.html">留言板實作</a></li></ul></div></div></section>
+<section class="article-sources" aria-labelledby="page-src-title"><h2 id="page-src-title">本頁來源</h2><ul class="source-list"><li><a class="sid" href="../sources.html#MS06">MS06</a><span>Adding Validation</span></li><li><a class="sid" href="../sources.html#MS23">MS23</a><span>DefaultModelBinder Class (System.Web.Mvc)</span></li><li><a class="sid" href="../sources.html#MS05">MS05</a><span>Examining the Edit Action Methods and Views for the Movie Controller</span></li><li><a class="sid" href="../sources.html#MS50">MS50</a><span>ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案</span></li><li><a class="sid" href="../sources.html#MS35">MS35</a><span>Code First Data Annotations - EF6</span></li><li><a class="sid" href="../sources.html#S07">S07</a><span>Sending form data</span></li><li><span class="sid">SELF</span><span>自撰內容（自製範例或比喻）</span></li></ul></section>
+<p class="article-updated">最後更新：2026-12-08</p>
+<nav class="pager" aria-label="上一篇與下一篇"><a class="pg-prev" rel="prev" href="K-model-entity-viewmodel.html"><span class="pg-label">← 上一篇</span><span class="pg-title">Model、Entity、ViewModel、Service、Repository</span></a><a class="pg-next" rel="next" href="K-partialview-ajax.html"><span class="pg-label">下一篇 →</span><span class="pg-title">PartialView 與 AJAX</span></a></nav>
+</main>
+<aside class="toc-rail" aria-label="本頁目錄"><p class="toc-title">本頁目錄</p><nav class="toc" aria-label="本頁章節"><ol><li><a href="#白話解釋">白話解釋</a></li><li><a href="#正式定義">正式定義</a></li><li><a href="#常見誤解">常見誤解</a></li><li><a href="#延伸與來源">延伸與來源</a></li><li><a href="#相關知識頁面">相關知識頁面</a></li></ol></nav><button type="button" class="btn btn-ghost to-top" data-action="to-top" data-requires-js>↑ 回到頁首</button></aside>
+</div>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗（規劃中）</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

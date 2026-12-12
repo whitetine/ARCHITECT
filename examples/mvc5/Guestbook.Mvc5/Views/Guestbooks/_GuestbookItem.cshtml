@@ -1,0 +1,25 @@
+@* #region wiki:View-GuestbookItem *@
+@model GuestbookListItemViewModel
+<article class="entry" id="entry-@Model.Id">
+    <h2>@Model.Name</h2>
+    @* @ 輸出的內容會先經過 HTML 編碼：留言中的 <script> 會變成 &lt;script&gt;，不會被瀏覽器執行 *@
+    <p>@Model.Preview</p>
+    <p class="meta">@Model.CreatedAtText</p>
+    @if (Model.CanEdit)
+    {
+        <p>
+            @Html.ActionLink("編輯", "Edit", new { id = Model.Id })
+            @Html.ActionLink("刪除", "Delete", new { id = Model.Id })
+        </p>
+    }
+    <section class="replies">
+        <h3>回覆</h3>
+        <div id="replies-@Model.Id">
+            @Html.Partial("_ReplyList", Model.Replies)
+        </div>
+        <button type="button" class="load-replies" data-url="@Url.Action("Replies", new { id = Model.Id })"
+                data-target="replies-@Model.Id">重新載入回覆（AJAX）</button>
+        @Html.Partial("_ReplyForm", new GuestbookFormViewModel(), new ViewDataDictionary { { "ParentId", Model.Id } })
+    </section>
+</article>
+@* #endregion *@
