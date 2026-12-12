@@ -169,3 +169,10 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 檔案：templates/assets/style.css（V3 tokens、§15 書本）、templates/assets/app.js（書本狀態）、templates/page.html（品牌標誌）、scripts/build.py（book_html、book_toc、BOOK_ART）、scripts/site_browser_test.py（ST-24 改寫、ST-25 新增、FONT_JS 祖先透明度）、scripts/site_font_audit.py（輸出資料夾參數）、reports/design-system.md（Part V3）、decisions.md（V3-D1～V3-D13）、AGENTS.md（§9）、README.md、reports/design-v3-{progress,report}.md
 - 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 25/25；字級稽核 39,720 個元素最小 12px；Firefox／WebKit 未安裝、未驗證；證據 reports/evidence/design-v3/{before,round2,after,compare,video}/
 - 待辦：使用者檢視實際網站與翻書動畫、驗收美術風格；不進入 Phase 5、不發布文章、不執行 git 或部署。
+
+## [2026-12-12] release | V1.0 Beta 首次公開發布
+- 任務：移除首頁書本下方灰色承托線；使用者批次核准 37 篇 reviewed 文章改為 published；以 build.py 重建 docs/；發布前隱私與安全檢查；提交並推送到使用者手動建立的 Repository；啟用 GitHub Pages（main /docs）並驗證公開網址；建立 v1.0.0-beta tag 與 develop 分支。
+- 來源：無新增來源。已發布文章只引用 absorbed 來源；S01、S03、S05 仍為 blocked，MS08、MS14 仍為 pending，皆未被已發布文章引用。
+- 檔案：templates/assets/style.css、wiki/*/*.md（37 篇 status）、tests/test_phase2_rules.py（APPROVED_BATCHES）、scripts/site_browser_test.py（ST-21）、.gitignore、docs/、README.md、AGENTS.md（§10）、decisions.md（R1-D1～R1-D8）、reports/release-v1-beta.md、reports/evidence/release-v1-live.json
+- 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 25/25；正式站 43 頁、37/37 篇；公開網址線上驗收 PASS 10/10（Chromium）；Pages build 狀態 built。
+- 待辦：使用者檢視公開網站；Phase 5 尚未開始，等待使用者指示。

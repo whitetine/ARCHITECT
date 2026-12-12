@@ -1,6 +1,6 @@
 # AGENTS.md — ARCHITECT: From Objects to Architecture（從物件思維，到軟體架構。）
 
-> 修訂紀錄：2026-12-06 依 Phase 0 審查與使用者決策 D1–D14 修訂（修正衝突 C1–C5、補充缺漏 G1–G9）。2026-12-06 Phase 2：§6 新增 lesson 章節、`code_verified` 與程式碼掃描規則（I15–I18）。2026-12-08 Phase 3：§6 新增程式碼區塊同步與驗證標示（P3-I1～P3-I4）。2026-12-10 Phase 4：§6 補充 `official` / `antipattern` 旗標與瀏覽器驗證標示（P4-D4）。2026-12-11 Phase 4.2：§1 副標統一；§9 新增字級與資訊呈現規範（P4.2-D1～D12）。2026-12-11 Design V3.0：§9 視覺方向與首頁互動書本（V3-D1～V3-D13）。決策與理由詳見 `decisions.md`。
+> 修訂紀錄：2026-12-06 依 Phase 0 審查與使用者決策 D1–D14 修訂（修正衝突 C1–C5、補充缺漏 G1–G9）。2026-12-06 Phase 2：§6 新增 lesson 章節、`code_verified` 與程式碼掃描規則（I15–I18）。2026-12-08 Phase 3：§6 新增程式碼區塊同步與驗證標示（P3-I1～P3-I4）。2026-12-10 Phase 4：§6 補充 `official` / `antipattern` 旗標與瀏覽器驗證標示（P4-D4）。2026-12-11 Phase 4.2：§1 副標統一；§9 新增字級與資訊呈現規範（P4.2-D1～D12）。2026-12-11 Design V3.0：§9 視覺方向與首頁互動書本（V3-D1～V3-D13）。2026-12-12 V1.0 Beta：§10 實際 Repository、Pages 網址與分支策略（R1-D1～R1-D8）。決策與理由詳見 `decisions.md`。
 
 ## 1. 專案使命與角色
 你是資深 C# / ASP.NET MVC 教師、知識工程師、技術編輯與前端工程師。建立可持續維護的繁體中文 LLM Wiki 與互動教學網站。目標讀者具備基本 HTML、SQL 與程式語法，但尚未掌握物件導向與 Web 架構。以理解「為什麼」優先於背誦定義。先討論、後生成；本文件是開發規約，不代表網站已完成。網站名稱為「ARCHITECT — From Objects to Architecture」，中文副標「從物件思維，到軟體架構。」（D1；Phase 4.2 使用者確認，P4.2-D12）。
@@ -187,6 +187,7 @@ P2 選做：重構前後差異檢視、架構比較工具、可列印學習筆�
 
 ## 10. 建置與部署
 採 Python 3 建置器、HTML5/CSS/Vanilla JS。依賴裝在專案獨立虛擬環境 `.venv`，版本固定於 `requirements.txt`：markdown-it-py、mdurl、PyYAML（D11）。優先少依賴，不需後端服務。測試使用標準函式庫 unittest。瀏覽器測試採 Playwright for Python（D7），在 Phase 4 安裝並以固定版本記錄於 `requirements-dev.txt`；瀏覽器執行檔不得提交。scripts/build.py、scripts/validate.py 與 README 操作指令須確保乾淨環境可重建。建置完成後使用 `python -m http.server 8000 --directory docs` 預覽正式站；草稿預覽則使用 `--directory build/preview`。GitHub Pages 建議 main 分支 /docs，包含 .nojekyll。GitHub Actions 可選擇加入建置驗證，但避免與分支部署方式衝突。README 寫清楚實際 repo 名稱與 Pages URL；未建立 repository 前使用佔位符，不假稱已部署。提交前檢查 git diff、秘密資料、授權及生成產物；未經明確要求不得建立遠端 repository、提交、推送、部署、刪除使用者檔案或改寫 Git 歷史。
+- 實際部署（R1-D5～R1-D7）：Repository https://github.com/whitetine/ARCHITECT（使用者建立）；GitHub Pages https://whitetine.github.io/ARCHITECT/（main /docs）。main 只放已驗證的穩定版本，日常開發在 develop，驗證後合併回 main，發布點以 annotated tag 標記（第一版 `v1.0.0-beta`）。Commit 作者使用 GitHub noreply 信箱（repo-local 設定）。不得 force push、不得重新建立 Repository；每次推送後須驗證公開網址實際內容。
 
 ## 11. 驗收標準
 - 至少 5 篇已驗證且實際吸收的教學來源，OOP 與 MVC 主線各至少 1 篇，文章引用可追溯；所有 blocked 來源透明列出。validate 的發布門檻（PUB_GATE_*）必須通過。

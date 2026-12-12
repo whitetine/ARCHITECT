@@ -197,3 +197,16 @@
 | V3-D12 | 正式站書內目錄：未發布單元只列 curriculum 的單元名稱與「尚未發布」，不輸出文章標題、摘要或連結（與學習路線頁相同）；ST-21 檢查 | 預覽站與正式站隔離 |
 | V3-D13 | 測試：ST-24 改為預設狀態檢查；新增 ST-25 以實際滑鼠移動、點擊、鍵盤、觸控驗證翻開、保持、切換、闔上、焦點、遮擋、字級（含翻開途中）、書頁對比；FONT_JS 新增「祖先透明度 < 0.02 視為不可見」。只安裝 Chromium，Firefox 與 WebKit 未驗證 | 使用者要求以實際操作測試，不只檢查 class；不得宣稱未測試的瀏覽器 |
 
+
+## 2026-12-12 V1.0 Beta 首次公開發布決策（使用者授權 Git 與部署）
+
+| # | 決策 | 理由 |
+|---|---|---|
+| R1-D1 | 移除首頁書本下方的灰色承托線（`.book-item::after` 書架層板與 `--shelf`、`--shelf-shadow` 變數），只保留書本自身的地面陰影；其他版面不變 | 使用者指定；比較圖 `reports/evidence/release-v1/public/shelf-line-before-after.png` |
+| R1-D2 | 37 篇 reviewed 文章（17 lesson + 20 concept）經使用者批次核准，一次改為 published；`tests/test_phase2_rules.py` 的 `APPROVED_BATCHES` 記錄批次「2026-12-12 V1.0 Beta」，核准外的 published 會讓測試失敗；`updated` 日期不變（內容未改） | AGENTS.md §6 D14 階段性批次審核；使用者選擇「Approve all 37」 |
+| R1-D3 | Commit 作者使用 GitHub noreply 信箱，只設定在本專案的 repo-local git config；全域設定不變 | 使用者選擇；個人信箱不得進入公開歷史 |
+| R1-D4 | 測試證據的截圖、影片與比較圖只保留在本機（.gitignore `reports/evidence/*/`），只提交 build 需要的 `*-latest.json`、文字紀錄與一張承托線前後比較圖 | 避免大型二進位檔與可能含本機路徑的影像進入公開倉庫 |
+| R1-D5 | Repository 由使用者手動建立（https://github.com/whitetine/ARCHITECT，Public）；agent 只設定 origin 與 push，不重新建立、不 force push | 使用者指定 |
+| R1-D6 | GitHub Pages 採 main 分支 `/docs`（含 `.nojekyll`），不使用 GitHub Actions；公開網址 https://whitetine.github.io/ARCHITECT/ | AGENTS.md §10 建議；避免與分支部署衝突 |
+| R1-D7 | 分支策略：main 只放已驗證的穩定版本；日常開發在 develop，驗證後合併回 main；發布點以 annotated tag 標記（第一版 `v1.0.0-beta`） | 使用者指定 main 保持穩定 |
+| R1-D8 | ST-21 改寫為「有內容的正式站」檢查：lessons 等於已發布 ID、未發布 ID 不外洩、書內章節連結數等於已發布 lesson 數、搜尋／知識庫／學習路線可用、無 noindex、有 .nojekyll；另以 scratchpad 腳本對公開網址做 10 項線上驗收（結果 `reports/evidence/release-v1-live.json`） | 原 ST-21 假設正式站沒有文章；Push 成功不等於網站上線，必須驗證實際網址 |

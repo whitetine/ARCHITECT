@@ -2,7 +2,7 @@
 
 以 C#、物件導向與 **ASP.NET MVC 5（.NET Framework 4.8）** 為核心的繁體中文 LLM Wiki 與互動教學網站。最終以靜態網站形式發布在 GitHub Pages。
 
-> **目前狀態：Phase 3（技術驗證）完成，等待批次審核。** 37 篇文章中 36 篇為 `reviewed`、1 篇（K-coupling-cohesion）為 `draft`，沒有 `published`；全部只出現在草稿預覽站（`build/preview/`），正式站 `docs/` 目前沒有文章。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行；Wiki 中每個程式碼區塊旁標示它是「已驗證」「示意」或「對照」。報告：[reports/phase3-report.md](reports/phase3-report.md)。
+> **目前狀態：V1.0 Beta 已公開發布（2026-12-12）。** 37 篇文章（17 篇課程、20 篇概念頁）經使用者批次核准為 `published`，公開網站：https://whitetine.github.io/ARCHITECT/ 。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行（VS2019 未測）；每個程式碼區塊旁標示「已驗證」「示意」或「對照」。Phase 5 互動實驗室仍為「規劃中」。發布報告：[reports/release-v1-beta.md](reports/release-v1-beta.md)。
 > 開發規範：[AGENTS.md](AGENTS.md)｜設計決策：[decisions.md](decisions.md)｜Wiki 索引：[wiki/index.md](wiki/index.md)｜操作日誌：[wiki/log.md](wiki/log.md)
 
 ## 專案目標
@@ -145,11 +145,32 @@ Wiki 程式碼區塊的「已驗證」標示依這份證據判斷：範例檔在
 # 瀏覽 http://localhost:8001/
 ```
 
-## 部署（尚未進行）
+## 部署（V1.0 Beta，2026-12-12）
 
-- Repository：`<尚未建立：GITHUB_USER/REPO_NAME>`
-- Pages URL：`<尚未部署：https://GITHUB_USER.github.io/REPO_NAME/>`
-- 預定方式：main 分支的 `/docs` 資料夾（已包含 `.nojekyll`）。依 AGENTS.md §10，未經明確要求不會建立 repository、提交、推送或部署。
+- Repository：https://github.com/whitetine/ARCHITECT
+- GitHub Pages：https://whitetine.github.io/ARCHITECT/
+- 部署方式：main 分支的 `/docs` 資料夾（含 `.nojekyll`），不使用 GitHub Actions。Push 到 main 後由 GitHub Pages 自動重建。
+- 版本標記：`v1.0.0-beta`。發布紀錄見 `reports/release-v1-beta.md`。
+
+### 分支與更新流程
+
+- `main`：只放已驗證的穩定版本，GitHub Pages 由此部署。
+- `develop`：日常開發。
+
+```powershell
+git switch develop
+# 修改 wiki/、templates/、scripts/ 後：
+.venv\Scripts\python scripts\build.py --mode preview
+.venv\Scripts\python scripts\build.py
+.venv\Scripts\python scripts\validate.py --site build/preview --report reports/validate-latest.md
+.venv\Scripts\python -m unittest discover -s tests -t tests
+.venv\Scripts\python scripts\site_browser_test.py
+git add -A; git commit -m "..."; git push
+# 全部通過後合併到 main：
+git switch main; git merge --no-ff develop; git push
+```
+
+docs/ 只能由 `scripts/build.py` 產生，不要手動修改，也不要複製 build/preview。新文章須經使用者批次核准才能改為 published（並更新 `tests/test_phase2_rules.py` 的 `APPROVED_BATCHES`）。推送後到 Pages 網址確認實際內容，不能只依 push 成功判斷網站已更新。
 
 ## 授權
 
