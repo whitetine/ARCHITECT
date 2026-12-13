@@ -480,44 +480,67 @@ def compute_stats(ctx: dict, articles: list[W.Article], registry: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
-# Learning Journey：首頁與學習路線頁共用的五個階段（Phase 4.1，決策 P4.1-D3）
-# 階段只是「分類的呈現方式」：每個階段對應 curriculum.yaml 的一或多個 track；
-# 單元、順序與先修關係仍以 curriculum.yaml 為唯一來源。未列在這裡的 track 會自動成為新階段。
+# Learning Journey：首頁與學習路線頁共用的學習階段（＝冊，Volume）
+# Phase 5.0（P50-D1）：冊的名稱、簡介、track 組成、封面圖形與顏色改由 wiki/chapters.yaml 提供（原本寫在
+# 本檔的 JOURNEY 常數，內容逐字搬移）。單元、順序與先修關係仍以各章節的 curriculum 為唯一來源。
+# 未列入任何冊的 track 會自動成為該章最後的冊。沒有 chapters.yaml 時，每個 track 自成一冊。
 # ---------------------------------------------------------------------------
-JOURNEY = (
-    {"en": "Object-Oriented Programming", "zh": "物件導向基礎", "tracks": ("oop",),
-     "blurb": "類別與物件、封裝、繼承、多型與物件協作。先學會用物件思考，才看得懂 MVC 為什麼這樣分工。"},
-    {"en": "Web Foundations", "zh": "Web 基礎", "tracks": ("web",),
-     "blurb": "HTTP、URL、GET / POST、Request 與 Response，以及程式為什麼需要關注點分離。"},
-    {"en": "MVC Architecture", "zh": "ASP.NET MVC 5", "tracks": ("mvc",),
-     "blurb": "Routing、Controller、Action、Model Binding、Razor View、PartialView 與 AJAX：一個請求在 MVC 5 中的完整旅程。"},
-    {"en": "Data Access", "zh": "資料存取（EF6）", "tracks": ("data-access",),
-     "blurb": "DbContext、DbSet、LINQ、變更追蹤與 SaveChanges，以及 Code First 與 Database First 的差異。"},
-    {"en": "Compare & Build", "zh": "架構比較與實作", "tracks": ("comparisons", "practice"),
-     "blurb": "分清 MVC 與三層式架構、MVC 5 與 ASP.NET Core MVC；再以 Guestbook 留言板整合 CRUD、驗證與安全性。"},
-)
-
-
-def journey_stages(curriculum: dict) -> list[dict]:
-    lessons = curriculum.get("lessons", [])
-    track_ids = [t["id"] for t in curriculum.get("tracks", [])]
+def _stages_from(volumes: list[dict], tracks: list[dict], lessons: list[dict], chapter: dict | None) -> list[dict]:
+    track_ids = [t["id"] for t in tracks]
     stages, covered = [], set()
-    for st in JOURNEY:
-        tids = [t for t in st["tracks"] if t in track_ids]
+    for v in volumes:
+        tids = [t for t in v.get("tracks") or [] if t in track_ids]
         if not tids:
             continue
         covered.update(tids)
-        stages.append({**st, "tracks": tids})
-    for t in curriculum.get("tracks", []):
+        stages.append({"en": v.get("en") or v.get("zh"), "zh": v.get("zh"), "tracks": tids, "blurb": v.get("blurb") or "",
+                       "art": v.get("art") or tids[0], "color": v.get("color") or tids[0]})
+    for t in tracks:
         if t["id"] not in covered:
-            stages.append({"en": t["title"], "zh": t["title"], "tracks": [t["id"]], "blurb": TRACK_BLURB.get(t["id"], "")})
+            stages.append({"en": t["title"], "zh": t["title"], "tracks": [t["id"]], "blurb": TRACK_BLURB.get(t["id"], ""),
+                           "art": t["id"], "color": t["id"]})
+    prefix = (chapter or {}).get("anchor_prefix") or ""
     out = []
     for st in stages:
         units = [l for l in lessons if l["track"] in st["tracks"]]
         if not units:
             continue
-        out.append({**st, "num": f"{len(out) + 1:02d}", "units": units, "color": st["tracks"][0]})
+        num = f"{len(out) + 1:02d}"
+        out.append({**st, "num": num, "anchor": f"{prefix}{num}", "units": units,
+                    "chapter": (chapter or {}).get("id")})
     return out
+
+
+def chapter_stages(curriculum: dict, chapter: dict) -> list[dict]:
+    cid = chapter.get("id")
+    return _stages_from(chapter.get("volumes") or [],
+                        [t for t in curriculum.get("tracks", []) if t.get("chapter") == cid],
+                        [l for l in curriculum.get("lessons", []) if l.get("chapter") == cid], chapter)
+
+
+def journey_stages(curriculum: dict, chapter_id: str | None = None) -> list[dict]:
+    """所有（或指定）章節的冊，依章節順序。"""
+    chapters = curriculum.get("chapters") or []
+    if not chapters:
+        return _stages_from([], curriculum.get("tracks", []), curriculum.get("lessons", []), None)
+    return [st for ch in chapters if chapter_id in (None, ch.get("id")) for st in chapter_stages(curriculum, ch)]
+
+
+def chapter_groups(curriculum: dict) -> list[tuple[dict | None, list[dict]]]:
+    """[(章節, 該章的冊)]；只保留有冊的章節。沒有 chapters.yaml 時為 [(None, 全部的冊)]。"""
+    chapters = curriculum.get("chapters") or []
+    if not chapters:
+        return [(None, journey_stages(curriculum))]
+    groups = [(ch, chapter_stages(curriculum, ch)) for ch in chapters]
+    return [(ch, sts) for ch, sts in groups if sts]
+
+
+def chapter_heading(ch: dict | None) -> str:
+    """章節標題：章名尚未提供時只顯示 label（例如 Chapter 08），不自行命名。"""
+    if not ch:
+        return ""
+    label, title = ch.get("label") or ch.get("id"), ch.get("title")
+    return f"{label}：{title}" if title else str(label)
 
 
 def id_ranges(units: list[dict]) -> str:
@@ -753,10 +776,10 @@ def book_html(st: dict, ctx: dict) -> str:
     3. a.book-stage：書本下方的「前往學習階段」，連到 learn.html 的對應階段。"""
     num = st["num"]
     n = int(num)
-    art = BOOK_ART.get(st["tracks"][0], BOOK_ART_DEFAULT)
+    art = BOOK_ART.get(st["art"], BOOK_ART_DEFAULT)
     units = len(st["units"])
     zh, en = esc(st["zh"]), esc(st["en"])
-    spread_id = f"book-{num}"
+    spread_id = f"book-{st['anchor']}"
     svg = f'<svg class="{{cls}}" viewBox="0 0 120 80" preserveAspectRatio="xMinYMid meet" focusable="false" aria-hidden="true">{art}</svg>'
     return (
         f'<li class="book-item t-{esc(st["color"])} vol-{num}" data-stage="{num}">'
@@ -796,7 +819,7 @@ def book_html(st: dict, ctx: dict) -> str:
         '</div>'
         '<div class="book-caption">'
         f'<span class="book-zh">{zh}</span><span class="book-units">{units} 個單元</span>'
-        f'<a class="book-stage" href="learn.html#stage-{num}">前往學習階段<span class="visually-hidden">：{zh}</span>'
+        f'<a class="book-stage" href="learn.html#stage-{st["anchor"]}">前往學習階段<span class="visually-hidden">：{zh}</span>'
         ' <span class="arrow" aria-hidden="true">→</span></a>'
         '</div></li>')
 
@@ -812,8 +835,11 @@ def build_index_body(ctx: dict, stats: dict, labs: dict, mode: str) -> str:
     if mode == "production" and not ctx["included"]:
         published_note = ('<p class="notice" role="note">正式站目前還沒有已發布的文章：文章經使用者審核發布後，'
                           '學習路線、知識庫與搜尋會自動出現內容。</p>')
-    stages = journey_stages(curriculum)
-    n_units = len(curriculum.get("lessons", []))
+    groups = chapter_groups(curriculum)
+    # 首頁文案描述預設章節（目前唯一的 Chapter 08）；其他章節只多一個書架，不改變首頁設計
+    default_id = curriculum.get("default_chapter")
+    default_units = [l for l in curriculum.get("lessons", []) if default_id in (None, l.get("chapter"))]
+    n_units = len(default_units) if default_units else len(curriculum.get("lessons", []))
     parts = [
         '<main id="main" tabindex="-1" class="home">',
         # ---------------- Hero
@@ -844,7 +870,16 @@ def build_index_body(ctx: dict, stats: dict, labs: dict, mode: str) -> str:
         '<p class="home-head-actions"><a class="text-link" href="learn.html">查看完整學習路線 <span class="arrow" aria-hidden="true">→</span></a></p>'
         '</div></header>')
     # Bookshelf：五個學習階段以五冊書呈現（取代 Phase 4.2 的階段列表，不重複列出）
-    parts.append('<ol class="bookshelf" aria-label="五個學習階段">' + "".join(book_html(st, ctx) for st in stages) + "</ol>")
+    if len(groups) <= 1:
+        stages = groups[0][1] if groups else []
+        parts.append('<ol class="bookshelf" aria-label="五個學習階段">' + "".join(book_html(st, ctx) for st in stages) + "</ol>")
+    else:
+        # 多章節：每章一個書架，書架前加章節標題（單一章節時輸出與 V1.0 完全相同）
+        for ch, stages in groups:
+            head = esc(chapter_heading(ch))
+            hid = f'shelf-{esc(str(ch["id"]).lower())}'
+            parts.append(f'<h3 class="shelf-chapter" id="{hid}">{head}</h3>'
+                         f'<ol class="bookshelf" aria-labelledby="{hid}">' + "".join(book_html(st, ctx) for st in stages) + "</ol>")
     parts.append("</div></section>")
     # ---------------- 互動學習（規劃中；不列出每個實驗、不寫開發批次）
     lab_list = labs.get("labs", [])
@@ -1013,12 +1048,20 @@ def _graph_svg(ctx: dict) -> str:
     return "".join(svg)
 
 
+def _stage_item(st: dict, ctx: dict, levels: dict) -> str:
+    return (f'<li class="stage t-{esc(st["color"])}" id="stage-{st["anchor"]}">'
+            f'<div class="stage-head"><span class="stage-num" aria-hidden="true">{st["num"]}</span>'
+            f'<h3><span class="visually-hidden">第 {int(st["num"])} 階段：</span>{esc(st["zh"])}</h3>'
+            f'<p>{esc(st["blurb"])}</p></div>'
+            '<ol class="units">' + "".join(_unit_item(l, ctx, levels) for l in st["units"]) + "</ol></li>")
+
+
 def build_learn_body(ctx: dict, mode: str) -> str:
     curriculum = ctx["curriculum"]
     lessons = curriculum.get("lessons", [])
     tracks = [t for t in curriculum.get("tracks", []) if any(l["track"] == t["id"] for l in lessons)]
     levels = lesson_levels(curriculum)
-    stages = journey_stages(curriculum)
+    groups = chapter_groups(curriculum)
     d01_pre = "、".join(lesson_label(x, ctx) for x in next((l.get("prerequisites") or [] for l in lessons if l["id"] == "D01"), []))
     example = (f"例如「{lesson_label('D01', ctx)}」只需要先學「{d01_pre}」。" if d01_pre else "")
     parts = [
@@ -1031,16 +1074,18 @@ def build_learn_body(ctx: dict, mode: str) -> str:
         '</div></header>',
         '<section class="learn-section" id="reading-order" aria-labelledby="order-title"><div class="container">',
         '<h2 id="order-title" class="visually-hidden">閱讀順序</h2>',
-        '<ol class="stages">',
     ]
-    for st in stages:
-        parts.append(
-            f'<li class="stage t-{esc(st["color"])}" id="stage-{st["num"]}">'
-            f'<div class="stage-head"><span class="stage-num" aria-hidden="true">{st["num"]}</span>'
-            f'<h3><span class="visually-hidden">第 {int(st["num"])} 階段：</span>{esc(st["zh"])}</h3>'
-            f'<p>{esc(st["blurb"])}</p></div>'
-            '<ol class="units">' + "".join(_unit_item(l, ctx, levels) for l in st["units"]) + "</ol></li>")
-    parts.append("</ol></div></section>")
+    multi = len(groups) > 1
+    for ch, stages in groups:
+        if multi:
+            parts.append(f'<h3 class="stages-chapter" id="chapter-{esc(str(ch["id"]).lower())}">{esc(chapter_heading(ch))}</h3>')
+        parts.append('<ol class="stages">')
+        parts += [_stage_item(st, ctx, levels) for st in stages]
+        parts.append("</ol>")
+    if not groups:
+        parts.append('<ol class="stages">')
+        parts.append("</ol>")
+    parts[-1] = "</ol></div></section>"
     legend = "".join(f'<span class="t-{esc(t["id"])}"><span class="sw" aria-hidden="true"></span>{esc(t["title"])}</span>' for t in tracks)
     parts.append(
         '<section class="learn-section" id="prereq-graph" aria-labelledby="graph-title"><div class="container">'
@@ -1527,7 +1572,12 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
     update_wiki_metadata(paths, curriculum, articles, registry)
 
     statuses = W.included_statuses(mode)
-    included = {a.id: a for a in articles if a.status in statuses}
+    # 多章節（P50-D3）：正式站只呈現 status: published 的章節；未發布章節的單元名稱、冊與文章都不輸出
+    visible = W.visible_chapter_ids(curriculum, mode)
+    hidden_lessons = set() if visible is None else {
+        l["id"] for l in curriculum.get("lessons", []) if l.get("chapter") not in visible}
+    curriculum = W.filter_curriculum(curriculum, visible)
+    included = {a.id: a for a in articles if a.status in statuses and a.id not in hidden_lessons}
     ctx = {
         "wiki_dir": paths.wiki,
         "by_path": W.article_by_path(articles),

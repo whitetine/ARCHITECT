@@ -1,0 +1,16 @@
+# 由測試附加到暫存專案的 wiki/chapters.yaml
+id: CH99
+number: 99
+label: Chapter 99
+title: 測試用虛構章節
+status: published
+curriculum: chapters/CH99/curriculum.yaml
+lesson_id_prefix: CH99-
+anchor_prefix: ch99-
+volumes:
+  - en: Fixture Volume
+    zh: 測試冊
+    tracks: [ch99-basics]
+    art: oop
+    color: oop
+    blurb: 測試用虛構冊，用來驗證多章節建置。

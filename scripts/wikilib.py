@@ -29,7 +29,12 @@ ARTICLE_KINDS = ("lesson", "concept")
 SELF_SOURCE = "SELF"  # 自撰內容（自製範例、比喻）的來源標記
 
 SOURCE_ID_RE = re.compile(r"^(MT\d{2}|MS\d{2}|S\d{2}(-\d{2})?)$")
-LESSON_ID_RE = re.compile(r"^[OWMDCP]\d{2}$")
+# 既有（CH08）lesson ID 為 [OWMDCP] + 兩位數字；之後的章節加上「CHnn-」前綴（Phase 5.0，P50-D2）
+LESSON_ID_RE = re.compile(r"^(CH\d{2}-)?[OWMDCP]\d{2}$")
+CHAPTER_ID_RE = re.compile(r"^CH\d{2}$")
+CHAPTER_STATUSES = ("draft", "published")
+# 封面色只能用 style.css 已定義的分類色（.t-<color>）；新增顏色要同時修改 style.css
+CHAPTER_COLORS = ("oop", "web", "mvc", "data-access", "comparisons", "practice")
 CONCEPT_ID_RE = re.compile(r"^K-[a-z0-9]+(-[a-z0-9]+)*$")
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -159,6 +164,10 @@ class Paths:
         return self.wiki / "curriculum.yaml"
 
     @property
+    def chapters(self) -> Path:
+        return self.wiki / "chapters.yaml"
+
+    @property
     def index_md(self) -> Path:
         return self.wiki / "index.md"
 
@@ -201,11 +210,68 @@ def load_registry(paths: Paths) -> dict:
     return load_json(paths.registry)
 
 
-def load_curriculum(paths: Paths) -> dict:
-    data = yaml.safe_load(read_text(paths.curriculum)) or {}
-    data.setdefault("tracks", [])
-    data.setdefault("lessons", [])
+def load_chapters(paths: Paths) -> dict:
+    """wiki/chapters.yaml（多章節 registry）。檔案不存在時回傳空的 registry，沿用單一 curriculum.yaml。"""
+    if not paths.chapters.exists():
+        return {"schema_version": 1, "default_chapter": None, "chapters": []}
+    data = yaml.safe_load(read_text(paths.chapters)) or {}
+    if not isinstance(data.get("chapters"), list):
+        data["chapters"] = []
     return data
+
+
+def chapter_curriculum_path(paths: Paths, chapter: dict) -> Path:
+    return paths.wiki / str(chapter.get("curriculum") or "")
+
+
+def load_curriculum(paths: Paths) -> dict:
+    """回傳合併後的 curriculum：tracks、lessons 為所有章節的合集，每筆帶 chapter 欄位；
+    chapters 為依 number 排序的章節（含 track_ids、lesson_ids）。沒有 chapters.yaml 時只讀 curriculum.yaml。"""
+    reg = load_chapters(paths)
+    if not reg["chapters"]:
+        data = yaml.safe_load(read_text(paths.curriculum)) or {}
+        data.setdefault("tracks", [])
+        data.setdefault("lessons", [])
+        data["chapters"] = []
+        return data
+    merged: dict = {"tracks": [], "lessons": [], "chapters": [], "default_chapter": reg.get("default_chapter")}
+    for ch in sorted((c for c in reg["chapters"] if isinstance(c, dict)), key=lambda c: (c.get("number") or 0, str(c.get("id")))):
+        cid = ch.get("id")
+        cpath = chapter_curriculum_path(paths, ch)
+        cur: dict = {}
+        if cpath.is_file():
+            cur = yaml.safe_load(read_text(cpath)) or {}
+        tracks = [{**t, "chapter": cid} for t in cur.get("tracks") or [] if isinstance(t, dict)]
+        lessons = [{**l, "chapter": cid} for l in cur.get("lessons") or [] if isinstance(l, dict)]
+        merged["tracks"] += tracks
+        merged["lessons"] += lessons
+        merged["chapters"].append({**ch, "track_ids": [t.get("id") for t in tracks],
+                                   "lesson_ids": [l.get("id") for l in lessons], "curriculum_found": cpath.is_file()})
+    return merged
+
+
+def chapter_of(curriculum: dict, lesson_id: str) -> dict | None:
+    """lesson 所屬的章節（沒有 chapters.yaml 時為 None）。"""
+    cid = next((l.get("chapter") for l in curriculum.get("lessons", []) if l.get("id") == lesson_id), None)
+    return next((c for c in curriculum.get("chapters", []) if c.get("id") == cid), None)
+
+
+def visible_chapter_ids(curriculum: dict, mode: str) -> set[str] | None:
+    """本次建置要呈現的章節：正式站只含 status: published，預覽站含全部。沒有 chapters.yaml 時回傳 None（不過濾）。"""
+    chapters = curriculum.get("chapters") or []
+    if not chapters:
+        return None
+    return {c["id"] for c in chapters if mode != "production" or c.get("status") == "published"}
+
+
+def filter_curriculum(curriculum: dict, chapter_ids: set[str] | None) -> dict:
+    """只保留指定章節的 tracks、lessons、chapters（None 表示不過濾）。"""
+    if chapter_ids is None:
+        return curriculum
+    return {**curriculum,
+            "tracks": [t for t in curriculum.get("tracks", []) if t.get("chapter") in chapter_ids],
+            "lessons": [l for l in curriculum.get("lessons", []) if l.get("chapter") in chapter_ids],
+            "chapters": [c for c in curriculum.get("chapters", []) if c.get("id") in chapter_ids]}
 
 
 def load_absorb_log(paths: Paths) -> dict:

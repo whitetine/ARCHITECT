@@ -1,0 +1,18 @@
+# 測試用虛構章節（tests/fixtures/chapter2），不是課程教材。
+tracks:
+  - id: ch99-basics
+    title: 測試分類
+    dir: chapters/CH99/basics
+lessons:
+  - id: CH99-O01
+    track: ch99-basics
+    title: 測試單元一
+    scope: 驗證多章節建置
+    prerequisites: [O01]
+    planned_sources: []
+  - id: CH99-O02
+    track: ch99-basics
+    title: 測試單元二
+    scope: 驗證未發布單元不外洩
+    prerequisites: [CH99-O01]
+    planned_sources: []

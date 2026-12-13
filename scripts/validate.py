@@ -139,7 +139,7 @@ def validate_curriculum(curriculum: dict, registry: dict) -> list[W.Issue]:
         lid = l.get("id", "?")
         w = f"{where}#{lid}"
         if not W.LESSON_ID_RE.match(str(lid)):
-            issues.append(W.err(w, "CUR_BAD_ID", "lesson ID 格式需為 [OWMDCP] + 兩位數字"))
+            issues.append(W.err(w, "CUR_BAD_ID", "lesson ID 格式需為（CHnn-）[OWMDCP] + 兩位數字"))
         if l.get("track") not in track_ids:
             issues.append(W.err(w, "CUR_TRACK", f"未知 track：{l.get('track')}"))
         for p in l.get("prerequisites") or []:
@@ -164,6 +164,93 @@ def validate_curriculum(curriculum: dict, registry: dict) -> list[W.Issue]:
     for node in graph:
         if state.get(node) is None:
             visit(node, [])
+    return issues
+
+
+# ---------------------------------------------------------------------------
+# 多章節 registry（Phase 5.0，wiki/chapters.yaml）
+# ---------------------------------------------------------------------------
+def validate_chapters(paths: W.Paths, curriculum: dict, articles: list[W.Article]) -> list[W.Issue]:
+    issues: list[W.Issue] = []
+    where = "wiki/chapters.yaml"
+    if not paths.chapters.exists():
+        return issues
+    reg = W.load_chapters(paths)
+    raw = reg.get("chapters") or []
+    if not raw:
+        return [W.err(where, "CHAP_SCHEMA", "chapters 需為非空陣列")]
+    ids = [c.get("id") for c in raw if isinstance(c, dict)]
+    for cid, n in Counter(ids).items():
+        if n > 1:
+            issues.append(W.err(where, "CHAP_DUP_ID", f"章節 ID 重複：{cid}"))
+    for num, n in Counter(c.get("number") for c in raw if isinstance(c, dict)).items():
+        if n > 1:
+            issues.append(W.err(where, "CHAP_DUP_ID", f"章節編號重複：{num}"))
+    if reg.get("default_chapter") not in ids:
+        issues.append(W.err(where, "CHAP_DEFAULT", f"default_chapter 不存在：{reg.get('default_chapter')}"))
+    if sum(1 for c in raw if isinstance(c, dict) and (c.get("lesson_id_prefix") or "") == "") > 1:
+        issues.append(W.err(where, "CHAP_PREFIX", "只有既有章節（CH08）可以使用空的 lesson_id_prefix"))
+    if sum(1 for c in raw if isinstance(c, dict) and (c.get("anchor_prefix") or "") == "") > 1:
+        issues.append(W.err(where, "CHAP_PREFIX", "只有既有章節（CH08）可以使用空的 anchor_prefix"))
+    wiki_root = paths.wiki.resolve()
+    all_tracks: Counter[str] = Counter()
+    for ch in curriculum.get("chapters", []):
+        cid = str(ch.get("id"))
+        w = f"{where}#{cid}"
+        if not W.CHAPTER_ID_RE.match(cid):
+            issues.append(W.err(w, "CHAP_SCHEMA", "章節 ID 需為 CH + 兩位數字"))
+        elif ch.get("number") != int(cid[2:]):
+            issues.append(W.err(w, "CHAP_SCHEMA", f"number 需與 ID 一致（{int(cid[2:])}）"))
+        if not ch.get("label"):
+            issues.append(W.err(w, "CHAP_SCHEMA", "label 為必填（例如 Chapter 08）"))
+        if ch.get("status") not in W.CHAPTER_STATUSES:
+            issues.append(W.err(w, "CHAP_STATUS", f"status 需為 {W.CHAPTER_STATUSES}"))
+        cpath = W.chapter_curriculum_path(paths, ch)
+        try:
+            inside = cpath.resolve().is_relative_to(wiki_root) and str(ch.get("curriculum") or "").endswith(".yaml")
+        except (OSError, ValueError):
+            inside = False
+        if not inside:
+            issues.append(W.err(w, "CHAP_CURRICULUM", f"curriculum 需為 wiki/ 內的 .yaml 檔：{ch.get('curriculum')}"))
+        elif not ch.get("curriculum_found"):
+            issues.append(W.err(w, "CHAP_CURRICULUM", f"找不到 curriculum：wiki/{ch.get('curriculum')}"))
+        prefix = ch.get("lesson_id_prefix") or ""
+        if prefix not in ("", f"{cid}-"):
+            issues.append(W.err(w, "CHAP_PREFIX", f"lesson_id_prefix 需為空字串（僅既有章節）或「{cid}-」"))
+        anchor = ch.get("anchor_prefix") or ""
+        if anchor not in ("", f"{cid.lower()}-"):
+            issues.append(W.err(w, "CHAP_PREFIX", f"anchor_prefix 需為空字串（僅既有章節）或「{cid.lower()}-」"))
+        for lid in ch.get("lesson_ids", []):
+            lid = str(lid)
+            if prefix and not lid.startswith(prefix):
+                issues.append(W.err(w, "CHAP_LESSON_ID", f"{lid} 需以「{prefix}」開頭"))
+            if not prefix and lid.startswith("CH"):
+                issues.append(W.err(w, "CHAP_LESSON_ID", f"{lid}：既有章節的 lesson ID 不加章節前綴"))
+        tids = set(ch.get("track_ids", []))
+        all_tracks.update(tids)
+        seen: set[str] = set()
+        for v in ch.get("volumes") or []:
+            if not isinstance(v, dict) or not v.get("zh"):
+                issues.append(W.err(w, "CHAP_VOLUME", "每一冊都需要 zh（中文名稱）"))
+                continue
+            for t in v.get("tracks") or []:
+                if t not in tids:
+                    issues.append(W.err(w, "CHAP_VOLUME", f"冊《{v['zh']}》的 track 不屬於本章：{t}"))
+                if t in seen:
+                    issues.append(W.err(w, "CHAP_VOLUME", f"track 同時出現在兩冊：{t}"))
+                seen.add(t)
+            if v.get("color") and v["color"] not in W.CHAPTER_COLORS:
+                issues.append(W.err(w, "CHAP_VOLUME", f"冊《{v['zh']}》的 color 需為 {W.CHAPTER_COLORS}"))
+    for tid, n in all_tracks.items():
+        if n > 1:
+            issues.append(W.err(where, "CHAP_DUP_TRACK", f"track ID 在多個章節重複：{tid}"))
+    # 已發布文章所屬的章節也必須是 published（否則正式站會隱藏它）
+    draft_chapters = {c["id"] for c in curriculum.get("chapters", []) if c.get("status") != "published"}
+    lesson_chapter = {l.get("id"): l.get("chapter") for l in curriculum.get("lessons", [])}
+    for a in articles:
+        if not a.parse_error and a.status == "published" and lesson_chapter.get(a.id) in draft_chapters:
+            issues.append(W.err(f"wiki/{a.rel}", "CHAP_ARTICLE_STATUS",
+                                f"{a.id} 已發布，但所屬章節 {lesson_chapter[a.id]} 仍是 draft"))
     return issues
 
 
@@ -214,14 +301,15 @@ def validate_articles(articles: list[W.Article], registry: dict, curriculum: dic
             continue
 
         # ID 與檔名、目錄規則
-        top_dir = art.rel.split("/", 1)[0]
+        # 文章所在目錄（相對 wiki/）；既有章節為一層（oop），新章節的 track 可用多層（chapters/CH09/oop）
+        top_dir = art.rel.rsplit("/", 1)[0] if "/" in art.rel else ""
         if top_dir not in category_dirs:
             issues.append(W.err(w, "ART_DIR", f"文章需放在分類目錄 {sorted(category_dirs)} 之一"))
         if not art.path.stem.startswith(aid):
             issues.append(W.err(w, "ART_FILENAME", f"檔名需以 ID 開頭（{aid}-slug.md 或 {aid}.md）"))
         if kind == "lesson":
             if not W.LESSON_ID_RE.match(aid):
-                issues.append(W.err(w, "ART_BAD_ID", "lesson ID 格式需為 [OWMDCP] + 兩位數字"))
+                issues.append(W.err(w, "ART_BAD_ID", "lesson ID 格式需為（CHnn-）[OWMDCP] + 兩位數字"))
             elif aid not in lessons:
                 issues.append(W.err(w, "ART_UNKNOWN_LESSON", f"{aid} 不在 curriculum.yaml"))
             elif track_dirs.get(lessons[aid]["track"]) != top_dir:
@@ -640,6 +728,7 @@ def run_all(root: Path, extra_sites: list[Path] | None = None) -> tuple[list[W.I
     issues: list[W.Issue] = []
     issues += validate_registry(registry, curriculum, paths, absorb_log)
     issues += validate_curriculum(curriculum, registry)
+    issues += validate_chapters(paths, curriculum, articles)
     issues += validate_articles(articles, registry, curriculum, paths)
     issues += validate_absorb_log(absorb_log, registry, articles)
     issues += validate_generated(paths, curriculum, articles, registry)

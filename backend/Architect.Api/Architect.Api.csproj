@@ -12,6 +12,10 @@
          Authentication=Active Directory Managed Identity / Default 不需另外安裝套件。
          若升級到 SqlClient 7.x 以上，Entra 驗證移到 Microsoft.Data.SqlClient.Extensions.Azure，
          必須一併加入該套件（決策 P51B-D4）。 -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
   </ItemGroup>

@@ -602,10 +602,11 @@ def run_preview(browser, site: Path, shots: Path | None, R: Runner):
 
         # ---------- 首頁書架（Bookshelf，Design V3.0） ----------
         def stage_units():
-            """每冊應有的章節：由 build.py 的 journey_stages(curriculum.yaml) 計算（與網站使用同一份資料）。"""
-            import yaml  # noqa: PLC0415
+            """每冊應有的章節：由 build.py 的 journey_stages 計算（與網站使用同一份資料：wiki/chapters.yaml 的冊
+            加上各章 curriculum；Phase 5.0 起冊的組成在 chapters.yaml，不能只讀 curriculum.yaml）。"""
             import build as B  # noqa: PLC0415
-            cur = yaml.safe_load((ROOT / "wiki" / "curriculum.yaml").read_text(encoding="utf-8"))
+            import wikilib as WL  # noqa: PLC0415
+            cur = WL.load_curriculum(WL.Paths(ROOT))
             return [[u["id"] for u in st["units"]] for st in B.journey_stages(cur)]
 
         SHELF_JS = """() => {

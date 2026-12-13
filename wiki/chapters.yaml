@@ -1,0 +1,62 @@
+# 多章節 Registry（Phase 5.0）：Chapter → Volume → Lesson → Concept 的唯一來源。
+# - Chapter：課程的一章。每章有自己的 curriculum（tracks 與 lessons）與冊（volumes）。
+# - Volume：首頁的一冊書與學習路線的一個階段；由一或多個 track 組成。
+# - Lesson：curriculum 的單元；文章 ID 全站唯一。
+# - Concept：K- 開頭的概念頁，全站共用，可以跨章節引用（不屬於任何一章）。
+# build.py、validate.py 都從這裡讀取章節；格式與新增章節的流程見 reports/chapter-authoring-guide.md。
+# 規則（validate 檢查，代碼 CHAP_*）：
+# - id 為 CH + 兩位數字，number 與 id 一致；章節依 number 排序。
+# - curriculum 必須是 wiki/ 內的檔案；所有章節的 track ID 與 lesson ID 不得重複。
+# - lesson_id_prefix：CH08 為既有的空字串（保留 O01、M04 等 ID 與網址）；之後新增的章節一律為「<id>-」，
+#   例如 CH09-O01，網址 lessons/CH09-O01.html，避免與既有 ID 衝突。
+# - anchor_prefix：網頁錨點與書本 ID 的前綴。CH08 為空字串（保留 #stage-01、book-01）；其他章節為「ch09-」。
+# - status：draft 只出現在草稿預覽站；published 才會出現在正式站（文章本身仍須是 published）。
+# - volumes 的 tracks 必須屬於該章節；未列入任何 volume 的 track 會自動成為最後一冊。
+# - art：封面圖形的名稱（scripts/build.py 的 BOOK_ART）；color：封面色（style.css 既有的分類色：
+#   oop、web、mvc、data-access、comparisons、practice）。
+# 不得捏造其他章節的教材或名稱：沒有實際教材前不新增章節。
+
+schema_version: 1
+default_chapter: CH08
+
+chapters:
+  - id: CH08
+    number: 8
+    label: Chapter 08
+    # 課程中 Chapter 08 的正式名稱尚未由使用者提供，不自行命名（網站目前也不顯示章名）。
+    title: null
+    status: published
+    curriculum: curriculum.yaml
+    lesson_id_prefix: ""
+    anchor_prefix: ""
+    volumes:
+      - en: Object-Oriented Programming
+        zh: 物件導向基礎
+        tracks: [oop]
+        art: oop
+        color: oop
+        blurb: 類別與物件、封裝、繼承、多型與物件協作。先學會用物件思考，才看得懂 MVC 為什麼這樣分工。
+      - en: Web Foundations
+        zh: Web 基礎
+        tracks: [web]
+        art: web
+        color: web
+        blurb: HTTP、URL、GET / POST、Request 與 Response，以及程式為什麼需要關注點分離。
+      - en: MVC Architecture
+        zh: ASP.NET MVC 5
+        tracks: [mvc]
+        art: mvc
+        color: mvc
+        blurb: Routing、Controller、Action、Model Binding、Razor View、PartialView 與 AJAX：一個請求在 MVC 5 中的完整旅程。
+      - en: Data Access
+        zh: 資料存取（EF6）
+        tracks: [data-access]
+        art: data-access
+        color: data-access
+        blurb: DbContext、DbSet、LINQ、變更追蹤與 SaveChanges，以及 Code First 與 Database First 的差異。
+      - en: Compare & Build
+        zh: 架構比較與實作
+        tracks: [comparisons, practice]
+        art: comparisons
+        color: comparisons
+        blurb: 分清 MVC 與三層式架構、MVC 5 與 ASP.NET Core MVC；再以 Guestbook 留言板整合 CRUD、驗證與安全性。

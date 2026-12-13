@@ -1,0 +1,56 @@
+# ARCHITECT 後端 CI（Phase 5.1C，P51C-D12）
+# - 只做 restore／build／test／套件弱點掃描／Migration 與 SQL script 一致性檢查。
+# - 不部署、不連任何資料庫：GitHub Actions 會設定 CI=true，LocalDB 整合測試自動略過。
+# - 不使用任何 Azure 或資料庫憑證（沒有 secrets）。GitHub Pages 仍由 main 的 /docs 分支部署，與此 workflow 無關。
+name: Backend CI
+
+on:
+  push:
+    branches: [develop, main]
+    paths: ["backend/**", "database/**", ".github/workflows/backend-ci.yml"]
+  pull_request:
+    branches: [develop, main]
+    paths: ["backend/**", "database/**", ".github/workflows/backend-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Restore
+        run: dotnet restore && dotnet tool restore
+      - name: Build
+        run: dotnet build -c Release --no-restore
+      - name: Test (LocalDB tests are skipped in CI)
+        run: dotnet test -c Release --no-build --logger "console;verbosity=normal"
+      - name: Vulnerable packages
+        run: |
+          dotnet list package --vulnerable --include-transitive 2>&1 | tee vulnerable.txt
+          if grep -qi "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Vulnerable NuGet packages found"
+            exit 1
+          fi
+      - name: EF model has no pending changes
+        run: dotnet ef migrations has-pending-model-changes --project Architect.Api --no-build --configuration Release
+      - name: Reviewed SQL script matches migrations
+        run: |
+          dotnet ef migrations script --idempotent --project Architect.Api --no-build --configuration Release -o "$RUNNER_TEMP/0001.sql"
+          diff --strip-trailing-cr <(sed '1s/^\xEF\xBB\xBF//' ../database/schema/0001_InitialSchema.sql) <(sed '1s/^\xEF\xBB\xBF//' "$RUNNER_TEMP/0001.sql")

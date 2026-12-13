@@ -20,12 +20,15 @@ builder.Services.Configure<DiagnosticsOptions>(
 builder.Services.AddSingleton<IDatabaseProbe, SqlDatabaseProbe>();
 builder.Services.AddSingleton(TimeProvider.System);
 
-// EF Core 10：目前沒有實體與 Migration，只確認套件與註冊方式；正式 Schema 留待後續階段。
+// EF Core 10：Phase 5.1C 已有模型與 Migration（尚未套用到 Azure SQL），沒有任何 API 使用它。
+// 不在啟動時自動 Migrate（P51C-D10）；Migration 由另一個身分執行經審查的 SQL script。
+// 會員系統完成前，目前使用者一律為匿名：查不到也寫不了任何使用者資料。
+builder.Services.AddSingleton<ICurrentUser>(AnonymousCurrentUser.Instance);
 builder.Services.AddDbContext<ArchitectDbContext>(options =>
 {
     if (!string.IsNullOrWhiteSpace(connectionString))
     {
-        options.UseSqlServer(connectionString);
+        options.UseSqlServer(connectionString, sql => sql.MigrationsHistoryTable("__EFMigrationsHistory", "dbo"));
     }
 });
 
