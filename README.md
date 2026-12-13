@@ -5,6 +5,8 @@
 > **目前狀態：V1.0 Beta 已公開發布（2026-12-12）。** 37 篇文章（17 篇課程、20 篇概念頁）經使用者批次核准為 `published`，公開網站：https://whitetine.github.io/ARCHITECT/ 。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行（VS2019 未測）；每個程式碼區塊旁標示「已驗證」「示意」或「對照」。Phase 5 互動實驗室仍為「規劃中」。發布報告：[reports/release-v1-beta.md](reports/release-v1-beta.md)。
 >
 > **V2.0 後端（Phase 5.1B，develop 分支，2026-12-14）：** `backend/` 的 ASP.NET Core 10 API 已部署到 Azure App Service，`GET /api/health`：https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net/api/health 。已用 Managed Identity 實際連上 Azure SQL（SELECT 1）。尚無資料表、會員系統或前端串接；GitHub Pages 前端未變更。報告：[reports/phase5.1b-report.md](reports/phase5.1b-report.md)。
+>
+> **Phase 5.0／5.1C（develop，2026-12-14）：** 多章節架構（`wiki/chapters.yaml`，目前只有 Chapter 08，正式站輸出不變）；資料庫 Schema（14 張表）、Migration 與審查用 SQL 已在本機 LocalDB 驗證，**尚未套用到 Azure SQL**（待核准）；後端 CI 已啟用。報告：[reports/phase5.0-report.md](reports/phase5.0-report.md)。
 > 開發規範：[AGENTS.md](AGENTS.md)｜設計決策：[decisions.md](decisions.md)｜Wiki 索引：[wiki/index.md](wiki/index.md)｜操作日誌：[wiki/log.md](wiki/log.md)
 
 ## 專案目標
@@ -180,6 +182,18 @@ docs/ 只能由 `scripts/build.py` 產生，不要手動修改，也不要複製
 dotnet test backend -c Release          # 24 個測試，不連資料庫
 dotnet run --project backend/Architect.Api   # 本機 http://localhost:5110/api/health
 ```
+
+資料庫 Schema（Phase 5.1C）：
+
+```powershell
+cd backend
+dotnet tool restore                                   # dotnet-ef 10.0.16（backend/dotnet-tools.json）
+dotnet ef migrations add <名稱> --project Architect.Api --output-dir Migrations
+dotnet ef migrations script --idempotent --project Architect.Api -o ../database/schema/<編號>_<名稱>.sql
+dotnet test -c Release                                # 含 LocalDB 整合測試（只在 Windows 本機；CI 自動略過）
+```
+
+LocalDB 測試會自行建立並刪除 `ArchitectTest_<隨機>` 資料庫。SQL script 套用到 Azure SQL 前必須經使用者審查（reports/phase5.1c-schema-proposal.md §9）。新增章節：見 [reports/chapter-authoring-guide.md](reports/chapter-authoring-guide.md)。
 
 本機要連 Azure SQL 時，以 User Secrets 設定連線字串（`Authentication=Active Directory Default`，尚未驗證），不要寫入 appsettings.json：
 

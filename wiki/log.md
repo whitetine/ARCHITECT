@@ -183,3 +183,10 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 檔案：backend/、database/、reports/azure-architecture.md、reports/azure-deployment-guide.md、reports/phase5.1b-{progress,report}.md、reports/evidence/phase5.1b-azure.json、AGENTS.md（§2、§4、§10）、README.md、decisions.md（P51B-D1～D10）
 - 驗證：dotnet build 0 警告；dotnet test 24/24；部署 RuntimeSuccessful；https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net/api/health 200；診斷第 3 次部署後 SELECT 1 成功（資料庫使用者 architect-api，1,806 ms；Serverless 喚醒時第一次 44.6 秒失敗後重試成功）；臨時設定已刪除、診斷端點回 404；日誌洩漏掃描 0 筆；GitHub Pages 未更新（仍為 924a613）。
 - 待辦：防火牆收斂（AllowAllWindowsAzureIps 需使用者核准）、資料表與權限設計、會員系統、Phase 5.0 前端規格；都要等使用者核准。不合併 main、不開始 Phase 5.1C。
+
+## [2026-12-14] build | Phase 5.0 多章節知識架構與 Phase 5.1C 資料庫設計
+- 任務：新增章節 registry（wiki/chapters.yaml，Chapter → Volume → Lesson → Concept），冊改由資料驅動；validate 新增 CHAP_* 規則；以虛構 CH99 fixture 在暫存複本驗證第二章節。後端加入 EF Core 10 模型（14 張表）、Migration、審查用 SQL 與 rollback、Runtime 最小權限角色、刪除使用者腳本、LocalDB 整合測試、GitHub Actions 後端 CI；唯讀檢查 Azure 防火牆與本機 Entra 連線。
+- 來源：無新增來源。Wiki 文章內容與發布狀態未變更（37 篇 published）；正式站 docs/ 輸出與 V1.0 逐位元組相同。
+- 檔案：wiki/chapters.yaml、scripts/{wikilib,build,validate,site_browser_test}.py、tests/test_phase5_chapters.py、tests/fixtures/chapter2/、backend/（Models、Data、Migrations、LocalDB 測試、dotnet-tools.json）、database/、.github/workflows/backend-ci.yml、reports/{phase5.0-progress,phase5.0-report,phase5.1c-schema-proposal,database-erd,database-data-dictionary,azure-firewall-review,chapter-authoring-guide,v2-roadmap}.md、AGENTS.md、README.md、decisions.md（P50-D1～D6、P51C-D1～D14）
+- 驗證：unittest 139 OK；validate PASS 0/0；site_browser_test 25/25；dotnet test 34/34（含 LocalDB 10 項）；GitHub Actions Backend CI 成功（LocalDB 10 項略過）；docs/ 無差異。Azure：只執行唯讀 CLI 與 SELECT 查詢，沒有任何變更。
+- 待辦（需使用者核准）：會員方案、套用 0001／0002 到 Azure SQL、防火牆選項 A、自動暫停延遲、CH08 章名。不合併 main、不更新 GitHub Pages、不開始六大功能。

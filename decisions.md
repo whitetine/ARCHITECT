@@ -225,3 +225,33 @@
 | P51B-D8 | 連線字串只來自環境（App Service 設定／User Secrets／環境變數）；Connect Timeout 少於 60 秒時提高到 60 秒 | 不提交秘密；Serverless 從暫停恢復實測約 40 秒以上 |
 | P51B-D9 | CORS 正式只允許 `https://whitetine.github.io`（不含路徑）、只開放 GET；Development 另允許 localhost:8000／8001；不使用 AllowAnyOrigin。CORS 不是身分驗證或權限 | 使用者指定；Origin 不包含路徑 |
 | P51B-D10 | `architect-api` 只有 CONNECT（agent 未授權）；之後 Runtime 身分只給應用程式 schema 的 DML，Migration 由另一個身分執行，不在啟動時自動 Migrate；`AllowAllWindowsAzureIps` 暫時保留，收斂需使用者核准 | 使用者的最小權限規範；避免為了方便授予 db_owner |
+
+## 2026-12-14 Phase 5.0 多章節知識架構決策
+
+| # | 決策 | 理由 |
+|---|---|---|
+| P50-D1 | 新增 `wiki/chapters.yaml` 作為 Chapter → Volume → Lesson → Concept 的唯一來源；CH08 的五冊從 build.py 的 JOURNEY 常數逐字搬入，封面圖形與顏色成為資料欄位（art、color）；SVG 圖形仍在 build.py | 使用者要求以資料驅動生成章節與書本；冊是教學結構，圖形是呈現層 |
+| P50-D2 | CH08 保留既有 lesson ID、網址、錨點與書本 ID（lesson_id_prefix、anchor_prefix 為空字串）；之後的章節一律使用 `CHnn-` 與 `chnn-` 前綴 | 不破壞 V1.0 已公開的網址；避免各章都有 O01 而衝突 |
+| P50-D3 | 章節有 draft／published 狀態；正式站只呈現 published 章節，未發布章節的單元名稱、冊名與文章都不輸出；已發布文章屬於 draft 章節時 validate 報錯 | 與文章的發布規則一致；虛構或未審核的教材不得進入正式站 |
+| P50-D4 | 只有一章時輸出與 V1.0 逐位元組相同；兩章以上時首頁每章一個書架、學習路線每章一組階段，並加章節標題。不重新設計首頁；多章節的文案與標題樣式等第二章實際上線時再決定 | 使用者要求不得重新設計已驗收的首頁 |
+| P50-D5 | 概念頁（K-*）全站共用，不屬於任何章節，可以跨章節引用；lesson 的先修也可以跨章節 | 同一概念在多章出現，只維持一份 |
+| P50-D6 | 以虛構的 CH99（tests/fixtures/chapter2，標明測試用）在暫存複本中驗證第二章節；validate 只接受 wiki/ 內的 curriculum。CH08 的章名未提供，title 為 null，不自行命名 | 使用者要求以 fixture 驗證且不得捏造其他章節教材或名稱 |
+
+## 2026-12-14 Phase 5.1C 資料庫 Schema 與權限決策（設計與本機驗證；套用 Azure 需使用者核准）
+
+| # | 決策 | 理由 |
+|---|---|---|
+| P51C-D1 | 14 張表（Identity 1、Library 4、Snippet 4、Learning 3、Workspace 2），全部在 `app` schema；文章、章節、題目只存穩定 ID，不存全文 | 使用者列出的模組；Wiki 是教材唯一來源；不建立沒有需求的表 |
+| P51C-D2 | 建議 ASP.NET Core Identity（Guid）＋只用外部登入（GitHub／Microsoft）＋ API 簽發的短效 Bearer 與輪替式 refresh token；本次不建立身分資料表，UserProfiles.UserId 等於日後的使用者 ID | 前端（github.io）與 API（azurewebsites.net）跨站，第三方 Cookie 不可靠；F1 不支援自訂網域；避免預先建立與最終方案不相容的表。需使用者決定 |
+| P51C-D3 | 主鍵為 EF Core 產生的循序 GUID；時間為 datetime2(3) UTC，由 DbContext 設定 | 避免可列舉的 ID 與索引分裂；時間一致 |
+| P51C-D4 | 每張表都有 UserId；子表以 (UserId, 父Id) 複合外鍵參照父表的替代鍵 | 資料庫層級保證父子同一使用者；查詢篩選與日後的 RLS 一致簡單 |
+| P51C-D5 | UserProfiles 到各根表為 NO ACTION；CASCADE 只在同一聚合內；刪除帳號依 delete-user-data.sql 在單一交易內完成；Collections→Bookmarks 用 NO ACTION | 避免誤刪連鎖清空、避開多重連鎖路徑限制；複合外鍵不能 SET NULL |
+| P51C-D6 | EF 全域查詢篩選（未登入時查不到任何資料）＋ SaveChanges 拒絕寫入他人資料並禁止修改 UserId；API 不接受前端傳入 UserId | 跨使用者隔離的縱深防禦 |
+| P51C-D7 | Row-Level Security 列為後續選項，不在本次實作 | 三層隔離已足夠；RLS 需要每條連線設定 session context |
+| P51C-D8 | rowversion 樂觀並行控制（UserProfiles、Collections、Notes、Snippets、PlaygroundProjects）；ClientRequestId 唯一索引防重複提交（作答必填） | 多分頁編輯與冷啟動重試 |
+| P51C-D9 | Runtime 角色 app_runtime：app schema 的 SELECT／INSERT／DELETE，UPDATE 只給 10 張可修改的表；作答紀錄、作品版本、SnippetTags 不可修改；dbo（含 Migration 歷史）無權限；無 DDL、無 db_owner | 最小權限；LocalDB 以同名 WITHOUT LOGIN 使用者驗證 |
+| P51C-D10 | Migration 以 `dotnet ef migrations script --idempotent` 產生 SQL，連同 rollback 放在 database/schema/，經使用者審查後由 Migration 身分執行；API 不在啟動時 Migrate；設計階段連線只指向 LocalDB | 可審查、可重複、與 Runtime 身分分離 |
+| P51C-D11 | 本機 Entra（Active Directory Default）可連線，但身分是 dbo；日常開發與測試用 LocalDB，不以管理員身分開發 | 管理員身分會掩蓋權限問題，且可能誤改 Schema |
+| P51C-D12 | LocalDB 整合測試在 CI（環境變數 CI）與非 Windows 自動略過；GitHub Actions 後端 CI 只做 restore／build／test／弱點掃描／Migration 一致性，無 secrets、不部署 | CI 不得連正式資料庫或持有憑證 |
+| P51C-D13 | 全文檢索第一版用 LIKE（只在使用者自己的資料中），需要時再以 Migration 建立 Azure SQL 全文索引（1028） | 個人資料量小；LocalDB 不支援全文檢索；已確認 Azure 支援 |
+| P51C-D14 | 防火牆建議：先補 18 條 possible IP 規則，測試後再移除 AllowAllWindowsAzureIps；本次只提計畫 | 只靠 13 條規則在平台換 IP 時會中斷；不得未經核准移除規則 |

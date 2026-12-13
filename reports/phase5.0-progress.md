@@ -18,5 +18,5 @@
 - [x] B2 本機 Entra（Active Directory Default）連線成功，但登入身分是資料庫管理員（dbo）。architect-api 只有 CONNECT；0 張使用者資料表；全文檢索已安裝且支援繁體中文（1028）
 - [x] B3 EF Core 實體 14 張、Migration `InitialSchema`、SQL script（含 rollback）、Runtime 角色腳本、刪除使用者腳本；LocalDB 整合測試 10 項通過（測試抓到 0002 腳本的 EXEC 語法錯誤並修正）；後端共 34 項通過
 - [x] B4 `.github/workflows/backend-ci.yml`；本機驗證 has-pending-model-changes 與 script 一致性
-- [ ] C 報告 8 份；更新 AGENTS、README、decisions、log
-- [ ] D commit／push develop
+- [x] C 報告 8 份；更新 AGENTS、README、decisions、log；GitHub Actions Backend CI（92e20af）成功
+- [x] D commit／push develop（中間提交 92e20af；文件提交見 git log）
