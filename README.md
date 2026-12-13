@@ -3,6 +3,8 @@
 以 C#、物件導向與 **ASP.NET MVC 5（.NET Framework 4.8）** 為核心的繁體中文 LLM Wiki 與互動教學網站。最終以靜態網站形式發布在 GitHub Pages。
 
 > **目前狀態：V1.0 Beta 已公開發布（2026-12-12）。** 37 篇文章（17 篇課程、20 篇概念頁）經使用者批次核准為 `published`，公開網站：https://whitetine.github.io/ARCHITECT/ 。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行（VS2019 未測）；每個程式碼區塊旁標示「已驗證」「示意」或「對照」。Phase 5 互動實驗室仍為「規劃中」。發布報告：[reports/release-v1-beta.md](reports/release-v1-beta.md)。
+>
+> **V2.0 後端（Phase 5.1B，develop 分支，2026-12-14）：** `backend/` 的 ASP.NET Core 10 API 已部署到 Azure App Service，`GET /api/health`：https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net/api/health 。已用 Managed Identity 實際連上 Azure SQL（SELECT 1）。尚無資料表、會員系統或前端串接；GitHub Pages 前端未變更。報告：[reports/phase5.1b-report.md](reports/phase5.1b-report.md)。
 > 開發規範：[AGENTS.md](AGENTS.md)｜設計決策：[decisions.md](decisions.md)｜Wiki 索引：[wiki/index.md](wiki/index.md)｜操作日誌：[wiki/log.md](wiki/log.md)
 
 ## 專案目標
@@ -171,6 +173,22 @@ git switch main; git merge --no-ff develop; git push
 ```
 
 docs/ 只能由 `scripts/build.py` 產生，不要手動修改，也不要複製 build/preview。新文章須經使用者批次核准才能改為 published（並更新 `tests/test_phase2_rules.py` 的 `APPROVED_BATCHES`）。推送後到 Pages 網址確認實際內容，不能只依 push 成功判斷網站已更新。
+
+## 後端（V2.0，Azure）
+
+```powershell
+dotnet test backend -c Release          # 24 個測試，不連資料庫
+dotnet run --project backend/Architect.Api   # 本機 http://localhost:5110/api/health
+```
+
+本機要連 Azure SQL 時，以 User Secrets 設定連線字串（`Authentication=Active Directory Default`，尚未驗證），不要寫入 appsettings.json：
+
+```powershell
+dotnet user-secrets --project backend/Architect.Api init   # 第一次使用時
+dotnet user-secrets --project backend/Architect.Api set "ConnectionStrings:DefaultConnection" "<連線字串>"
+```
+
+部署、診斷與日誌：見 [reports/azure-deployment-guide.md](reports/azure-deployment-guide.md)；架構與權限規範：[reports/azure-architecture.md](reports/azure-architecture.md)。
 
 ## 授權
 

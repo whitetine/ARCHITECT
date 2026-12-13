@@ -4,6 +4,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// 不在回應中透露伺服器軟體（Server: Kestrel）。
+builder.WebHost.ConfigureKestrel(options => options.AddServerHeader = false);
+
 // 連線字串只來自環境：Azure 為 App Service 設定 ConnectionStrings__DefaultConnection
 // （Authentication=Active Directory Managed Identity）；本機為 User Secrets 或環境變數。
 // appsettings*.json 不放任何連線字串。

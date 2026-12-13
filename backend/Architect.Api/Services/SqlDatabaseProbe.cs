@@ -37,13 +37,12 @@ public sealed class SqlDatabaseProbe(IConfiguration configuration, ILogger<SqlDa
                 stopwatch.ElapsedMilliseconds, user);
             return new DatabaseProbeResult(true, user, stopwatch.ElapsedMilliseconds);
         }
-        catch (Exception ex) when (ex is SqlException or InvalidOperationException or ArgumentException
-                                       or TimeoutException or OperationCanceledException
-                                       or Azure.Identity.AuthenticationFailedException
-                                       or Azure.Identity.CredentialUnavailableException)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
+            // 探測不可讓例外冒出成 500：Entra 驗證失敗可能是 SqlException，也可能是 MSAL / Azure.Identity 的例外。
             // 詳細原因只寫入伺服器日誌（App Service 記錄串流），不回傳給呼叫端。
-            logger.LogError(ex, "Database probe failed after {ElapsedMs} ms.", stopwatch.ElapsedMilliseconds);
+            logger.LogError(ex, "Database probe failed after {ElapsedMs} ms ({ExceptionType}).",
+                stopwatch.ElapsedMilliseconds, ex.GetType().FullName);
             return DatabaseProbeResult.Failed(stopwatch.ElapsedMilliseconds);
         }
     }

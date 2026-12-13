@@ -210,3 +210,18 @@
 | R1-D6 | GitHub Pages 採 main 分支 `/docs`（含 `.nojekyll`），不使用 GitHub Actions；公開網址 https://whitetine.github.io/ARCHITECT/ | AGENTS.md §10 建議；避免與分支部署衝突 |
 | R1-D7 | 分支策略：main 只放已驗證的穩定版本；日常開發在 develop，驗證後合併回 main；發布點以 annotated tag 標記（第一版 `v1.0.0-beta`） | 使用者指定 main 保持穩定 |
 | R1-D8 | ST-21 改寫為「有內容的正式站」檢查：lessons 等於已發布 ID、未發布 ID 不外洩、書內章節連結數等於已發布 lesson 數、搜尋／知識庫／學習路線可用、無 noindex、有 .nojekyll；另以 scratchpad 腳本對公開網址做 10 項線上驗收（結果 `reports/evidence/release-v1-live.json`） | 原 ST-21 假設正式站沒有文章；Push 成功不等於網站上線，必須驗證實際網址 |
+
+## 2026-12-14 Phase 5.1B 後端基礎建設決策（V2.0 Azure；使用者指定架構，細節由 agent 提出）
+
+| # | 決策 | 理由 |
+|---|---|---|
+| P51B-D1 | V2.0 正式資料來源為 Azure SQL Database + ASP.NET Core 10 Web API，取代 Supabase／IndexedDB-only 方案；IndexedDB 只作離線草稿與快取。公開教材仍以 LLM Wiki 為唯一來源，不搬進資料庫 | 使用者指定；避免兩套正式資料來源 |
+| P51B-D2 | 後端放在 `backend/`（`ARCHITECT.slnx`、`Architect.Api`、`Architect.Tests`），與 `examples/mvc5/` 完全獨立；使用 controllers，不引入額外抽象層 | .NET 10 SDK 的 `dotnet new sln` 預設產生 .slnx；教學專案與正式後端版本不同（MVC 5／EF6 vs Core 10／EF Core 10） |
+| P51B-D3 | `GET /api/health` 不連資料庫 | 避免公開請求喚醒 Serverless 資料庫、消耗免費額度 |
+| P51B-D4 | 套件：EF Core SqlServer 10.0.16 + Microsoft.Data.SqlClient 6.1.8（明確指定）。6.x 內建 Azure.Identity，Managed Identity 不需要 `Microsoft.Data.SqlClient.Extensions.Azure`；升級到 7.x 以上時必須加入該套件 | 查核 nuspec 相依；雲端實測成功 |
+| P51B-D5 | 資料庫診斷 `GET /api/diagnostics/database`：預設 404；需要 App 設定開關、≥ 32 字元金鑰、相同的 `X-Diagnostics-Key`；固定時間比對；結果快取 30 秒；回應不含名稱或錯誤細節。驗證完成後刪除設定 | 使用者要求受限制、驗證後移除或限制存取；不讓公開請求不斷喚醒資料庫 |
+| P51B-D6 | 探測失敗一律回 503（攔所有例外，呼叫端取消除外），細節只寫入伺服器日誌；開啟免費的檔案系統容器日誌（3 天、100 MB） | 第一次部署時未預期的例外變成 500；沒有日誌就無法得知原因 |
+| P51B-D7 | 不開 `InvariantGlobalization`；由測試防範 | 第一次雲端診斷實際失敗：SqlClient 丟出「Globalization Invariant Mode is not supported」 |
+| P51B-D8 | 連線字串只來自環境（App Service 設定／User Secrets／環境變數）；Connect Timeout 少於 60 秒時提高到 60 秒 | 不提交秘密；Serverless 從暫停恢復實測約 40 秒以上 |
+| P51B-D9 | CORS 正式只允許 `https://whitetine.github.io`（不含路徑）、只開放 GET；Development 另允許 localhost:8000／8001；不使用 AllowAnyOrigin。CORS 不是身分驗證或權限 | 使用者指定；Origin 不包含路徑 |
+| P51B-D10 | `architect-api` 只有 CONNECT（agent 未授權）；之後 Runtime 身分只給應用程式 schema 的 DML，Migration 由另一個身分執行，不在啟動時自動 Migrate；`AllowAllWindowsAzureIps` 暫時保留，收斂需使用者核准 | 使用者的最小權限規範；避免為了方便授予 db_owner |

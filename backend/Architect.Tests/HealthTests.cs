@@ -30,6 +30,7 @@ public sealed class HealthTests
         Assert.Equal("nosniff", response.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal("no-referrer", response.Headers.GetValues("Referrer-Policy").Single());
         Assert.Contains("no-store", response.Headers.CacheControl!.ToString());
+        Assert.False(response.Headers.Contains("Server"));
     }
 
     [Fact]

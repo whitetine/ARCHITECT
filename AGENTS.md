@@ -1,6 +1,6 @@
 # AGENTS.md — ARCHITECT: From Objects to Architecture（從物件思維，到軟體架構。）
 
-> 修訂紀錄：2026-12-06 依 Phase 0 審查與使用者決策 D1–D14 修訂（修正衝突 C1–C5、補充缺漏 G1–G9）。2026-12-06 Phase 2：§6 新增 lesson 章節、`code_verified` 與程式碼掃描規則（I15–I18）。2026-12-08 Phase 3：§6 新增程式碼區塊同步與驗證標示（P3-I1～P3-I4）。2026-12-10 Phase 4：§6 補充 `official` / `antipattern` 旗標與瀏覽器驗證標示（P4-D4）。2026-12-11 Phase 4.2：§1 副標統一；§9 新增字級與資訊呈現規範（P4.2-D1～D12）。2026-12-11 Design V3.0：§9 視覺方向與首頁互動書本（V3-D1～V3-D13）。2026-12-12 V1.0 Beta：§10 實際 Repository、Pages 網址與分支策略（R1-D1～R1-D8）。決策與理由詳見 `decisions.md`。
+> 修訂紀錄：2026-12-06 依 Phase 0 審查與使用者決策 D1–D14 修訂（修正衝突 C1–C5、補充缺漏 G1–G9）。2026-12-06 Phase 2：§6 新增 lesson 章節、`code_verified` 與程式碼掃描規則（I15–I18）。2026-12-08 Phase 3：§6 新增程式碼區塊同步與驗證標示（P3-I1～P3-I4）。2026-12-10 Phase 4：§6 補充 `official` / `antipattern` 旗標與瀏覽器驗證標示（P4-D4）。2026-12-11 Phase 4.2：§1 副標統一；§9 新增字級與資訊呈現規範（P4.2-D1～D12）。2026-12-11 Design V3.0：§9 視覺方向與首頁互動書本（V3-D1～V3-D13）。2026-12-12 V1.0 Beta：§10 實際 Repository、Pages 網址與分支策略（R1-D1～R1-D8）。2026-12-14 Phase 5.1B：§2、§4、§10 新增 V2.0 Azure 後端（P51B-D1～D10）。決策與理由詳見 `decisions.md`。
 
 ## 1. 專案使命與角色
 你是資深 C# / ASP.NET MVC 教師、知識工程師、技術編輯與前端工程師。建立可持續維護的繁體中文 LLM Wiki 與互動教學網站。目標讀者具備基本 HTML、SQL 與程式語法，但尚未掌握物件導向與 Web 架構。以理解「為什麼」優先於背誦定義。先討論、後生成；本文件是開發規約，不代表網站已完成。網站名稱為「ARCHITECT — From Objects to Architecture」，中文副標「從物件思維，到軟體架構。」（D1；Phase 4.2 使用者確認，P4.2-D12）。
@@ -10,6 +10,7 @@
 - IDE（C3、D6）：課程原定 Visual Studio 2019；實際驗證環境為 Visual Studio 2022（17.x，已安裝「ASP.NET 與網頁開發」工作負載及 .NET Framework 4.8 targeting pack）。驗證紀錄須寫明實際 IDE / MSBuild 版本，並註明「VS2019 未測」，除非實際在 VS2019 驗證過。
 - C# 語言版本：.NET Framework 4.8 專案預設為 C# 7.3。範例不得使用 C# 8 以上的語法（例如 records、nullable reference types、switch expressions、`using` 宣告）；引用現行 C# 文件時須確認語法可用。
 - ASP.NET Core MVC 僅作獨立比較，明確標註版本；不得將 Core 專屬 API 混入 MVC 5 範例。
+- V2.0 正式後端（P51B-D1、D2）：`backend/` 是網站自身的 ASP.NET Core 10 Web API + EF Core 10 + Azure SQL，與教學內容和 `examples/mvc5/` 完全獨立；不得把後端程式碼當作 MVC 5 教學範例，也不得讓教學範例依賴後端。App Service 的 Managed Identity（服務連資料庫）不等於網站讀者的會員登入。
 - MVC 是職責分離模式，不等於三層式架構（Presentation / Business Logic / Data Access），也不等於三階層部署。Model 不等於資料庫、Entity 或 DbContext；Model 的範圍依架構而異。
 - OOP 與 MVC 是不同層次的概念；MVC 並不要求使用 OOP。封裝不等於全部使用 private；介面、抽象類別、組合與繼承須區分。
 - PartialView 不會自行發送 AJAX；Model Binding 不等於資料庫查詢；RedirectToAction 是重新導向，不是直接執行另一個 Action；DbContext 追蹤實體不代表已寫入資料庫。
@@ -88,6 +89,8 @@ Learningwebsite/            # 專案根目錄
 │   ├── comparisons/
 │   └── practice/
 ├── examples/mvc5/          # 真實 C# 範例與執行說明
+├── backend/                # V2.0 正式後端：ASP.NET Core 10 Web API（ARCHITECT.slnx、Architect.Api、Architect.Tests）
+├── database/               # Azure SQL 的 schema 腳本與種子資料（不放個人資料或秘密）
 ├── scripts/                # wikilib.py、build.py、validate.py、sources_tool.py
 ├── templates/              # HTML 版型、CSS、JS 原始檔；wiki-article.md 文章範本
 ├── tests/                  # unittest 測試與 fixtures/
@@ -188,6 +191,7 @@ P2 選做：重構前後差異檢視、架構比較工具、可列印學習筆�
 ## 10. 建置與部署
 採 Python 3 建置器、HTML5/CSS/Vanilla JS。依賴裝在專案獨立虛擬環境 `.venv`，版本固定於 `requirements.txt`：markdown-it-py、mdurl、PyYAML（D11）。優先少依賴，不需後端服務。測試使用標準函式庫 unittest。瀏覽器測試採 Playwright for Python（D7），在 Phase 4 安裝並以固定版本記錄於 `requirements-dev.txt`；瀏覽器執行檔不得提交。scripts/build.py、scripts/validate.py 與 README 操作指令須確保乾淨環境可重建。建置完成後使用 `python -m http.server 8000 --directory docs` 預覽正式站；草稿預覽則使用 `--directory build/preview`。GitHub Pages 建議 main 分支 /docs，包含 .nojekyll。GitHub Actions 可選擇加入建置驗證，但避免與分支部署方式衝突。README 寫清楚實際 repo 名稱與 Pages URL；未建立 repository 前使用佔位符，不假稱已部署。提交前檢查 git diff、秘密資料、授權及生成產物；未經明確要求不得建立遠端 repository、提交、推送、部署、刪除使用者檔案或改寫 Git 歷史。
 - 實際部署（R1-D5～R1-D7）：Repository https://github.com/whitetine/ARCHITECT（使用者建立）；GitHub Pages https://whitetine.github.io/ARCHITECT/（main /docs）。main 只放已驗證的穩定版本，日常開發在 develop，驗證後合併回 main，發布點以 annotated tag 標記（第一版 `v1.0.0-beta`）。Commit 作者使用 GitHub noreply 信箱（repo-local 設定）。不得 force push、不得重新建立 Repository；每次推送後須驗證公開網址實際內容。
+- Azure 後端（P51B-D3～D10，詳見 reports/azure-architecture.md、azure-deployment-guide.md）：既有資源 rg-architect／architect-api（Linux F1，實際網址 https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net）／architect-sql／architect-db（Serverless 免費額度、AutoPause）。不得自行建立 Azure 資源、升級方案或開啟付費服務；不得授予 db_owner 或廣泛 DDL；連線字串、金鑰、Token 只放在 App Service 設定或 User Secrets，不進 Git；健康檢查不連資料庫，不做排程輪詢；診斷端點用完即刪除設定；移除防火牆規則（含 AllowAllWindowsAzureIps）須使用者核准。後端部署不等於更新 GitHub Pages。
 
 ## 11. 驗收標準
 - 至少 5 篇已驗證且實際吸收的教學來源，OOP 與 MVC 主線各至少 1 篇，文章引用可追溯；所有 blocked 來源透明列出。validate 的發布門檻（PUB_GATE_*）必須通過。

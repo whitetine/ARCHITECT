@@ -49,4 +49,26 @@ public sealed class ConfigurationTests
         Assert.False(result.Reachable);
         Assert.Null(result.DatabaseUser);
     }
+
+    [Theory]
+    [InlineData("Server=tcp:example.invalid;Authentication=NotARealMethod;")]
+    [InlineData("this is not a connection string")]
+    public async Task Probe_with_malformed_connection_string_fails_without_throwing(string connectionString)
+    {
+        var config = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:DefaultConnection"] = connectionString })
+            .Build();
+        var probe = new SqlDatabaseProbe(config, NullLogger<SqlDatabaseProbe>.Instance);
+        var result = await probe.CheckAsync(CancellationToken.None);
+        Assert.False(result.Reachable);
+    }
+
+    [Fact]
+    public void Api_does_not_enable_invariant_globalization()
+    {
+        // Microsoft.Data.SqlClient 不支援 Globalization Invariant Mode：開啟後連線會丟出
+        // NotSupportedException（Phase 5.1B 首次雲端診斷實際發生，P51B-D7）。
+        var csproj = File.ReadAllText(Path.Combine(ApiDir(), "Architect.Api.csproj"));
+        Assert.DoesNotContain("<InvariantGlobalization>true", csproj, StringComparison.OrdinalIgnoreCase);
+    }
 }

@@ -1,0 +1,84 @@
+{
+ "name": "phase5.1b-azure",
+ "checked_at": "2026-12-14T04:46+08:00",
+ "api_url": "https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net",
+ "deployment": {
+  "method": "az webapp deploy --type zip (OneDeploy)",
+  "final_zip_sha256": "fc5cfa5e6fcebedb1f8e75794f093db5477ceb0816239be18ee49ec7bc8cca18",
+  "status": "RuntimeSuccessful",
+  "runtime_image": "appsvc/dotnetcore:10.0_20261209.2",
+  "deploys": 3
+ },
+ "public_checks": {
+  "GET /api/health": "200 {\"status\":\"healthy\",\"service\":\"ARCHITECT API\"}",
+  "http->https": "301",
+  "diagnostics without key (disabled)": "404",
+  "diagnostics with random key (disabled)": "404",
+  "unknown route": "404",
+  "Server header": "absent",
+  "CORS https://whitetine.github.io": "Access-Control-Allow-Origin echoed",
+  "GitHub Pages": "200, latest build still 924a613"
+ },
+ "diagnostic_runs": {
+  "run1_invariant_globalization": [
+   "settings added (names: Diagnostics__DatabaseCheckEnabled, Diagnostics__AccessKey) at 2026-12-14T04:36:44.4643885+08:00",
+   "attempt 0 -> HTTP 404 (settings not yet applied)",
+   "attempt 1 -> HTTP 404 (settings not yet applied)",
+   "attempt 2 -> HTTP 404 (settings not yet applied)",
+   "attempt 3 -> HTTP 404 (settings not yet applied)",
+   "attempt 4 -> HTTP 404 (settings not yet applied)",
+   "attempt 5 -> HTTP 500 (generic ProblemDetails 'An error occurred while processing your request.')",
+   "wrong key while enabled -> HTTP 404",
+   "settings deleted at 2026-12-14T04:37:52.5493719+08:00",
+   "remaining setting names: ConnectionStrings__DefaultConnection"
+  ],
+  "run2_after_catch_all": [
+   "2026-12-14T04:40:01.2327681+08:00 temporary settings added: Diagnostics__DatabaseCheckEnabled, Diagnostics__AccessKey (value not recorded)",
+   "2026-12-14T04:40:13.4904018+08:00 attempt 0 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-d3a4fa024b3739ec275c1a6a7a112532-9a30692e070eb8d3-00\"}",
+   "2026-12-14T04:40:23.8539240+08:00 attempt 1 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-23a8abc9060d8cfbacdf297300376a1b-42c2be71258595f9-00\"}",
+   "2026-12-14T04:40:34.0852090+08:00 attempt 2 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-a41b529539ef05910dcb33ae3faae8ef-dc62dacf9ba7ff41-00\"}",
+   "2026-12-14T04:40:45.0238078+08:00 attempt 3 -> HTTP 503 {\"database\":\"unavailable\",\"select1\":false,\"expectedIdentity\":false,\"elapsedMilliseconds\":278,\"cached\":false}",
+   "2026-12-14T04:41:20.2814336+08:00 retry 0 -> HTTP 503 {\"database\":\"unavailable\",\"select1\":false,\"expectedIdentity\":false,\"elapsedMilliseconds\":1,\"cached\":false}",
+   "2026-12-14T04:41:55.6013191+08:00 retry 1 -> HTTP 503 {\"database\":\"unavailable\",\"select1\":false,\"expectedIdentity\":false,\"elapsedMilliseconds\":0,\"cached\":false}",
+   "2026-12-14T04:42:30.8419700+08:00 retry 2 -> HTTP 503 {\"database\":\"unavailable\",\"select1\":false,\"expectedIdentity\":false,\"elapsedMilliseconds\":0,\"cached\":false}",
+   "2026-12-14T04:42:31.1161440+08:00 wrong key while enabled -> HTTP 404",
+   "2026-12-14T04:42:31.3342193+08:00 no key while enabled -> HTTP 404",
+   "2026-12-14T04:42:36.0544052+08:00 temporary settings deleted",
+   "remaining setting names: ConnectionStrings__DefaultConnection, WEBSITE_HTTPLOGGING_RETENTION_DAYS"
+  ],
+  "run3_success": [
+   "2026-12-14T04:44:21.8457581+08:00 temporary settings added: Diagnostics__DatabaseCheckEnabled, Diagnostics__AccessKey (value not recorded)",
+   "2026-12-14T04:44:32.4490153+08:00 attempt 0 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-e81964572d7e1e0f7e562ce62203a0f2-ed967d8e40027da7-00\"}",
+   "2026-12-14T04:44:42.8464036+08:00 attempt 1 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-d76c87965f0f94ddf1f524fffb4f9e4f-a43c12a6e699e5c6-00\"}",
+   "2026-12-14T04:44:53.0858240+08:00 attempt 2 -> HTTP 404 {\"type\":\"https://tools.ietf.org/html/rfc9110#section-15.5.5\",\"title\":\"Not Found\",\"status\":404,\"traceId\":\"00-4947a68fc54755e1ffbff8d855060119-7960fe0ee02c9217-00\"}",
+   "2026-12-14T04:45:48.0823922+08:00 attempt 3 -> HTTP 503 {\"database\":\"unavailable\",\"select1\":false,\"expectedIdentity\":false,\"elapsedMilliseconds\":44589,\"cached\":false}",
+   "2026-12-14T04:46:25.1990468+08:00 retry 0 -> HTTP 200 {\"database\":\"reachable\",\"select1\":true,\"expectedIdentity\":true,\"elapsedMilliseconds\":1807,\"cached\":false}",
+   "2026-12-14T04:46:25.4746915+08:00 wrong key while enabled -> HTTP 404",
+   "2026-12-14T04:46:25.8044144+08:00 no key while enabled -> HTTP 404",
+   "2026-12-14T04:46:31.0321472+08:00 temporary settings deleted",
+   "remaining setting names: ConnectionStrings__DefaultConnection, WEBSITE_HTTPLOGGING_RETENTION_DAYS"
+  ]
+ },
+ "server_log_excerpts": [
+  "run1/2: System.NotSupportedException: Globalization Invariant Mode is not supported. (Microsoft.Data.SqlClient.SqlConnection.TryOpen) -> fixed by removing InvariantGlobalization",
+  "run3 #1: Microsoft.Data.SqlClient.SqlException: Database 'architect-db' ... is not currently available. Please retry the connection later. (after 44562 ms; serverless database resuming from auto-pause)",
+  "run3 #2: Database probe succeeded in 1806 ms as database user architect-api."
+ ],
+ "leak_scan_of_downloaded_logs": {
+  "Authentication=Active": 0,
+  "JWT prefix eyJ0eXAi": 0,
+  "access_token": 0,
+  "X-Diagnostics-Key": 0,
+  "Diagnostics__AccessKey=": 0,
+  "Password=": 0,
+  "personal email": 0
+ },
+ "cleanup": {
+  "temporary_settings_removed": true,
+  "remaining_app_setting_names": [
+   "ConnectionStrings__DefaultConnection",
+   "WEBSITE_HTTPLOGGING_RETENTION_DAYS"
+  ]
+ },
+ "result": "PASS"
+}

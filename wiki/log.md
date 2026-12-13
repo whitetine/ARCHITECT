@@ -176,3 +176,10 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 檔案：templates/assets/style.css、wiki/*/*.md（37 篇 status）、tests/test_phase2_rules.py（APPROVED_BATCHES）、scripts/site_browser_test.py（ST-21）、.gitignore、docs/、README.md、AGENTS.md（§10）、decisions.md（R1-D1～R1-D8）、reports/release-v1-beta.md、reports/evidence/release-v1-live.json
 - 驗證：unittest 120 OK；validate（含 --site build/preview）PASS 0/0；site_browser_test PASS 25/25；正式站 43 頁、37/37 篇；公開網址線上驗收 PASS 10/10（Chromium）；Pages build 狀態 built。
 - 待辦：使用者檢視公開網站；Phase 5 尚未開始，等待使用者指示。
+
+## [2026-12-14] build | Phase 5.1B 後端基礎建設與 Azure SQL 連線驗證
+- 任務：在 develop 新增 `backend/`（ASP.NET Core 10 Web API、EF Core 10、xUnit），部署最小版 API 到既有的 App Service `architect-api`，以受保護的臨時診斷端點驗證 Managed Identity → Azure SQL 的 `SELECT 1`；更新 V2.0 架構規格。
+- 來源：無新增教學來源；Wiki 文章與網站未變更（37 篇 published）。
+- 檔案：backend/、database/、reports/azure-architecture.md、reports/azure-deployment-guide.md、reports/phase5.1b-{progress,report}.md、reports/evidence/phase5.1b-azure.json、AGENTS.md（§2、§4、§10）、README.md、decisions.md（P51B-D1～D10）
+- 驗證：dotnet build 0 警告；dotnet test 24/24；部署 RuntimeSuccessful；https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net/api/health 200；診斷第 3 次部署後 SELECT 1 成功（資料庫使用者 architect-api，1,806 ms；Serverless 喚醒時第一次 44.6 秒失敗後重試成功）；臨時設定已刪除、診斷端點回 404；日誌洩漏掃描 0 筆；GitHub Pages 未更新（仍為 924a613）。
+- 待辦：防火牆收斂（AllowAllWindowsAzureIps 需使用者核准）、資料表與權限設計、會員系統、Phase 5.0 前端規格；都要等使用者核准。不合併 main、不開始 Phase 5.1C。
