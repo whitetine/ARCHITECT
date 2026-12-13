@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- EF Core 10 帶入 Microsoft.Data.SqlClient 6.1.x；6.x 內建 Azure.Identity，因此
+         Authentication=Active Directory Managed Identity / Default 不需另外安裝套件。
+         若升級到 SqlClient 7.x 以上，Entra 驗證移到 Microsoft.Data.SqlClient.Extensions.Azure，
+         必須一併加入該套件（決策 P51B-D4）。 -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Data.SqlClient" Version="6.1.8" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Architect.Tests" />
+  </ItemGroup>
+
+</Project>
