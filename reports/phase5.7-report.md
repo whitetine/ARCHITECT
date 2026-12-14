@@ -75,7 +75,7 @@
 | Knowledge Graph KG-01～15 | **15／15 PASS**（`reports/evidence/feature-browser-latest.md`）。第一次最終回歸時 KG-05 失敗：版面拉高後，測試選用的節點在縮放、平移後位於可見範圍外。修正為先重設視角、再選可見節點，重跑 29／29 PASS |
 | 600 節點效能（KG-09，合成資料只在測試中） | 636 個節點、1,680 條關聯：初次繪製 51 ms，載入至可操作 366 ms，每次滾輪縮放 54 ms，搜尋 22 ms |
 | Backend `dotnet test` | **34／34 通過**（後端未修改） |
-| GitHub Actions | 見 §12（推送後補上） |
+| GitHub Actions | Backend CI 手動執行於 develop：success（§12） |
 
 KG 測試涵蓋以下項目：
 
@@ -161,5 +161,6 @@ Phase 5.5 的截圖與影片在 `reports/evidence/phase5.5/`；既有網站的�
 
 ## 12. 提交與 CI
 
-- develop 提交：見 `git log`（Phase 5.7 Knowledge Graph）。推送後以 `gh run list` 確認 Backend CI 結果，結果附在使用者的最終回覆。
+- develop：`0501b59`，已推送。Phase 5.5 為 `0e9b838`。
+- **Backend CI**：這次的提交沒有修改 backend/ 或 database/，依 workflow 的 paths 設定不會自動觸發。為確認目前的 develop 仍然通過，手動執行（workflow_dispatch）run 49235468032：**success**，38 秒。這個 workflow 只做建置與測試，不部署、沒有 secrets。
 - main 仍為 `924a613`（V1.0 Beta）；GitHub Pages 未更新。

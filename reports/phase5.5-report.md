@@ -56,7 +56,7 @@
 | 新增瀏覽器測試 VD-01～14 | **14／14 PASS**（`reports/evidence/feature-browser-latest.md`） |
 | `verify_examples.py oop` | PASS（VS2022、MSBuild 17.14） |
 | Backend `dotnet test` | **34／34 通過**（本機含 10 項 LocalDB；後端未修改） |
-| GitHub Actions | 推送 develop 後觀察（見 Phase 5.7 報告） |
+| GitHub Actions | Backend CI 於 develop 手動執行 success（見 Phase 5.7 報告 §12） |
 
 VD 測試涵蓋：8 個實驗載入（桌面、手機）；135 步逐一前進後退與跳步的狀態一致、高亮行等於資料；重設與切換情境／實驗；物件參考（兩個變數→同一物件、hover 標示、struct 各自獨立、封裝例外後狀態不變）；HTTP 與 DB 面板；相關教材連結；鍵盤（Enter／Space、← →、Home、分頁方向鍵、焦點、aria-live）；手機觸控與固定控制列（按鈕 44×44）；reduced-motion；字級（36 組合最小 12px）與對比（0 處不足）；無 JavaScript 的替代內容；無外部請求。
 
