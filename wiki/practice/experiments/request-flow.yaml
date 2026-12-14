@@ -1,0 +1,169 @@
+# Visual Debugger 實驗：MVC 請求流程（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+# 每個標了 log: 的步驟，都必須依序出現在 IIS Express 實際執行時記下的流程紀錄（reports/evidence/mvc5-flow-*.log）。
+# 紀錄沒有記下的框架內部步驟（例如路由比對、AntiForgery 篩選器）不另外做成步驟，只在說明中提到並附上測試編號。
+schema_version: 1
+id: request-flow
+chapter: CH08
+order: 5
+title: MVC 請求流程
+summary: 一個 GET 與一個 POST 請求，從瀏覽器送出到伺服器回應，依序經過 Controller、Service、DbContext 與 View。步驟與 SQL 都取自實際執行紀錄。
+articles: [M02, M04, K-routing, K-prg-redirecttoaction]
+panels: [http, locals, stack, db]
+sources: [SELF]
+notes:
+  - 目前使用者是模擬的固定 ID（demo-user-1），只用來示範授權檢查寫在哪裡，不可用於正式環境。
+  - 實體只列出這個流程用得到的欄位。
+code:
+  - {id: ctrl, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Edit", label: GuestbooksController.cs}
+  - {id: svc, src: "examples/mvc5/Guestbook.Mvc5/Services/GuestbookService.cs#Service-Find-CanModify-Update", label: GuestbookService.cs}
+evidence:
+  logs:
+    get-edit: reports/evidence/mvc5-flow-get-edit.log
+    post-edit: reports/evidence/mvc5-flow-post-edit.log
+  checks:
+    mvc5: [UT-RT-01, HT-11, HT-12, HT-13, UT-EF-07]
+scenarios:
+  - id: get-edit
+    title: GET：開啟編輯表單
+    summary: 讀取既有資料填入表單，不修改任何資料。
+    steps:
+      - at: public ActionResult Edit(int? id)
+        http: {dir: request, line: GET /Guestbooks/Edit/2}
+        log: "[瀏覽器 → 伺服器] GET /Guestbooks/Edit/2"
+        explain: 瀏覽器送出 GET 請求。預設路由 {controller}/{action}/{id} 把網址對應到 GuestbooksController 的 Edit，id 為 2。
+        evidence: [UT-RT-01]
+      - at: public ActionResult Edit(int? id)
+        call: GuestbooksController.Edit(int? id)
+        locals: {id: {t: "int?", v: "2"}}
+        log: 已選擇 Action Guestbooks.Edit（GET），Model Binding 完成：id=2
+        explain: 框架選出 GET 版本的 Edit，Model Binding 把網址中的 2 轉成參數 id。
+      - at: if (id == null)
+        explain: 有 id，不必回應 400。
+      - at: _service.Find(id.Value)
+        call: GuestbookService.Find(int id)
+        locals: {id: {t: int, v: "2"}}
+        explain: Controller 不直接查資料庫，而是交給 Service。
+      - at: return _db.Guestbooks.Find(id);
+        sql: |-
+          SELECT TOP (2) [Extent1].[Id] AS [Id], [Extent1].[Name] AS [Name], [Extent1].[Content] AS [Content],
+            [Extent1].[CreatedAt] AS [CreatedAt], [Extent1].[UpdatedAt] AS [UpdatedAt],
+            [Extent1].[OwnerId] AS [OwnerId], [Extent1].[ParentId] AS [ParentId]
+          FROM [dbo].[Guestbooks] AS [Extent1]
+          WHERE [Extent1].[Id] = @p0    -- p0 = 2
+        entities:
+          Guestbooks(Id=2): {t: Guestbooks, state: Unchanged, values: {Id: "2", OwnerId: '"demo-user-1"'}}
+        log: SELECT TOP (2)
+        explain: Find 在 context 裡找不到，於是送出 SELECT。查到的實體開始被這個 context 追蹤，狀態是 Unchanged。
+      - at: _service.Find(id.Value)
+        ret: true
+        locals: {entry: {t: Guestbooks, v: "被追蹤的實體 Guestbooks(Id=2)"}}
+        explain: Service 把實體交回 Controller。
+      - at: if (entry == null)
+        nth: 1
+        explain: 找到了，不必回應 404。
+      - at: if (!_service.CanModify(entry, SimulatedCurrentUser.UserId))
+        nth: 1
+        explain: 授權檢查：留言的 OwnerId 與目前使用者相同，可以編輯；不同時會回應 403。
+      - at: var input = new GuestbookFormViewModel { Name = entry.Name
+        locals: {input: {t: GuestbookFormViewModel, v: "{ Name = entry.Name, Content = entry.Content }"}}
+        explain: 只把表單需要的兩個欄位複製到 ViewModel，交給 View 使用。
+      - at: return View(input);
+        nth: 1
+        log: Action 回傳 ViewResult
+        explain: Action 回傳 ViewResult。這時還沒有產生 HTML，只是告訴框架「要用哪個 View、什麼資料」。
+      - at: return View(input);
+        nth: 1
+        ret: true
+        log: 結果執行完畢
+        explain: Action 結束後，框架執行結果：Razor 依 Views/Guestbooks/Edit.cshtml 產生 HTML。
+      - at: return View(input);
+        nth: 1
+        http: {dir: response, line: HTTP 200, body: [編輯表單的 HTML（Name、Content 已填入）]}
+        log: "[伺服器 → 瀏覽器] HTTP 200"
+        explain: 回應 200 與 HTML。整個 GET 流程只有 SELECT，沒有修改任何資料。
+        evidence: [HT-11]
+  - id: post-edit
+    title: POST：送出修改
+    summary: 接收表單、授權、驗證、更新，再以 302 重新導向（PRG）。
+    steps:
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        http:
+          dir: request
+          line: POST /Guestbooks/Edit/2
+          body: ["__RequestVerificationToken=…", "Name=改過的名字", "Content=改過的內容"]
+        log: "[瀏覽器 → 伺服器] POST /Guestbooks/Edit/2"
+        explain: 使用者送出表單。[ValidateAntiForgeryToken] 會先檢查表單中的 token；缺少 token 時請求在進入 Action 前就被拒絕（HT-06）。
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        call: GuestbooksController.Edit(int id, GuestbookFormViewModel input)
+        locals:
+          id: {t: int, v: "2"}
+          input: {t: GuestbookFormViewModel, v: '{ Name = "改過的名字", Content = "改過的內容" }'}
+        log: Model Binding 完成：id=2, input=GuestbookFormViewModel{Name=改過的名字, Content=改過的內容}；ModelState.IsValid=True
+        explain: 這次選中 [HttpPost] 的版本。Model Binding 由網址取得 id，由表單欄位建立 ViewModel，並完成驗證。
+      - at: _service.Find(id);
+        call: GuestbookService.Find(int id)
+        locals: {id: {t: int, v: "2"}}
+        explain: POST 也要重新查詢：上一個 GET 請求的 context 早已結束，這是新的請求、新的 Controller、新的 context。
+      - at: return _db.Guestbooks.Find(id);
+        sql: |-
+          SELECT TOP (2) [Extent1].[Id] AS [Id], [Extent1].[Name] AS [Name], [Extent1].[Content] AS [Content],
+            [Extent1].[CreatedAt] AS [CreatedAt], [Extent1].[UpdatedAt] AS [UpdatedAt],
+            [Extent1].[OwnerId] AS [OwnerId], [Extent1].[ParentId] AS [ParentId]
+          FROM [dbo].[Guestbooks] AS [Extent1]
+          WHERE [Extent1].[Id] = @p0    -- p0 = 2
+        entities:
+          Guestbooks(Id=2): {t: Guestbooks, state: Unchanged, values: {Id: "2", OwnerId: '"demo-user-1"'}}
+        log: SELECT TOP (2)
+        explain: 查出要修改的那一列，實體狀態為 Unchanged。
+      - at: _service.Find(id);
+        ret: true
+        locals: {entry: {t: Guestbooks, v: "被追蹤的實體 Guestbooks(Id=2)"}}
+        explain: 回到 Controller。
+      - at: if (!_service.CanModify(entry, SimulatedCurrentUser.UserId))
+        nth: 2
+        explain: POST 也必須再做一次授權檢查：只檢查 GET 的話，任何人都能直接送出 POST。
+      - at: if (!ModelState.IsValid)
+        explain: 驗證通過（Model Binding 時已經檢查過 [Required] 與 [StringLength]）。
+      - at: _service.Update(entry, input);
+        call: GuestbookService.Update(Guestbooks entry, GuestbookFormViewModel input)
+        locals:
+          entry: {t: Guestbooks, v: "被追蹤的實體 Guestbooks(Id=2)"}
+          input: {t: GuestbookFormViewModel, v: '{ Name = "改過的名字", Content = "改過的內容" }'}
+        explain: 把更新的工作交給 Service。
+      - at: entry.Name = input.Name;
+        entities:
+          Guestbooks(Id=2): {state: Unchanged, values: {Name: '"改過的名字"'}}
+        explain: 只改記憶體中的物件。EF6 在下次偵測變更（DetectChanges）之前，狀態記錄仍是 Unchanged。
+      - at: entry.Content = input.Content;
+        entities:
+          Guestbooks(Id=2): {state: Unchanged, values: {Content: '"改過的內容"'}}
+        explain: 一樣只在記憶體中。
+      - at: entry.UpdatedAt = DateTime.Now;
+        entities:
+          Guestbooks(Id=2): {state: Unchanged, values: {UpdatedAt: 執行當下的時間}}
+        explain: 修改時間由伺服器決定。OwnerId、CreatedAt 不從表單來，也不會被改到。
+      - at: _db.SaveChanges();
+        entities:
+          Guestbooks(Id=2): {state: Modified, modified: [Name, Content, UpdatedAt]}
+        sql: |-
+          UPDATE [dbo].[Guestbooks]
+          SET [Name] = @0, [Content] = @1, [UpdatedAt] = @2
+          WHERE ([Id] = @3)    -- @0 = 改過的名字、@1 = 改過的內容、@3 = 2
+        log: SET [Name] = @0, [Content] = @1, [UpdatedAt] = @2
+        explain: SaveChanges 先比對快照，發現三個欄位改變（Modified），在交易中送出只含這三個欄位的 UPDATE。
+        evidence: [HT-13, UT-EF-07]
+      - at: _db.SaveChanges();
+        entities:
+          Guestbooks(Id=2): {state: Unchanged, modified: []}
+        log: Committed transaction
+        explain: 交易提交後，實體回到 Unchanged：記憶體與資料庫一致了。
+      - at: return RedirectToAction("Index");
+        ret: true
+        log: Action 回傳 RedirectToRouteResult
+        explain: 不直接回傳頁面，而是回傳「重新導向」的結果。RedirectToAction 不會執行 Index，只會產生 302 回應。
+      - at: return RedirectToAction("Index");
+        ret: true
+        http: {dir: response, line: HTTP 302, headers: ["Location: /"]}
+        log: "[伺服器 → 瀏覽器] HTTP 302，Location: /"
+        explain: 回應 302。瀏覽器接著會自己對 / 送出 GET：這就是 Post／Redirect／Get（PRG），重新整理時不會重送表單。
+        evidence: [HT-12]

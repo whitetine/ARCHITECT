@@ -190,3 +190,10 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 檔案：wiki/chapters.yaml、scripts/{wikilib,build,validate,site_browser_test}.py、tests/test_phase5_chapters.py、tests/fixtures/chapter2/、backend/（Models、Data、Migrations、LocalDB 測試、dotnet-tools.json）、database/、.github/workflows/backend-ci.yml、reports/{phase5.0-progress,phase5.0-report,phase5.1c-schema-proposal,database-erd,database-data-dictionary,azure-firewall-review,chapter-authoring-guide,v2-roadmap}.md、AGENTS.md、README.md、decisions.md（P50-D1～D6、P51C-D1～D14）
 - 驗證：unittest 139 OK；validate PASS 0/0；site_browser_test 25/25；dotnet test 34/34（含 LocalDB 10 項）；GitHub Actions Backend CI 成功（LocalDB 10 項略過）；docs/ 無差異。Azure：只執行唯讀 CLI 與 SELECT 查詢，沒有任何變更。
 - 待辦（需使用者核准）：會員方案、套用 0001／0002 到 Azure SQL、防火牆選項 A、自動暫停延遲、CH08 章名。不合併 main、不更新 GitHub Pages、不開始六大功能。
+
+## [2026-12-14] build | Phase 5.5 Visual Debugger
+- 任務：實作資料驅動的 Visual Debugger 與第一批 8 個實驗（類別與物件、物件參考、封裝、多型、MVC 請求流程、Model Binding、EF6 變更追蹤、CRUD 與 PRG）。
+- 來源：自撰範例（SELF）；程式碼取自 examples/ 的 #region；執行結果取自 reports/evidence（expected-output、IIS Express 流程紀錄、KV／UT／HT／BT）。
+- 檔案：wiki/practice/experiments/*.yaml（新增，唯一來源）、scripts/experiments.py、scripts/debugger_pages.py、templates/assets/debugger.js、style.css §16、build.py（lab.html、lab/<id>.html、文章「互動實驗」）、validate.py（EXP_*）；移除 wiki/practice/labs.yaml（規劃清單改由實驗資料取代，規格移到 reports/visual-debugger-spec.md）；新增 examples/oop/Architect.Oop/O03/EncapsulationDemo.cs。
+- 驗證：verify_examples.py oop PASS；experiments.py 8/8 verified；unittest 162 OK；validate PASS（0/0）；site_browser_test 23/23（--no-shots）；feature_browser_test VD-01～14 PASS；backend dotnet test 34/34。
+- 待辦：Phase 5.7 Knowledge Graph；main 與 GitHub Pages 未更新。

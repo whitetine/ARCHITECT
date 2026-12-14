@@ -25,6 +25,7 @@ namespace Architect.Oop
             Section("O02 類別與物件（wiki:O02-guestbooks）", O02.Program.Main);
             Section("O02 值型別與參考型別（wiki:O02-value-reference）", O02.Types.Program.Main);
             Section("K-constructor 建構順序（wiki:K-constructor-order）", O02.Ctor.Program.Main);
+            Section("O03 封裝（wiki:O03-encapsulation-demo）", O03.Demo.Program.Main);
             Section("O04 抽象類別與多型（wiki:O04-formatters）", O04.Program.Main);
             Section("O04 override 與 new（wiki:O04-override-new）", O04.Hiding.Program.Main);
             Section("O04 多載與覆寫（wiki:O04-overload-override）", O04.Overloads.Program.Main);

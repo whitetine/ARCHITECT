@@ -44,6 +44,7 @@
     <Compile Include="O02\ExerciseAnswers.cs" />
     <Compile Include="O03\Guestbooks.cs" />
     <Compile Include="O03\IGuestbookStore.cs" />
+    <Compile Include="O03\EncapsulationDemo.cs" />
     <Compile Include="O03\ExerciseAnswers.cs" />
     <Compile Include="O04\Formatters.cs" />
     <Compile Include="O04\OverrideVsNew.cs" />

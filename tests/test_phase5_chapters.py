@@ -30,8 +30,9 @@ def copy_repo(dest: Path) -> Path:
     for d in ("wiki", "sources", "templates", "examples"):
         shutil.copytree(REPO / d, root / d, ignore=IGNORE)
     (root / "reports" / "evidence").mkdir(parents=True)
-    for f in (REPO / "reports" / "evidence").glob("*-latest.json"):
-        shutil.copyfile(f, root / "reports" / "evidence" / f.name)
+    for pattern in ("*-latest.json", "*-latest.log", "mvc5-flow-*.log"):
+        for f in (REPO / "reports" / "evidence").glob(pattern):
+            shutil.copyfile(f, root / "reports" / "evidence" / f.name)
     shutil.copyfile(REPO / ".gitignore", root / ".gitignore")
     return root
 

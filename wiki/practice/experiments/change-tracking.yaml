@@ -1,0 +1,74 @@
+# Visual Debugger 實驗：EF6 變更追蹤（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+# 程式碼由 Guestbook.Tests 實際執行（UT-EF-13），以 DbCommandInterceptor 記錄送出的 SQL。
+# 證據只保存了部分 SQL 文字（UPDATE 全文、SELECT 含 TOP (10)）；其餘命令只標示種類，不補寫內容。
+schema_version: 1
+id: change-tracking
+chapter: CH08
+order: 7
+title: EF6 變更追蹤
+summary: 查詢、修改、新增，最後一次 SaveChanges。看 DbContext 什麼時候真的送出 SQL，實體在 Unchanged、Modified、Added 之間如何變化。
+articles: [D01, K-dbcontext-change-tracking]
+panels: [locals, db]
+sources: [SELF]
+notes:
+  - 測試資料：主留言「小明／原本的內容」與它的一則回覆（UT-EF-13 建立）。Walkthrough 收到的 id 是這則主留言的 Id。
+  - 這個實體類別的屬性沒有宣告為 virtual，EF6 以快照比對偵測變更（DetectChanges）。
+code:
+  - {id: main, src: "examples/mvc5/Guestbook.Tests/D01Samples.cs#D01-walkthrough", label: D01Samples.cs}
+evidence:
+  checks:
+    mvc5: [UT-EF-13, UT-EF-04, UT-EF-05, UT-EF-07, UT-EF-03]
+scenarios:
+  - id: main
+    title: 從查詢到 SaveChanges
+    steps:
+      - at: public static void Walkthrough(int id)
+        call: D01Samples.Walkthrough(int id)
+        locals: {id: {t: int, v: "主留言「小明」的 Id"}}
+        explain: 測試先在資料庫放入一則主留言與一則回覆，再以主留言的 Id 呼叫這個方法。
+      - at: using (var db = new GuestbookContext())
+        locals: {db: {t: GuestbookContext, v: "新的 context，尚未追蹤任何實體"}}
+        explain: 建立 DbContext。它負責連線、查詢與追蹤實體；using 結束時會釋放。
+      - at: .OrderByDescending(g => g.CreatedAt);
+        locals: {query: {t: "IQueryable<Guestbooks>", v: "查詢的描述（尚未執行）"}}
+        explain: Where 與 OrderByDescending 只是組出查詢的描述，還沒有送出任何 SQL（延遲執行）。
+        evidence: [UT-EF-04]
+      - at: query.Take(10).ToList();
+        sql: "SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"
+        entities:
+          小明: {t: Guestbooks, state: Unchanged, values: {Name: '"小明"', Content: '"原本的內容"'}}
+        locals: {list: {t: "List<Guestbooks>", v: "1 筆：小明"}}
+        explain: ToList 需要真正的資料，這時才送出 SELECT。查到的實體開始被追蹤，狀態是 Unchanged。回覆不是主留言，所以不在結果中。
+      - at: Guestbooks entry = db.Guestbooks.Find(id);
+        locals: {entry: {t: Guestbooks, v: "context 已追蹤的「小明」"}}
+        explain: Find 先在 context 已追蹤的實體裡找。「小明」剛才已經載入，所以這次沒有送出任何 SQL。
+        evidence: [UT-EF-05]
+      - at: entry.Content = "修改後的內容";
+        entities:
+          小明: {state: Unchanged, values: {Content: '"修改後的內容"'}}
+        explain: 只改了記憶體中的物件。EF6 要到下一次偵測變更（DetectChanges）時才會發現，所以狀態記錄仍是 Unchanged，資料庫也還沒變。
+      - at: entry.UpdatedAt = DateTime.Now;
+        entities:
+          小明: {state: Unchanged, values: {UpdatedAt: 執行當下的時間}}
+        explain: 第二個修改，一樣只在記憶體中。
+      - at: var added = new Guestbooks
+        locals: {added: {t: Guestbooks, v: "新物件：小華／新留言（context 還不知道它）"}}
+        explain: 用 new 建立的物件與 context 無關，不會被追蹤。
+      - at: db.Guestbooks.Add(added);
+        entities:
+          小明: {state: Modified, modified: [Content, UpdatedAt]}
+          小華: {t: Guestbooks, state: Added, values: {Id: "0（尚未產生）", Name: '"小華"', Content: '"新留言"'}}
+        explain: Add 讓新物件進入 Added 狀態，仍未寫入資料庫。EF6 的 Add 也會先呼叫 DetectChanges，所以「小明」的兩個修改在這時被偵測到，變成 Modified。
+        evidence: [UT-EF-03]
+      - at: db.SaveChanges();
+        sql:
+          - |-
+            UPDATE [dbo].[Guestbooks]
+            SET [Content] = @0, [UpdatedAt] = @1
+            WHERE ([Id] = @2)
+          - "INSERT …（證據記錄了一次 INSERT，未保存完整 SQL 文字）"
+        entities:
+          小明: {state: Unchanged, modified: []}
+          小華: {state: Unchanged, values: {Id: 資料庫產生的值}}
+        explain: SaveChanges 一次送出 UPDATE 與 INSERT。UPDATE 只包含真正改變的 Content 與 UpdatedAt。完成後兩個實體都回到 Unchanged，新留言的 Id 已由資料庫填回。整個方法只送出 SELECT、UPDATE、INSERT 各一次。
+        evidence: [UT-EF-13, UT-EF-07]

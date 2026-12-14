@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>CRUD 與 PRG｜Visual Debugger｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="新增一則留言：POST 寫入資料後回應 302，瀏覽器再以 GET 取得列表。看兩個請求各自擁有的 Controller 與 DbContext，以及重新整理為什麼不會重複新增。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<script src="../assets/debugger.js" defer></script>
+</head>
+<body class="page-debugger">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html">知識庫</a>
+    <a href="../lab.html" aria-current="page">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="sidenav drawer-only" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access" open><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons" open><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice" open><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<main id="main" tabindex="-1" class="vd-page">
+<header class="page-head vd-head"><div class="container">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../lab.html">互動實驗</a></li><li><span aria-current="page">CRUD 與 PRG</span></li></ol></nav>
+<p class="vd-kicker">Visual Debugger</p>
+<h1>CRUD 與 PRG</h1>
+<p class="lede">新增一則留言：POST 寫入資料後回應 302，瀏覽器再以 GET 取得列表。看兩個請求各自擁有的 Controller 與 DbContext，以及重新整理為什麼不會重複新增。</p>
+<p class="sim-note"><strong>教學模擬</strong><span>瀏覽器只依序顯示預先定義的步驟，不會編譯或執行 C#，也不是真正的除錯器。</span></p>
+<div class="vd-status"><span class="vd-verified" ><span aria-hidden="true">✔</span>已驗證</span><span>程式碼取自已建置的範例專案，步驟中的輸出、SQL 與 HTTP 結果都與實際執行紀錄一致。</span></div><details class="vd-checks"><summary>驗證細節（10 項）</summary><ul><li><span class="vd-check-kind">建置</span><span>✔ examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create：範例專案已建置並測試，檔案雜湊與證據相同</span></li><li><span class="vd-check-kind">建置</span><span>✔ examples/mvc5/Guestbook.Mvc5/Services/GuestbookService.cs#Service-Create：範例專案已建置並測試，檔案雜湊與證據相同</span></li><li><span class="vd-check-kind">建置</span><span>✔ examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Index：範例專案已建置並測試，檔案雜湊與證據相同</span></li><li><span class="vd-check-kind">測試</span><span>✔ HT-03（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ HT-04（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ HT-05（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ BT-06（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ BT-07（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-SVC-01（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-03（mvc5）PASS</span></li></ul></details>
+<p class="vd-related">相關教材：<a href="../lessons/P01.html">留言板實作</a>、<a href="../lessons/M04.html">Controller 深入</a>、<a href="../lessons/K-prg-redirecttoaction.html">RedirectToAction 與 PRG</a>、<a href="../lessons/K-dbcontext-change-tracking.html">DbContext 與變更追蹤</a></p>
+</div></header>
+<div class="container vd" id="vd" data-experiment="crud-prg">
+
+<div class="vd-toolbar" role="toolbar" aria-label="執行控制" aria-controls="vd" data-requires-js><button type="button" class="vd-btn" data-act="reset" aria-label="重設到第 1 步" title="重設（Home）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6" /><path d="M5.5 15a7 7 0 1 0 1.2-7.3L4 10" /></svg><span>重設</span></button><button type="button" class="vd-btn" data-act="back" aria-label="上一步" title="上一步（←）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7" /></svg><span>上一步</span></button><button type="button" class="vd-btn vd-play" data-act="play" aria-pressed="false" aria-label="自動播放" title="自動播放／暫停"><span class="vd-play-on"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z" /></svg><span>播放</span></span><span class="vd-play-off"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14" /></svg><span>暫停</span></span></button><button type="button" class="vd-btn vd-next" data-act="next" aria-label="下一步" title="下一步（→）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg><span>下一步</span></button><label class="vd-progress"><span class="visually-hidden">跳到第幾步</span><input type="range" min="1" max="1" value="1" data-act="seek"></label><output class="vd-count" data-count aria-hidden="true"></output></div>
+<div class="vd-grid">
+<section class="vd-source" aria-label="程式碼"><div class="vd-tabs" role="tablist" aria-label="程式碼檔案"><button type="button" role="tab" id="vd-tab-create" aria-controls="vd-code-create" aria-selected="true" tabindex="0" data-code="create">GuestbooksController.cs（Create）</button><button type="button" role="tab" id="vd-tab-svc" aria-controls="vd-code-svc" aria-selected="false" tabindex="-1" data-code="svc">GuestbookService.cs</button><button type="button" role="tab" id="vd-tab-index" aria-controls="vd-code-index" aria-selected="false" tabindex="-1" data-code="index">GuestbooksController.cs（Index）</button></div><figure class="code has-lines vd-code" id="vd-code-create" data-code="create" role="tabpanel" aria-labelledby="vd-tab-create"><figcaption class="vd-code-head"><span class="code-lang">C#</span><span class="code-file">GuestbooksController.cs（Create）</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span></figcaption><pre tabindex="0" aria-label="GuestbooksController.cs（Create） 原始碼"><code class="language-csharp"><span class="line" data-line="1"><span class="tok-comment">// GET /Guestbooks/Create：顯示空白表單</span></span><span class="line" data-line="2"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Create</span>()</span><span class="line" data-line="3">{</span><span class="line" data-line="4">    <span class="tok-keyword">return</span> <span class="tok-type">View</span>(<span class="tok-keyword">new</span> <span class="tok-type">GuestbookFormViewModel</span>());</span><span class="line" data-line="5">}</span><span class="line" data-line="6"></span><span class="line" data-line="7"><span class="tok-comment">// POST /Guestbooks/Create：接收表單</span></span><span class="line" data-line="8">[<span class="tok-attr">HttpPost</span>]</span><span class="line" data-line="9">[<span class="tok-attr">ValidateAntiForgeryToken</span>]</span><span class="line" data-line="10"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Create</span>(<span class="tok-type">GuestbookFormViewModel</span> input)</span><span class="line" data-line="11">{</span><span class="line" data-line="12">    <span class="tok-keyword">if</span> (!<span class="tok-type">ModelState</span>.<span class="tok-type">IsValid</span>)</span><span class="line" data-line="13">    {</span><span class="line" data-line="14">        <span class="tok-keyword">return</span> <span class="tok-type">View</span>(input);                       <span class="tok-comment">// 帶著使用者輸入與錯誤訊息，重新顯示表單</span></span><span class="line" data-line="15">    }</span><span class="line" data-line="16">    _service.<span class="tok-type">Create</span>(input, <span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>);</span><span class="line" data-line="17">    <span class="tok-keyword">return</span> <span class="tok-type">RedirectToAction</span>(<span class="tok-string">"Index"</span>);             <span class="tok-comment">// PRG</span></span><span class="line" data-line="18">}</span></code></pre><p class="vd-code-src">範例檔 <code>examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create</code></p></figure><figure class="code has-lines vd-code" id="vd-code-svc" data-code="svc" role="tabpanel" aria-labelledby="vd-tab-svc" hidden><figcaption class="vd-code-head"><span class="code-lang">C#</span><span class="code-file">GuestbookService.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span></figcaption><pre tabindex="0" aria-label="GuestbookService.cs 原始碼"><code class="language-csharp"><span class="line" data-line="1"><span class="tok-keyword">public</span> <span class="tok-keyword">int</span> <span class="tok-type">Create</span>(<span class="tok-type">GuestbookFormViewModel</span> input, <span class="tok-keyword">string</span> currentUserId)</span><span class="line" data-line="2">{</span><span class="line" data-line="3">    <span class="tok-keyword">var</span> entity = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span></span><span class="line" data-line="4">    {</span><span class="line" data-line="5">        <span class="tok-type">Name</span> = input.<span class="tok-type">Name</span>,              <span class="tok-comment">// 只從 ViewModel 複製允許的欄位</span></span><span class="line" data-line="6">        <span class="tok-type">Content</span> = input.<span class="tok-type">Content</span>,</span><span class="line" data-line="7">        <span class="tok-type">CreatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>,       <span class="tok-comment">// 由伺服器決定，不由表單提供</span></span><span class="line" data-line="8">        <span class="tok-type">OwnerId</span> = currentUserId</span><span class="line" data-line="9">    };</span><span class="line" data-line="10">    _db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Add</span>(entity);         <span class="tok-comment">// 狀態：Added（還沒寫入資料庫）</span></span><span class="line" data-line="11">    _db.<span class="tok-type">SaveChanges</span>();                  <span class="tok-comment">// 這時才送出 INSERT [MS11]</span></span><span class="line" data-line="12">    <span class="tok-keyword">return</span> entity.<span class="tok-type">Id</span>;                   <span class="tok-comment">// SaveChanges 後，資料庫產生的 Id 已填回物件</span></span><span class="line" data-line="13">}</span></code></pre><p class="vd-code-src">範例檔 <code>examples/mvc5/Guestbook.Mvc5/Services/GuestbookService.cs#Service-Create</code></p></figure><figure class="code has-lines vd-code" id="vd-code-index" data-code="index" role="tabpanel" aria-labelledby="vd-tab-index" hidden><figcaption class="vd-code-head"><span class="code-lang">C#</span><span class="code-file">GuestbooksController.cs（Index）</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span></figcaption><pre tabindex="0" aria-label="GuestbooksController.cs（Index） 原始碼"><code class="language-csharp"><span class="line" data-line="1"><span class="tok-comment">// GET /Guestbooks 或 /：列出主留言與回覆</span></span><span class="line" data-line="2"><span class="tok-keyword">public</span> <span class="tok-type">ActionResult</span> <span class="tok-type">Index</span>()</span><span class="line" data-line="3">{</span><span class="line" data-line="4">    <span class="tok-keyword">var</span> model = _service.<span class="tok-type">ListForUser</span>(<span class="tok-type">SimulatedCurrentUser</span>.<span class="tok-type">UserId</span>);</span><span class="line" data-line="5">    <span class="tok-keyword">return</span> <span class="tok-type">View</span>(model);                       <span class="tok-comment">// 找 Views/Guestbooks/Index.cshtml</span></span><span class="line" data-line="6">}</span></code></pre><p class="vd-code-src">範例檔 <code>examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Index</code></p></figure></section>
+<div class="vd-side">
+<section class="vd-explain" aria-labelledby="vd-step-label" data-requires-js><p class="vd-step-label" id="vd-step-label"></p><p class="vd-step-text" data-step-text></p><p class="vd-step-note" data-step-note hidden></p><p class="vd-step-changes" data-step-changes></p><p class="vd-step-evidence" data-step-evidence hidden></p></section>
+<div class="vd-panels" data-requires-js><section class="vd-panel" data-panel="http" aria-labelledby="vd-p-http"><h2 class="vd-panel-title" id="vd-p-http">HTTP 請求與回應</h2><div class="vd-panel-body" data-panel-body></div></section><section class="vd-panel" data-panel="locals" aria-labelledby="vd-p-locals"><h2 class="vd-panel-title" id="vd-p-locals">區域變數</h2><div class="vd-panel-body" data-panel-body></div></section><section class="vd-panel" data-panel="stack" aria-labelledby="vd-p-stack"><h2 class="vd-panel-title" id="vd-p-stack">呼叫堆疊</h2><div class="vd-panel-body" data-panel-body></div></section><section class="vd-panel" data-panel="db" aria-labelledby="vd-p-db"><h2 class="vd-panel-title" id="vd-p-db">資料庫與 Entity 狀態</h2><div class="vd-panel-body" data-panel-body></div></section></div>
+</div>
+</div>
+<details class="vd-transcript" id="vd-transcript" open data-transcript><summary>文字版：全部步驟</summary><ol><li>第一個請求：送出新增表單。框架為這個請求建立一個新的 GuestbooksController，它的建構式也建立一個新的 GuestbookContext。</li><li>Model Binding 只繫結 Name 與 Content；多送的欄位被忽略（細節見「Model Binding」實驗）。</li><li>驗證通過。</li><li>Controller 呼叫 Service，並傳入伺服器端的目前使用者。</li><li>由 ViewModel 複製允許的欄位；CreatedAt 與 OwnerId 由伺服器決定。</li><li>Add 只改變追蹤狀態（Added），資料庫裡還沒有這筆資料。</li><li>SaveChanges 送出 INSERT。完成後資料庫產生的 Id（實測為 4，不是表單送來的 999）填回物件，狀態變成 Unchanged。</li><li>Service 傳回新留言的 Id。</li><li>Controller 回應 302 與 Location：/。第一個請求到此結束，它的 Controller 與 DbContext 也一起結束。</li><li>第二個請求：瀏覽器收到 302 後，自己對 / 送出 GET。這是全新的請求，有新的 Controller 與新的 DbContext，原本追蹤的實體已不存在。</li><li>Index 透過 Service 查詢列表。</li><li>回應 200 與列表頁面，新留言出現在列表中。</li><li>使用者按下重新整理：瀏覽器重送的是最後一個請求，也就是 GET /，不會再送一次 POST，也就不會重複新增。若 POST 後直接回傳 200 頁面，重新整理就會重送 POST。</li></ol></details>
+<aside class="vd-notes" aria-labelledby="vd-notes-title"><h2 id="vd-notes-title">簡化與限制</h2><ul><li>目前使用者是模擬的固定 ID（demo-user-1），不可用於正式環境。</li></ul></aside>
+<p class="visually-hidden" role="status" aria-live="polite" data-live></p>
+<script type="application/json" id="vd-data">{"id":"crud-prg","panels":["http","locals","stack","db"],"code":[{"id":"create","label":"GuestbooksController.cs（Create）","lines":18},{"id":"svc","label":"GuestbookService.cs","lines":13},{"id":"index","label":"GuestbooksController.cs（Index）","lines":6}],"scenarios":[{"id":"create","title":"新增、重新導向、重新整理","summary":"","steps":[{"n":1,"code":"create","line":10,"explain":"第一個請求：送出新增表單。框架為這個請求建立一個新的 GuestbooksController，它的建構式也建立一個新的 GuestbookContext。","note":"","evidence":[],"log":"","changes":["瀏覽器送出請求"],"frames":[],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":2,"code":"create","line":10,"explain":"Model Binding 只繫結 Name 與 Content；多送的欄位被忽略（細節見「Model Binding」實驗）。","note":"","evidence":[],"log":"","changes":["呼叫 GuestbooksController.Create(GuestbookFormViewModel input)","變數 input 改變"],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":3,"code":"create","line":12,"explain":"驗證通過。","note":"","evidence":[],"log":"","changes":[],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":4,"code":"svc","line":1,"explain":"Controller 呼叫 Service，並傳入伺服器端的目前使用者。","note":"","evidence":[],"log":"","changes":["呼叫 GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","變數 input 改變","變數 currentUserId 改變"],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]},{"name":"GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }","changed":true},{"name":"currentUserId","type":"string","value":"\"demo-user-1\"","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":5,"code":"svc","line":3,"explain":"由 ViewModel 複製允許的欄位；CreatedAt 與 OwnerId 由伺服器決定。","note":"","evidence":[],"log":"","changes":["變數 entity 改變"],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]},{"name":"GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"},{"name":"currentUserId","type":"string","value":"\"demo-user-1\""},{"name":"entity","type":"Guestbooks","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\", CreatedAt = 現在, OwnerId = \"demo-user-1\" }","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":6,"code":"svc","line":10,"explain":"Add 只改變追蹤狀態（Added），資料庫裡還沒有這筆資料。","note":"","evidence":["UT-EF-03"],"log":"","changes":["測試者的留言 的狀態為 Added"],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]},{"name":"GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"},{"name":"currentUserId","type":"string","value":"\"demo-user-1\""},{"name":"entity","type":"Guestbooks","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\", CreatedAt = 現在, OwnerId = \"demo-user-1\" }"}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":[],"entities":[{"key":"測試者的留言","type":"Guestbooks","values":{"Id":"0（尚未產生）","OwnerId":"\"demo-user-1\""},"modified":[],"state":"Added","changed_now":true}],"rows":null,"modelstate":null},{"n":7,"code":"svc","line":11,"explain":"SaveChanges 送出 INSERT。完成後資料庫產生的 Id（實測為 4，不是表單送來的 999）填回物件，狀態變成 Unchanged。","note":"","evidence":["HT-04","UT-SVC-01"],"log":"","changes":["送出 SQL","測試者的留言 的狀態為 Unchanged"],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]},{"name":"GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"},{"name":"currentUserId","type":"string","value":"\"demo-user-1\""},{"name":"entity","type":"Guestbooks","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\", CreatedAt = 現在, OwnerId = \"demo-user-1\" }"}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[{"key":"測試者的留言","type":"Guestbooks","values":{"Id":"4","OwnerId":"\"demo-user-1\""},"modified":[],"state":"Unchanged","changed_now":true}],"rows":null,"modelstate":null},{"n":8,"code":"svc","line":12,"explain":"Service 傳回新留言的 Id。","note":"","evidence":[],"log":"","changes":[],"frames":[{"name":"GuestbooksController.Create(GuestbookFormViewModel input)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"}]},{"name":"GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)","locals":[{"name":"input","type":"GuestbookFormViewModel","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\" }"},{"name":"currentUserId","type":"string","value":"\"demo-user-1\""},{"name":"entity","type":"Guestbooks","value":"{ Name = \"測試者\", Content = \"第一則 HTTP 測試留言\", CreatedAt = 現在, OwnerId = \"demo-user-1\" }"}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[{"key":"測試者的留言","type":"Guestbooks","values":{"Id":"4","OwnerId":"\"demo-user-1\""},"modified":[],"state":"Unchanged","changed_now":false}],"rows":null,"modelstate":null},{"n":9,"code":"create","line":17,"explain":"Controller 回應 302 與 Location：/。第一個請求到此結束，它的 Controller 與 DbContext 也一起結束。","note":"","evidence":["HT-03"],"log":"","changes":["GuestbookService.Create(GuestbookFormViewModel input, string currentUserId) 返回","GuestbooksController.Create(GuestbookFormViewModel input) 返回","伺服器送出回應"],"frames":[],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]},{"dir":"response","line":"HTTP 302","headers":["Location: /"],"body":[]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[{"key":"測試者的留言","type":"Guestbooks","values":{"Id":"4","OwnerId":"\"demo-user-1\""},"modified":[],"state":"Unchanged","changed_now":false}],"rows":null,"modelstate":null},{"n":10,"code":"index","line":2,"explain":"第二個請求：瀏覽器收到 302 後，自己對 / 送出 GET。這是全新的請求，有新的 Controller 與新的 DbContext，原本追蹤的實體已不存在。","note":"","evidence":[],"log":"","changes":["瀏覽器送出請求","測試者的留言 不再被追蹤"],"frames":[],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]},{"dir":"response","line":"HTTP 302","headers":["Location: /"],"body":[]},{"dir":"request","line":"GET /","headers":[],"body":[]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[],"rows":null,"modelstate":null},{"n":11,"code":"index","line":4,"explain":"Index 透過 Service 查詢列表。","note":"","evidence":[],"log":"","changes":["呼叫 GuestbooksController.Index()","變數 model 改變"],"frames":[{"name":"GuestbooksController.Index()","locals":[{"name":"model","type":"List<GuestbookListItemViewModel>","value":"主留言清單（含剛新增的留言）","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]},{"dir":"response","line":"HTTP 302","headers":["Location: /"],"body":[]},{"dir":"request","line":"GET /","headers":[],"body":[]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[],"rows":null,"modelstate":null},{"n":12,"code":"index","line":5,"explain":"回應 200 與列表頁面，新留言出現在列表中。","note":"","evidence":["HT-05"],"log":"","changes":["GuestbooksController.Index() 返回","伺服器送出回應"],"frames":[],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]},{"dir":"response","line":"HTTP 302","headers":["Location: /"],"body":[]},{"dir":"request","line":"GET /","headers":[],"body":[]},{"dir":"response","line":"HTTP 200","headers":[],"body":["列表的 HTML，含「第一則 HTTP 測試留言」"]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[],"rows":null,"modelstate":null},{"n":13,"code":"index","line":2,"explain":"使用者按下重新整理：瀏覽器重送的是最後一個請求，也就是 GET /，不會再送一次 POST，也就不會重複新增。若 POST 後直接回傳 200 頁面，重新整理就會重送 POST。","note":"","evidence":["BT-06","BT-07"],"log":"","changes":["瀏覽器送出請求"],"frames":[],"statics":[],"objects":[],"console":[],"http":[{"dir":"request","line":"POST /Guestbooks/Create?userId=demo-user-2","headers":[],"body":["__RequestVerificationToken=…","Name=測試者","Content=第一則 HTTP 測試留言","OwnerId=demo-user-2","CreatedAt=2000-01-01","Id=999"]},{"dir":"response","line":"HTTP 302","headers":["Location: /"],"body":[]},{"dir":"request","line":"GET /","headers":[],"body":[]},{"dir":"response","line":"HTTP 200","headers":[],"body":["列表的 HTML，含「第一則 HTTP 測試留言」"]},{"dir":"request","line":"GET /","headers":[],"body":[]}],"sql":["INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"],"entities":[],"rows":null,"modelstate":null}]}]}</script>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

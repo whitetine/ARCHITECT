@@ -1,0 +1,81 @@
+# Visual Debugger 實驗：CRUD 與 PRG（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+# 請求、狀態碼與結果取自 HT-03、HT-04、HT-05（IIS Express 實測）、BT-06、BT-07（Chromium 實測）與 UT-SVC-01、UT-EF-03。
+schema_version: 1
+id: crud-prg
+chapter: CH08
+order: 8
+title: CRUD 與 PRG
+summary: 新增一則留言：POST 寫入資料後回應 302，瀏覽器再以 GET 取得列表。看兩個請求各自擁有的 Controller 與 DbContext，以及重新整理為什麼不會重複新增。
+articles: [P01, M04, K-prg-redirecttoaction, K-dbcontext-change-tracking]
+panels: [http, locals, stack, db]
+sources: [SELF]
+notes:
+  - 目前使用者是模擬的固定 ID（demo-user-1），不可用於正式環境。
+code:
+  - {id: create, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create", label: GuestbooksController.cs（Create）}
+  - {id: svc, src: "examples/mvc5/Guestbook.Mvc5/Services/GuestbookService.cs#Service-Create", label: GuestbookService.cs}
+  - {id: index, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Index", label: GuestbooksController.cs（Index）}
+evidence:
+  checks:
+    mvc5: [HT-03, HT-04, HT-05, BT-06, BT-07, UT-SVC-01, UT-EF-03]
+scenarios:
+  - id: create
+    title: 新增、重新導向、重新整理
+    steps:
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        http:
+          dir: request
+          line: POST /Guestbooks/Create?userId=demo-user-2
+          body: ["__RequestVerificationToken=…", "Name=測試者", "Content=第一則 HTTP 測試留言", "OwnerId=demo-user-2", "CreatedAt=2000-01-01", "Id=999"]
+        explain: 第一個請求：送出新增表單。框架為這個請求建立一個新的 GuestbooksController，它的建構式也建立一個新的 GuestbookContext。
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        call: GuestbooksController.Create(GuestbookFormViewModel input)
+        locals: {input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}}
+        explain: Model Binding 只繫結 Name 與 Content；多送的欄位被忽略（細節見「Model Binding」實驗）。
+      - at: if (!ModelState.IsValid)
+        explain: 驗證通過。
+      - at: public int Create(GuestbookFormViewModel input, string currentUserId)
+        call: GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)
+        locals:
+          input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}
+          currentUserId: {t: string, v: '"demo-user-1"'}
+        explain: Controller 呼叫 Service，並傳入伺服器端的目前使用者。
+      - at: var entity = new Guestbooks
+        locals: {entity: {t: Guestbooks, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言", CreatedAt = 現在, OwnerId = "demo-user-1" }'}}
+        explain: 由 ViewModel 複製允許的欄位；CreatedAt 與 OwnerId 由伺服器決定。
+      - at: _db.Guestbooks.Add(entity);
+        entities:
+          測試者的留言: {t: Guestbooks, state: Added, values: {Id: "0（尚未產生）", OwnerId: '"demo-user-1"'}}
+        explain: Add 只改變追蹤狀態（Added），資料庫裡還沒有這筆資料。
+        evidence: [UT-EF-03]
+      - at: _db.SaveChanges();
+        sql: "INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"
+        entities:
+          測試者的留言: {state: Unchanged, values: {Id: "4"}}
+        explain: SaveChanges 送出 INSERT。完成後資料庫產生的 Id（實測為 4，不是表單送來的 999）填回物件，狀態變成 Unchanged。
+        evidence: [HT-04, UT-SVC-01]
+      - at: return entity.Id;
+        explain: Service 傳回新留言的 Id。
+      - at: return RedirectToAction("Index");
+        ret: 2
+        http: {dir: response, line: HTTP 302, headers: ["Location: /"]}
+        explain: Controller 回應 302 與 Location：/。第一個請求到此結束，它的 Controller 與 DbContext 也一起結束。
+        evidence: [HT-03]
+      - at: public ActionResult Index()
+        http: {dir: request, line: GET /}
+        entities:
+          測試者的留言: null
+        explain: 第二個請求：瀏覽器收到 302 後，自己對 / 送出 GET。這是全新的請求，有新的 Controller 與新的 DbContext，原本追蹤的實體已不存在。
+      - at: var model = _service.ListForUser(SimulatedCurrentUser.UserId);
+        call: GuestbooksController.Index()
+        locals: {model: {t: "List<GuestbookListItemViewModel>", v: "主留言清單（含剛新增的留言）"}}
+        explain: Index 透過 Service 查詢列表。
+      - at: return View(model);
+        ret: true
+        http: {dir: response, line: HTTP 200, body: [列表的 HTML，含「第一則 HTTP 測試留言」]}
+        explain: 回應 200 與列表頁面，新留言出現在列表中。
+        evidence: [HT-05]
+      - at: public ActionResult Index()
+        http: {dir: request, line: GET /}
+        explain: 使用者按下重新整理：瀏覽器重送的是最後一個請求，也就是 GET /，不會再送一次 POST，也就不會重複新增。若 POST 後直接回傳 200 頁面，重新整理就會重送 POST。
+        evidence: [BT-06, BT-07]

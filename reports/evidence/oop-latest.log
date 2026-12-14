@@ -1,6 +1,6 @@
 # 範例驗證證據：oop
-# 開始：2026-12-08T03:39:21+08:00
-# 結束：2026-12-08T03:39:34+08:00
+# 開始：2026-12-14T14:34:50+08:00
+# 結束：2026-12-14T14:35:05+08:00
 # 結果：PASS（14/14 步驟成功）
 
 $ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\MSBuild.exe" -version -nologo
@@ -44,8 +44,13 @@ class：o1.X = 99，o2.X = 99
 衍生類別建構式
 物件初始設定式（設定 Note）
 
+== O03 封裝（wiki:O03-encapsulation-demo） ==
+第二版內容
+空白內容被拒絕
+第二版內容
+
 == O04 抽象類別與多型（wiki:O04-formatters） ==
-留言 → 小明（2026-12-08）：大家好，這是我的第一則留言！
+留言 → 小明（2026-12-14）：大家好，這是我的第一則留言！
 留言預覽 → 小明：大家好，這…
 
 == O04 override 與 new（wiki:O04-override-new） ==
@@ -95,27 +100,27 @@ PASS KV-OOP-21 O03 練習 3 解答：GetAll 傳回唯讀包裝，外部呼叫 Ad
 RESULT pass=21 fail=0
 [exit code 0]
 
-$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpvwl7xsce\x.dll <ROOT>\examples\oop\compile-fail\O02-missing-ctor.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmp2zy72e58\x.dll <ROOT>\examples\oop\compile-fail\O02-missing-ctor.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\EncapsulationDemo.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
 examples\oop\compile-fail\O02-missing-ctor.cs(10,21): error CS1729: 'Guestbooks' 未包含使用 0 個引數的建構函式
 [exit code 1]
 
 # 錯誤碼檢查：O02-missing-ctor.cs: OK — 全部出現
 
-$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmppqu0o7ea\x.dll <ROOT>\examples\oop\compile-fail\O03-private-members.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmp8zynohmu\x.dll <ROOT>\examples\oop\compile-fail\O03-private-members.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\EncapsulationDemo.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
 examples\oop\compile-fail\O03-private-members.cs(13,9): error CS0272: 無法在此內容中使用屬性或索引子 'Guestbooks.Content'，因為無法存取 set 存取子
 examples\oop\compile-fail\O03-private-members.cs(15,19): error CS0122: 'Guestbooks._content' 由於其保護層級之故，所以無法存取
 [exit code 1]
 
 # 錯誤碼檢查：O03-private-members.cs: OK — 全部出現
 
-$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmptto1ap9e\x.dll /r:<ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe <ROOT>\examples\oop\compile-fail\O03-private-members.cs
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpsytsg0sr\x.dll /r:<ROOT>\examples\oop\Architect.Oop\bin\Release\Architect.Oop.exe <ROOT>\examples\oop\compile-fail\O03-private-members.cs
 examples\oop\compile-fail\O03-private-members.cs(13,9): error CS0200: 無法指派為屬性或索引子 'Guestbooks.Content' -- 其為唯讀
 examples\oop\compile-fail\O03-private-members.cs(15,19): error CS1061: 'Guestbooks' 未包含 '_content' 的定義，也找不到可接受類型 'Guestbooks' 第一個引數的可存取擴充方法 '_content' (是否遺漏 using 指示詞或組件參考?)
 [exit code 1]
 
 # 錯誤碼檢查（跨組件）：O03-private-members.cs: OK — 全部出現
 
-$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpdxzkk1pe\x.dll <ROOT>\examples\oop\compile-fail\O04-override-nonvirtual.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
+$ "C:\Program Files\Microsoft Visual Studio\2022\Community\MSBuild\Current\Bin\Roslyn\csc.exe" /nologo /langversion:7.3 /target:library /out:<HOME>\AppData\Local\Temp\tmpmobhjza_\x.dll <ROOT>\examples\oop\compile-fail\O04-override-nonvirtual.cs <ROOT>\examples\oop\Architect.Oop\Checks.cs <ROOT>\examples\oop\Architect.Oop\O01\OopGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O01\ProceduralGuestbook.cs <ROOT>\examples\oop\Architect.Oop\O02\ConstructorOrder.cs <ROOT>\examples\oop\Architect.Oop\O02\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O02\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O02\ValueAndReference.cs <ROOT>\examples\oop\Architect.Oop\O03\EncapsulationDemo.cs <ROOT>\examples\oop\Architect.Oop\O03\ExerciseAnswers.cs <ROOT>\examples\oop\Architect.Oop\O03\Guestbooks.cs <ROOT>\examples\oop\Architect.Oop\O03\IGuestbookStore.cs <ROOT>\examples\oop\Architect.Oop\O04\Formatters.cs <ROOT>\examples\oop\Architect.Oop\O04\Notifiers.cs <ROOT>\examples\oop\Architect.Oop\O04\OverloadVsOverride.cs <ROOT>\examples\oop\Architect.Oop\O04\OverrideVsNew.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookManager.cs <ROOT>\examples\oop\Architect.Oop\O05\GuestbookService.cs <ROOT>\examples\oop\Architect.Oop\Runner.cs
 examples\oop\compile-fail\O04-override-nonvirtual.cs(25,23): warning CS0114: 'Cat.Speak()' 會隱藏繼承的成員 'Animal.Speak()'。若要讓目前的成員覆寫該實作，請加入 override 關鍵字; 否則請加入 new 關鍵字。
 examples\oop\compile-fail\O04-override-nonvirtual.cs(14,32): error CS0506: 'PreviewFormatter.Title()': 無法覆寫繼承的成員 'EntryFormatter.Title()'，因為其未標記為 virtual、abstract 或 override
 [exit code 1]

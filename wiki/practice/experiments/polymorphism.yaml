@@ -1,0 +1,91 @@
+# Visual Debugger 實驗：多型（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+schema_version: 1
+id: polymorphism
+chapter: CH08
+order: 4
+title: 多型
+summary: 同一個 EntryFormatter 型別的變數，指向不同的實際物件時，呼叫的是不同的程式碼。看 virtual、abstract 與 override 在執行時如何依物件的實際型別選擇方法。
+articles: [O04]
+panels: [locals, stack, heap, console]
+sources: [SELF]
+notes:
+  - 主控台輸出中的 <DATE> 是執行當天的日期（yyyy-MM-dd）；驗證時以 <DATE> 取代實際日期再比對。
+code:
+  - {id: main, src: "examples/oop/Architect.Oop/O04/Formatters.cs#O04-formatters", label: Formatters.cs}
+evidence:
+  output: {file: examples/oop/expected-output.txt, section: "wiki:O04-formatters"}
+  checks:
+    oop: [KV-OOP-11, KV-OOP-12]
+scenarios:
+  - id: main
+    title: 以基底型別呼叫兩種格式
+    steps:
+      - at: public static void Main()
+        call: Program.Main()
+        explain: 準備一則留言與兩種格式器，再用同一段迴圈呼叫它們。
+      - at: var entry = new Guestbooks(
+        new:
+          g1:
+            t: Guestbooks
+            fields:
+              Name: {t: string, v: '"小明"'}
+              Content: {t: string, v: '"大家好，這是我的第一則留言！"'}
+              CreatedAt: {t: DateTime, v: "執行當下的時間"}
+        locals: {entry: {t: Guestbooks, ref: g1}}
+        explain: 建立留言（建構式的細節見「封裝」實驗）。
+      - at: "EntryFormatter[] formatters ="
+        new:
+          f1: {t: FullFormatter}
+          f2:
+            t: PreviewFormatter
+            fields: {_maxLength: {t: int, v: "5"}}
+          arr:
+            t: EntryFormatter[]
+            fields:
+              "[0]": {t: EntryFormatter, ref: f1}
+              "[1]": {t: EntryFormatter, ref: f2}
+        locals: {formatters: {t: "EntryFormatter[]", ref: arr}}
+        explain: 陣列的元素型別是基底類別 EntryFormatter，但實際放進去的是兩個衍生類別的物件。抽象類別本身不能 new。
+        evidence: [KV-OOP-11]
+      - at: foreach (EntryFormatter f in formatters)
+        locals: {f: {t: EntryFormatter, ref: f1}}
+        explain: 變數 f 宣告為 EntryFormatter，這一輪指向 FullFormatter 物件。宣告型別與實際型別不同。
+      - at: public virtual string Title()
+        call: EntryFormatter.Title()
+        locals: {this: {t: FullFormatter, ref: f1}}
+        explain: Title 是 virtual。執行時依物件的實際型別找方法：FullFormatter 沒有覆寫 Title，所以執行基底類別的版本。
+      - at: return "留言";
+        explain: 基底版本傳回「留言」。
+      - at: return entry.Name + "（" + entry.CreatedAt
+        ret: true
+        call: FullFormatter.Format(Guestbooks entry)
+        locals:
+          this: {t: FullFormatter, ref: f1}
+          entry: {t: Guestbooks, ref: g1}
+        explain: Format 是 abstract，基底類別沒有實作；執行的是 FullFormatter 覆寫的版本，輸出完整內容與日期。
+      - at: Console.WriteLine(f.Title()
+        ret: true
+        out: 留言 → 小明（<DATE>）：大家好，這是我的第一則留言！
+        explain: 組合兩個方法的結果並印出。
+      - at: foreach (EntryFormatter f in formatters)
+        locals: {f: {t: EntryFormatter, ref: f2}}
+        explain: 第二輪，同一個變數 f 改為指向 PreviewFormatter 物件。程式碼一個字都沒變。
+      - at: public override string Title()
+        call: PreviewFormatter.Title()
+        locals: {this: {t: PreviewFormatter, ref: f2}}
+        explain: 同一行 f.Title()，這次執行的是 PreviewFormatter 覆寫的版本。這就是多型：由物件決定行為。
+        evidence: [KV-OOP-12]
+      - at: string c = entry.Content;
+        ret: true
+        call: PreviewFormatter.Format(Guestbooks entry)
+        locals:
+          this: {t: PreviewFormatter, ref: f2}
+          entry: {t: Guestbooks, ref: g1}
+          c: {t: string, v: '"大家好，這是我的第一則留言！"'}
+        explain: Format 也執行 PreviewFormatter 的版本。它用自己的私有欄位 _maxLength（5）決定長度。
+      - at: return entry.Name + "：" + (c.Length > _maxLength
+        explain: 內容 14 個字，超過 5，所以取前 5 個字再加上「…」。
+      - at: Console.WriteLine(f.Title()
+        ret: true
+        out: 留言預覽 → 小明：大家好，這…
+        explain: 呼叫端只認識 EntryFormatter，卻得到兩種不同的結果。之後新增第三種格式，迴圈也不必修改。

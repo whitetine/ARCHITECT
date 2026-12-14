@@ -1,0 +1,112 @@
+# Visual Debugger 實驗：封裝（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+schema_version: 1
+id: encapsulation
+chapter: CH08
+order: 3
+title: 封裝
+summary: 所有修改都必須經過 Guestbooks 自己的檢查。看合法的修改如何更新內容與時間，不合法的修改如何在 set 存取子被擋下，而物件維持原狀。
+articles: [O03, K-encapsulation]
+panels: [locals, stack, heap, console]
+sources: [SELF]
+notes:
+  - 外部程式直接寫 entry.Content = "…" 或讀取 _content，在編譯時就會失敗（CS0272、CS0122，已以 csc 實測）；這個實驗展示的是「可以編譯、但在執行時被拒絕」的另一層保護。
+code:
+  - {id: main, src: "examples/oop/Architect.Oop/O03/EncapsulationDemo.cs#O03-encapsulation-demo", label: EncapsulationDemo.cs}
+  - {id: class, src: "examples/oop/Architect.Oop/O03/Guestbooks.cs#O03-guestbooks", label: Guestbooks.cs}
+evidence:
+  output: {file: examples/oop/expected-output.txt, section: "wiki:O03-encapsulation-demo"}
+  checks:
+    oop: [KV-OOP-07, KV-OOP-08, KV-OOP-10]
+scenarios:
+  - id: main
+    title: 合法與不合法的修改
+    steps:
+      - at: public static void Main()
+        call: Program.Main()
+        explain: 先以合法的內容建立並修改一則留言，再嘗試把內容改成空白。
+      - at: var entry = new Guestbooks("小明", "第一版內容");
+        new:
+          g1:
+            t: Guestbooks
+            fields:
+              _content: {t: string, v: "null"}
+              Name: {t: string, v: "null"}
+              CreatedAt: {t: DateTime, v: "default（0001-01-01）"}
+              UpdatedAt: {t: "DateTime?", v: "null"}
+        explain: new 建立物件，欄位都是預設值。_content 是 private 欄位，只有 Guestbooks 自己的程式碼能存取。
+      - at: public Guestbooks(string name, string content)
+        call: Guestbooks(string name, string content)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          name: {t: string, v: '"小明"'}
+          content: {t: string, v: '"第一版內容"'}
+        explain: 進入建構式。物件在建構式結束前，必須先通過所有檢查。
+      - at: if (string.IsNullOrWhiteSpace(name) || name.Length > NameMaxLength)
+        explain: 名稱「小明」不是空白，也沒有超過 20 字，檢查通過。
+      - at: Name = name;
+        set: {g1: {Name: {t: string, v: '"小明"'}}}
+        explain: Name 的 set 是 private：只有類別內部能設定。
+      - at: Content = content;
+        call: Content.set(value)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          value: {t: string, v: '"第一版內容"'}
+        explain: 這一行看起來像普通的指派，其實會呼叫 Content 屬性的 set 存取子；參數固定叫 value。
+      - at: if (string.IsNullOrWhiteSpace(value))
+        explain: 不是空白，通過。
+      - at: if (value.Length > ContentMaxLength)
+        explain: 5 個字，沒有超過 500 字，通過。
+      - at: _content = value;
+        set: {g1: {_content: {t: string, v: '"第一版內容"'}}}
+        explain: 檢查都通過後，才真正寫入私有欄位。
+      - at: CreatedAt = DateTime.Now;
+        ret: true
+        set: {g1: {CreatedAt: {t: DateTime, v: "執行當下的時間"}}}
+        explain: set 存取子返回，建構式記下建立時間。
+      - at: var entry = new Guestbooks("小明", "第一版內容");
+        ret: true
+        locals: {entry: {t: Guestbooks, ref: g1}}
+        explain: 建構式結束，entry 指向一個狀態合法的物件。
+      - at: entry.Edit("第二版內容");
+        call: Edit(string newContent)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          newContent: {t: string, v: '"第二版內容"'}
+        explain: 外部想改內容，只能呼叫 Edit：這是修改內容的唯一入口。
+      - at: Content = newContent;
+        set: {g1: {_content: {t: string, v: '"第二版內容"'}}}
+        explain: 同樣經過 set 存取子的兩個檢查；都通過，_content 更新。
+      - at: UpdatedAt = DateTime.Now;
+        set: {g1: {UpdatedAt: {t: "DateTime?", v: "執行當下的時間"}}}
+        explain: 內容改成功之後，才記錄修改時間。兩件事一起發生，不會只做一半。
+      - at: "// 第二版內容"
+        ret: true
+        out: 第二版內容
+        explain: Edit 返回，印出目前的內容。
+      - at: entry.Edit("   ");
+        call: Edit(string newContent)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          newContent: {t: string, v: '"   "'}
+        explain: 這次傳入只有空白的字串。這行程式碼可以編譯，問題要到執行時才會被發現。
+      - at: Content = newContent;
+        call: Content.set(value)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          value: {t: string, v: '"   "'}
+        explain: 進入 set 存取子。
+      - at: if (string.IsNullOrWhiteSpace(value))
+        explain: 只有空白，條件成立。
+      - at: throw new ArgumentException("留言內容不可空白"
+        explain: 丟出 ArgumentException。_content = value 那一行不會執行，Edit 裡的 UpdatedAt 那一行也不會執行。
+        evidence: [KV-OOP-08]
+      - at: catch (ArgumentException)
+        ret: 2
+        explain: 例外一路往外傳，set 存取子與 Edit 都中止，直到 Main 的 catch 接住它。物件的 _content 與 UpdatedAt 都沒有改變。
+        evidence: [KV-OOP-10]
+      - at: Console.WriteLine("空白內容被拒絕");
+        out: 空白內容被拒絕
+        explain: Main 處理了這個例外。
+      - at: "// 仍是「第二版內容」"
+        out: 第二版內容
+        explain: 物件仍是上一個合法的狀態。封裝讓「不合法的狀態」無法出現在物件裡。

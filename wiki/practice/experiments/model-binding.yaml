@@ -1,0 +1,98 @@
+# Visual Debugger 實驗：Model Binding（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+# 請求的欄位與結果取自 HT-03、HT-04、HT-07、HT-08（IIS Express 實測）與 UT-MB-01、UT-MB-02（DefaultModelBinder 實測）。
+schema_version: 1
+id: model-binding
+chapter: CH08
+order: 6
+title: Model Binding
+summary: 表單欄位如何依 name 對應到 ViewModel 的屬性；多送的欄位為什麼被忽略；驗證錯誤如何在 Action 執行前就記錄在 ModelState。
+articles: [M04, K-model-binding, K-modelstate-validation, K-bind-overposting]
+panels: [http, modelstate, locals]
+sources: [SELF]
+code:
+  - {id: vm, src: "examples/mvc5/Guestbook.Mvc5/ViewModels/GuestbookFormViewModel.cs#GuestbookFormViewModel", label: GuestbookFormViewModel.cs}
+  - {id: ctrl, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create", label: GuestbooksController.cs}
+evidence:
+  checks:
+    mvc5: [HT-03, HT-04, HT-07, HT-08, UT-MB-01, UT-MB-02, UT-MB-06]
+scenarios:
+  - id: overposting
+    title: 合法輸入，附帶多送的欄位
+    summary: 表單多送了 OwnerId、CreatedAt、Id，網址還帶了 userId。
+    steps:
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        http:
+          dir: request
+          line: POST /Guestbooks/Create?userId=demo-user-2
+          body: ["__RequestVerificationToken=…", "Name=測試者", "Content=第一則 HTTP 測試留言", "OwnerId=demo-user-2", "CreatedAt=2000-01-01", "Id=999"]
+        explain: 有人在表單裡多塞了 OwnerId、CreatedAt、Id，想冒充別人或竄改資料。Action 的參數只有一個 GuestbookFormViewModel。
+      - at: public class GuestbookFormViewModel
+        modelstate: {valid: true, entries: {}}
+        explain: DefaultModelBinder 先用無參數建構式建立一個 GuestbookFormViewModel，接著逐一找與屬性同名的表單欄位。
+        evidence: [UT-MB-06]
+      - at: public string Name { get; set; }
+        modelstate:
+          valid: true
+          entries: {Name: {value: 測試者}}
+        explain: 屬性 Name 對應表單欄位 name="Name"，值是「測試者」。
+      - at: public string Content { get; set; }
+        modelstate:
+          valid: true
+          entries: {Name: {value: 測試者}, Content: {value: 第一則 HTTP 測試留言}}
+        explain: 屬性 Content 對應 name="Content"。
+      - at: "// 自製範例：表單的輸入邊界"
+        explain: OwnerId、CreatedAt、Id 在 ViewModel 裡沒有對應的屬性，所以根本沒有地方可以放，被直接忽略。這就是以 ViewModel 作為輸入邊界、防止 overposting。
+        evidence: [UT-MB-01]
+      - at: '[Required(ErrorMessage = "請輸入名稱")]'
+        explain: 驗證屬性在 Model Binding 時就執行。兩個欄位都有值，也沒有超過長度，ModelState 有效。
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        call: GuestbooksController.Create(GuestbookFormViewModel input)
+        locals: {input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}}
+        explain: 直到這時 Action 才開始執行，參數 input 已經是繫結好的物件。
+      - at: if (!ModelState.IsValid)
+        explain: ModelState 有效，繼續往下。
+      - at: _service.Create(input, SimulatedCurrentUser.UserId);
+        explain: 擁有者由伺服器端的目前使用者決定，不看表單也不看網址。實測結果：新留言的 OwnerId 是 demo-user-1、Id 是 4（不是 999）、建立年份不是 2000。
+        evidence: [HT-04]
+      - at: return RedirectToAction("Index");
+        ret: true
+        http: {dir: response, line: HTTP 302, headers: ["Location: /"]}
+        explain: 新增成功，以 302 重新導向回列表（PRG；完整流程見「CRUD 與 PRG」實驗）。
+        evidence: [HT-03]
+  - id: invalid
+    title: 驗證失敗
+    summary: 名稱空白、內容 501 字。
+    steps:
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        http:
+          dir: request
+          line: POST /Guestbooks/Create
+          body: ["__RequestVerificationToken=…", "Name=", "Content=xxxx…（501 個 x）"]
+        explain: 名稱沒有填，內容超過 500 字。
+      - at: public class GuestbookFormViewModel
+        modelstate: {valid: true, entries: {}}
+        explain: 一樣先建立 ViewModel 物件，再逐一繫結屬性。
+      - at: '[Required(ErrorMessage = "請輸入名稱")]'
+        modelstate:
+          valid: false
+          entries: {Name: {value: "", errors: [請輸入名稱]}}
+        explain: Name 沒有值，[Required] 失敗。錯誤訊息記在 ModelState["Name"]。
+        evidence: [UT-MB-02]
+      - at: '[StringLength(500, ErrorMessage = "留言最多 500 字")]'
+        modelstate:
+          valid: false
+          entries: {Name: {value: "", errors: [請輸入名稱]}, Content: {value: "xxxx…（501 字）", errors: [留言最多 500 字]}}
+        explain: Content 有 501 字，[StringLength(500)] 失敗。這些都發生在 Action 執行之前。
+      - at: public ActionResult Create(GuestbookFormViewModel input)
+        call: GuestbooksController.Create(GuestbookFormViewModel input)
+        locals: {input: {t: GuestbookFormViewModel, v: "{ Name 沒有值, Content = 501 字 }"}}
+        explain: 驗證失敗不會阻止 Action 執行。由 Action 自己檢查 ModelState 決定怎麼處理。
+      - at: if (!ModelState.IsValid)
+        explain: ModelState 無效，進入 if。
+      - at: return View(input);
+        explain: 帶著使用者輸入，重新顯示同一個表單。不呼叫 Service，資料庫沒有任何變更。
+      - at: return View(input);
+        ret: true
+        http: {dir: response, line: HTTP 200, body: [重新顯示的表單：保留輸入值，並顯示「請輸入名稱」「留言最多 500 字」]}
+        explain: 回應 200（不是重新導向）。View 從 ModelState 取回使用者原本的輸入與錯誤訊息。
+        evidence: [HT-07, HT-08]

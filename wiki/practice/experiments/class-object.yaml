@@ -1,0 +1,122 @@
+# Visual Debugger 實驗：類別與物件（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+# 程式碼取自已建置驗證的範例檔；每一步只寫「改變了什麼」，完整狀態由 scripts/experiments.py 產生。
+schema_version: 1
+id: class-object
+chapter: CH08
+order: 1
+title: 類別與物件
+summary: 用同一個類別建立兩個物件，看建構式如何設定欄位、多載的建構式如何以 this(...) 串接，以及 static 欄位為什麼由所有物件共用。
+articles: [O02, K-class-object, K-constructor]
+panels: [locals, stack, heap, console]
+sources: [SELF]
+notes:
+  - 自動實作屬性（例如 Name）的值，實際存放在編譯器產生的隱藏欄位中；這裡以屬性名稱顯示。
+code:
+  - {id: main, src: "examples/oop/Architect.Oop/O02/Guestbooks.cs#O02-guestbooks", label: Guestbooks.cs}
+evidence:
+  output: {file: examples/oop/expected-output.txt, section: "wiki:O02-guestbooks"}
+  checks:
+    oop: [KV-OOP-01, KV-OOP-05]
+scenarios:
+  - id: main
+    title: 建立兩則留言
+    steps:
+      - at: public static void Main()
+        call: Program.Main()
+        statics: {Guestbooks.CreatedCount: {t: int, v: "0"}}
+        explain: 程式從 Main 開始。static 欄位 CreatedCount 屬於類別本身，不屬於任何一個物件；int 的預設值是 0。
+      - at: var a = new Guestbooks("小明"
+        new:
+          g1:
+            t: Guestbooks
+            fields:
+              Name: {t: string, v: "null"}
+              Content: {t: string, v: "null"}
+              CreatedAt: {t: DateTime, v: "default（0001-01-01）"}
+        explain: new 先建立一個新的 Guestbooks 物件，所有欄位都是型別的預設值；接著才呼叫建構式。
+      - at: public Guestbooks(string name, string content)
+        call: Guestbooks(string name, string content)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          name: {t: string, v: '"小明"'}
+          content: {t: string, v: '"大家好，這是我的第一則留言！"'}
+        explain: 進入兩個參數的建構式。this 指向剛建立的物件；name、content 是呼叫端傳進來的參數。
+      - at: this.Name = name;
+        set: {g1: {Name: {t: string, v: '"小明"'}}}
+        explain: this.Name 是物件的屬性，name 是參數。用 this 可以把兩者分清楚。
+      - at: this.Content = content;
+        set: {g1: {Content: {t: string, v: '"大家好，這是我的第一則留言！"'}}}
+        explain: 內容也存進這個物件。
+      - at: this.CreatedAt = DateTime.Now;
+        set: {g1: {CreatedAt: {t: DateTime, v: "執行當下的時間"}}}
+        explain: CreatedAt 由建構式決定，而且只有 private set，外部只能讀取。
+      - at: CreatedCount++;
+        statics: {Guestbooks.CreatedCount: {t: int, v: "1"}}
+        explain: static 欄位不需要 this：它只有一份，所有 Guestbooks 物件共用。
+      - at: var a = new Guestbooks("小明"
+        ret: true
+        locals: {a: {t: Guestbooks, ref: g1}}
+        explain: 建構式結束，new 運算式的結果是「指向新物件的參考」，存進變數 a。
+      - at: var b = new Guestbooks("路過看看");
+        new:
+          g2:
+            t: Guestbooks
+            fields:
+              Name: {t: string, v: "null"}
+              Content: {t: string, v: "null"}
+              CreatedAt: {t: DateTime, v: "default（0001-01-01）"}
+        explain: 第二個 new 建立另一個物件。它和 a 指向的物件互不相干，各自保存自己的欄位。
+      - at: 'public Guestbooks(string content) : this("匿名", content)'
+        call: Guestbooks(string content)
+        locals:
+          this: {t: Guestbooks, ref: g2}
+          content: {t: string, v: '"路過看看"'}
+        explain: 只給一個引數，所以選中只有一個參數的多載建構式。
+      - at: public Guestbooks(string name, string content)
+        call: Guestbooks(string name, string content)
+        locals:
+          this: {t: Guestbooks, ref: g2}
+          name: {t: string, v: '"匿名"'}
+          content: {t: string, v: '"路過看看"'}
+        explain: '「: this("匿名", content)」會先執行另一個建構式，把名稱補成「匿名」。呼叫堆疊上現在有兩層建構式。'
+      - at: CreatedCount++;
+        set:
+          g2:
+            Name: {t: string, v: '"匿名"'}
+            Content: {t: string, v: '"路過看看"'}
+            CreatedAt: {t: DateTime, v: "執行當下的時間"}
+        statics: {Guestbooks.CreatedCount: {t: int, v: "2"}}
+        explain: 與建立 a 時相同的四行依序執行完畢：欄位設定好，共用的計數變成 2。
+      - at: 'public Guestbooks(string content) : this("匿名", content)'
+        ret: true
+        explain: 回到一個參數的建構式。它的本體是空的，什麼也不做就結束。
+      - at: var b = new Guestbooks("路過看看");
+        ret: true
+        locals: {b: {t: Guestbooks, ref: g2}}
+        explain: 變數 b 拿到第二個物件的參考。現在有兩個物件，各有自己的 Name 與 Content。
+      - at: public string MakePreview()
+        call: MakePreview()
+        locals: {this: {t: Guestbooks, ref: g1}}
+        explain: a.MakePreview() 呼叫的是 a 指向的那個物件的方法，所以 this 是第一個物件。
+      - at: public string MakePreview(int maxLength)
+        call: MakePreview(int maxLength)
+        locals:
+          this: {t: Guestbooks, ref: g1}
+          maxLength: {t: int, v: "10"}
+        explain: 不給長度的版本把工作交給多載的 MakePreview(10)。
+      - at: string text = Content.Length > maxLength
+        locals: {text: {t: string, v: '"大家好，這是我的第一…"'}}
+        explain: 內容 14 個字，大於 10，所以取前 10 個字再加上「…」。
+      - at: return Name + "：" + text;
+        explain: 傳回「名稱：預覽文字」。Name 指的是 this 物件的 Name，也就是「小明」。
+      - at: Console.WriteLine(a.MakePreview());
+        ret: 2
+        out: 小明：大家好，這是我的第一…
+        explain: 兩層方法都返回，結果印到主控台。
+      - at: Console.WriteLine(b.MakePreview(20));
+        out: 匿名：路過看看
+        explain: 這次 this 是 b 指向的物件。內容只有 4 個字，不超過 20，所以完整顯示。
+      - at: Console.WriteLine(Guestbooks.CreatedCount);
+        out: "2"
+        explain: 透過類別名稱讀取 static 欄位：建立了兩個物件，計數是 2。
+        evidence: [KV-OOP-05]

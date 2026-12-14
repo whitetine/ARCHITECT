@@ -719,6 +719,32 @@ def validate_repo(paths: W.Paths) -> list[W.Issue]:
 # ---------------------------------------------------------------------------
 # 主程式
 # ---------------------------------------------------------------------------
+def validate_experiments(paths: W.Paths, curriculum: dict | None = None, articles: list[W.Article] | None = None) -> list[W.Issue]:
+    """Phase 5.5 Visual Debugger 實驗（wiki/practice/experiments/*.yaml）。
+
+    EXP_SCHEMA：資料無法編譯（格式、行、參考、面板）；EXP_ARTICLE：對應文章不存在；EXP_CHAPTER：章節未登錄；
+    EXP_UNVERIFIED：程式碼未建置驗證，或步驟與實際執行結果（輸出、紀錄、測試）不一致。
+    """
+    import experiments as EX
+    curriculum = curriculum if curriculum is not None else W.load_curriculum(paths)
+    articles = articles if articles is not None else W.collect_articles(paths)
+    ids = {a.id for a in articles if not a.parse_error}
+    chapters = {str(c.get("id")) for c in curriculum.get("chapters") or []} or {"CH08"}
+    exps, errors = EX.load_experiments(paths)
+    issues = [W.err(f, "EXP_SCHEMA", msg) for f, msg in errors]
+    for e in exps:
+        w = f"wiki/practice/experiments/{e['id']}.yaml"
+        for a in e["articles"]:
+            if a not in ids:
+                issues.append(W.err(w, "EXP_ARTICLE", f"對應文章 {a} 不存在"))
+        if e["chapter"] not in chapters:
+            issues.append(W.err(w, "EXP_CHAPTER", f"章節 {e['chapter']} 未登錄於 chapters.yaml"))
+        if e["verification"]["status"] != "verified":
+            bad = "；".join(c["detail"] for c in e["verification"]["checks"] if not c["ok"]) or "沒有實際執行的證據"
+            issues.append(W.err(w, "EXP_UNVERIFIED", f"實驗未通過驗證：{bad}"))
+    return issues
+
+
 def run_all(root: Path, extra_sites: list[Path] | None = None) -> tuple[list[W.Issue], dict]:
     paths = W.Paths(root)
     registry = W.load_registry(paths)
@@ -729,6 +755,7 @@ def run_all(root: Path, extra_sites: list[Path] | None = None) -> tuple[list[W.I
     issues += validate_registry(registry, curriculum, paths, absorb_log)
     issues += validate_curriculum(curriculum, registry)
     issues += validate_chapters(paths, curriculum, articles)
+    issues += validate_experiments(paths, curriculum, articles)
     issues += validate_articles(articles, registry, curriculum, paths)
     issues += validate_absorb_log(absorb_log, registry, articles)
     issues += validate_generated(paths, curriculum, articles, registry)

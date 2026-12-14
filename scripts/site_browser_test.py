@@ -107,7 +107,8 @@ FONT_JS = r"""
 }
 """
 FONT_PAGES = ["index.html", "learn.html", "explore.html", "lab.html", "sources.html", "search.html?q=MVC",
-              "lessons/M04.html", "lessons/P01.html", "lessons/O01.html", "lessons/K-model-binding.html"]
+              "lessons/M04.html", "lessons/P01.html", "lessons/O01.html", "lessons/K-model-binding.html",
+              "lab/request-flow.html", "lab/class-object.html"]
 FONT_VIEWPORTS = {"desktop": (1440, 900), "tablet": (768, 1024), "mobile": (390, 844)}
 OPEN_ALL_JS = "() => { document.querySelectorAll('details').forEach(d => d.open = true); }"
 

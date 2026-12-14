@@ -1,0 +1,61 @@
+# Visual Debugger 實驗：物件參考（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
+schema_version: 1
+id: object-reference
+chapter: CH08
+order: 2
+title: 物件參考
+summary: 同樣寫成 x2 = x1，struct 複製整份資料，class 只複製參考。看兩個變數什麼時候各自獨立，什麼時候指向同一個物件。
+articles: [O02, K-class-object]
+panels: [locals, heap, console]
+sources: [SELF]
+notes:
+  - 這是「值」與「參考」語意的概念圖，不是 CLR 的記憶體配置圖。struct 不一定配置在堆疊上（例如它是某個類別的欄位時，就存在物件裡）；這裡只表示「變數本身保存整份資料」。
+code:
+  - {id: main, src: "examples/oop/Architect.Oop/O02/ValueAndReference.cs#O02-value-reference", label: ValueAndReference.cs}
+evidence:
+  output: {file: examples/oop/expected-output.txt, section: "wiki:O02-value-reference"}
+  checks:
+    oop: [KV-OOP-02, KV-OOP-03]
+scenarios:
+  - id: main
+    title: struct 與 class 的指派
+    steps:
+      - at: public static void Main()
+        call: Program.Main()
+        explain: 先看值型別（struct），再看參考型別（class）。兩段程式碼的寫法幾乎一樣。
+      - at: PointValue v1 = new PointValue();
+        locals: {v1: {t: PointValue, v: "{ X = 0 }"}}
+        explain: PointValue 是 struct。變數 v1 直接保存整份資料，沒有另外的物件。
+      - at: v1.X = 1;
+        locals: {v1: {t: PointValue, v: "{ X = 1 }"}}
+        explain: 修改的是 v1 自己保存的那一份資料。
+      - at: PointValue v2 = v1;
+        locals: {v2: {t: PointValue, v: "{ X = 1 }"}}
+        explain: 指派 struct 會複製整份資料。v2 是另一份，內容剛好與 v1 相同。
+      - at: v2.X = 99;
+        locals: {v2: {t: PointValue, v: "{ X = 99 }"}}
+        explain: 只有 v2 改變，v1 仍然是 1：兩者從複製那一刻起就互不影響。
+        evidence: [KV-OOP-03]
+      - at: Console.WriteLine("struct
+        out: struct：v1.X = 1，v2.X = 99
+        explain: 印出結果，證實兩個變數各自獨立。
+      - at: PointObject o1 = new PointObject();
+        new:
+          p1:
+            t: PointObject
+            fields: {X: {t: int, v: "0"}}
+        locals: {o1: {t: PointObject, ref: p1}}
+        explain: PointObject 是 class。new 建立一個物件，變數 o1 保存的是「指向這個物件的參考」，不是物件本身。
+      - at: o1.X = 1;
+        set: {p1: {X: {t: int, v: "1"}}}
+        explain: 透過 o1 找到物件，修改物件的 X。
+      - at: PointObject o2 = o1;
+        locals: {o2: {t: PointObject, ref: p1}}
+        explain: 指派 class 只複製參考。o1 與 o2 現在指向同一個物件：右側物件卡上列出了兩個參考它的變數。
+        evidence: [KV-OOP-02]
+      - at: o2.X = 99;
+        set: {p1: {X: {t: int, v: "99"}}}
+        explain: 透過 o2 修改，改的是同一個物件，所以從 o1 讀到的也是 99。
+      - at: Console.WriteLine("class
+        out: class：o1.X = 99，o2.X = 99
+        explain: 兩個變數讀到相同的值，因為只有一個物件。

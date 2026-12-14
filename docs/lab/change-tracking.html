@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-build-mode="production" data-root="../" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>EF6 變更追蹤｜Visual Debugger｜ARCHITECT — From Objects to Architecture</title>
+<meta name="description" content="查詢、修改、新增，最後一次 SaveChanges。看 DbContext 什麼時候真的送出 SQL，實體在 Unchanged、Modified、Added 之間如何變化。">
+<meta name="color-scheme" content="light dark">
+<script>(function(){var d=document.documentElement,t=null;try{t=localStorage.getItem("architect-theme");}catch(e){}if(t!=="light"&&t!=="dark"){t=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";}d.setAttribute("data-theme",t);d.className+=" js";})();</script>
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/style.css">
+<script src="../assets/app.js" defer></script>
+<script src="../assets/debugger.js" defer></script>
+</head>
+<body class="page-debugger">
+<a class="skip-link" href="#main">跳到主要內容</a>
+
+<header class="site-header">
+  <button type="button" class="icon-btn menu-btn" data-action="drawer" aria-controls="sidenav" aria-expanded="false" aria-label="開啟章節導覽" data-requires-js>
+    <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>
+  </button>
+  <a class="brand" href="../index.html" aria-label="ARCHITECT 首頁">
+    <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 8 8 24h16Z" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round" opacity=".5"/><path class="bm-c" d="M16 2.5 21 11h-10Z"/><rect class="bm-m" x="3.5" y="20" width="8" height="8"/><circle class="bm-v" cx="24" cy="24" r="4.25"/></svg>
+    <span class="brand-name">ARCHITECT</span>
+  </a>
+  <nav class="primary-nav" aria-label="主要導覽">
+    <a href="../index.html">首頁</a>
+    <a href="../learn.html">學習路線</a>
+    <a href="../explore.html">知識庫</a>
+    <a href="../lab.html" aria-current="page">互動實驗</a>
+    <a href="../sources.html">來源</a>
+  </nav>
+  <div class="header-tools">
+    <a class="search-trigger" href="../search.html" data-action="search" aria-label="搜尋文章（快速鍵 / 或 Ctrl K）">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <span class="st-label">搜尋文章…</span><kbd data-shortcut-label>Ctrl K</kbd>
+    </a>
+    <button type="button" class="icon-btn theme-toggle" data-action="theme" aria-pressed="false" aria-label="切換為深色模式" title="切換為深色模式" data-requires-js>
+      <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linejoin="round"/></svg>
+      <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+<nav class="sidenav drawer-only" id="sidenav" aria-label="章節導覽">
+<div class="sidenav-head"><p class="sidenav-title">章節</p><button type="button" class="icon-btn drawer-close" data-action="drawer-close" aria-label="關閉章節導覽"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button></div>
+<ul class="nav-links mobile-nav-links">
+<li><a href="../index.html">首頁</a></li>
+<li><a href="../learn.html">學習路線</a></li>
+<li><a href="../explore.html">知識庫</a></li>
+<li><a href="../lab.html">互動實驗</a></li>
+<li><a href="../sources.html">來源</a></li>
+<li><a href="../search.html">搜尋</a></li></ul>
+<details class="nav-track t-oop" open><summary><span class="dot" aria-hidden="true"></span>物件導向基礎</summary><ul class="nav-list">
+<li><a href="../lessons/O01.html"><span class="nav-id">O01</span><span>物件導向入門</span></a></li>
+<li><a href="../lessons/O02.html"><span class="nav-id">O02</span><span>類別與物件</span></a></li>
+<li><a href="../lessons/O03.html"><span class="nav-id">O03</span><span>封裝與抽象</span></a></li>
+<li><a href="../lessons/O04.html"><span class="nav-id">O04</span><span>繼承與多型</span></a></li>
+<li><a href="../lessons/O05.html"><span class="nav-id">O05</span><span>物件協作</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-class-object.html"><span>類別、物件與實例</span></a></li>
+<li><a class="is-concept" href="../lessons/K-composition.html"><span>組合（has-a）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-constructor.html"><span>建構式</span></a></li>
+<li><a class="is-concept" href="../lessons/K-coupling-cohesion.html"><span>內聚與耦合</span></a></li>
+<li><a class="is-concept" href="../lessons/K-encapsulation.html"><span>封裝</span></a></li>
+<li><a class="is-concept" href="../lessons/K-interface.html"><span>介面</span></a></li>
+</ul></details>
+<details class="nav-track t-web" open><summary><span class="dot" aria-hidden="true"></span>Web 基礎</summary><ul class="nav-list">
+<li><a href="../lessons/W01.html"><span class="nav-id">W01</span><span>Web 基礎</span></a></li>
+<li><a href="../lessons/W02.html"><span class="nav-id">W02</span><span>為何需要架構</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-http-request-response.html"><span>HTTP 請求與回應</span></a></li>
+<li><a class="is-concept" href="../lessons/K-separation-of-concerns.html"><span>關注點分離（SoC）</span></a></li>
+</ul></details>
+<details class="nav-track t-mvc" open><summary><span class="dot" aria-hidden="true"></span>ASP.NET MVC 5</summary><ul class="nav-list">
+<li><a href="../lessons/M01.html"><span class="nav-id">M01</span><span>MVC 概念</span></a></li>
+<li><a href="../lessons/M02.html"><span class="nav-id">M02</span><span>請求生命週期</span></a></li>
+<li><a href="../lessons/M03.html"><span class="nav-id">M03</span><span>Model 深入</span></a></li>
+<li><a href="../lessons/M04.html"><span class="nav-id">M04</span><span>Controller 深入</span></a></li>
+<li><a href="../lessons/M05.html"><span class="nav-id">M05</span><span>View 深入</span></a></li>
+<li><a href="../lessons/M06.html"><span class="nav-id">M06</span><span>非同步更新</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-bind-overposting.html"><span>Bind 與 overposting</span></a></li>
+<li><a class="is-concept" href="../lessons/K-csrf-antiforgery.html"><span>CSRF 與 AntiForgeryToken</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-binding.html"><span>Model Binding（模型繫結）</span></a></li>
+<li><a class="is-concept" href="../lessons/K-model-entity-viewmodel.html"><span>Model、Entity、ViewModel、Service、Repository</span></a></li>
+<li><a class="is-concept" href="../lessons/K-modelstate-validation.html"><span>ModelState 與伺服端驗證</span></a></li>
+<li><a class="is-concept" href="../lessons/K-partialview-ajax.html"><span>PartialView 與 AJAX</span></a></li>
+<li><a class="is-concept" href="../lessons/K-prg-redirecttoaction.html"><span>RedirectToAction 與 PRG</span></a></li>
+<li><a class="is-concept" href="../lessons/K-razor.html"><span>Razor 語法</span></a></li>
+<li><a class="is-concept" href="../lessons/K-routing.html"><span>Routing（路由）</span></a></li>
+</ul></details>
+<details class="nav-track t-data-access" open><summary><span class="dot" aria-hidden="true"></span>資料存取（EF6）</summary><ul class="nav-list">
+<li><a href="../lessons/D01.html"><span class="nav-id">D01</span><span>資料存取</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-code-first-vs-database-first.html"><span>Code First 與 Database First</span></a></li>
+<li><a class="is-concept" href="../lessons/K-dbcontext-change-tracking.html"><span>DbContext 與變更追蹤</span></a></li>
+</ul></details>
+<details class="nav-track t-comparisons" open><summary><span class="dot" aria-hidden="true"></span>架構比較</summary><ul class="nav-list">
+<li><a href="../lessons/C01.html"><span class="nav-id">C01</span><span>架構比較</span></a></li>
+<li class="nav-sub">概念頁</li>
+<li><a class="is-concept" href="../lessons/K-mvc-vs-three-tier.html"><span>MVC 與三層式架構</span></a></li>
+</ul></details>
+<details class="nav-track t-practice" open><summary><span class="dot" aria-hidden="true"></span>實作與評量</summary><ul class="nav-list">
+<li><a href="../lessons/P01.html"><span class="nav-id">P01</span><span>留言板實作</span></a></li>
+<li><a href="../lessons/P02.html"><span class="nav-id">P02</span><span>綜合評量</span></a></li>
+</ul></details>
+</nav>
+<div class="drawer-overlay" id="drawer-overlay" hidden></div>
+<main id="main" tabindex="-1" class="vd-page">
+<header class="page-head vd-head"><div class="container">
+<nav class="breadcrumb" aria-label="導覽路徑"><ol><li><a href="../lab.html">互動實驗</a></li><li><span aria-current="page">EF6 變更追蹤</span></li></ol></nav>
+<p class="vd-kicker">Visual Debugger</p>
+<h1>EF6 變更追蹤</h1>
+<p class="lede">查詢、修改、新增，最後一次 SaveChanges。看 DbContext 什麼時候真的送出 SQL，實體在 Unchanged、Modified、Added 之間如何變化。</p>
+<p class="sim-note"><strong>教學模擬</strong><span>瀏覽器只依序顯示預先定義的步驟，不會編譯或執行 C#，也不是真正的除錯器。</span></p>
+<div class="vd-status"><span class="vd-verified" ><span aria-hidden="true">✔</span>已驗證</span><span>程式碼取自已建置的範例專案，步驟中的輸出、SQL 與 HTTP 結果都與實際執行紀錄一致。</span></div><details class="vd-checks"><summary>驗證細節（6 項）</summary><ul><li><span class="vd-check-kind">建置</span><span>✔ examples/mvc5/Guestbook.Tests/D01Samples.cs#D01-walkthrough：範例專案已建置並測試，檔案雜湊與證據相同</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-13（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-04（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-05（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-07（mvc5）PASS</span></li><li><span class="vd-check-kind">測試</span><span>✔ UT-EF-03（mvc5）PASS</span></li></ul></details>
+<p class="vd-related">相關教材：<a href="../lessons/D01.html">資料存取（Entity Framework 6）</a>、<a href="../lessons/K-dbcontext-change-tracking.html">DbContext 與變更追蹤</a></p>
+</div></header>
+<div class="container vd" id="vd" data-experiment="change-tracking">
+
+<div class="vd-toolbar" role="toolbar" aria-label="執行控制" aria-controls="vd" data-requires-js><button type="button" class="vd-btn" data-act="reset" aria-label="重設到第 1 步" title="重設（Home）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4v6h6" /><path d="M5.5 15a7 7 0 1 0 1.2-7.3L4 10" /></svg><span>重設</span></button><button type="button" class="vd-btn" data-act="back" aria-label="上一步" title="上一步（←）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5 8 12l7 7" /></svg><span>上一步</span></button><button type="button" class="vd-btn vd-play" data-act="play" aria-pressed="false" aria-label="自動播放" title="自動播放／暫停"><span class="vd-play-on"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14l11-7Z" /></svg><span>播放</span></span><span class="vd-play-off"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 5v14M16 5v14" /></svg><span>暫停</span></span></button><button type="button" class="vd-btn vd-next" data-act="next" aria-label="下一步" title="下一步（→）"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7" /></svg><span>下一步</span></button><label class="vd-progress"><span class="visually-hidden">跳到第幾步</span><input type="range" min="1" max="1" value="1" data-act="seek"></label><output class="vd-count" data-count aria-hidden="true"></output></div>
+<div class="vd-grid">
+<section class="vd-source" aria-label="程式碼"><figure class="code has-lines vd-code" id="vd-code-main" data-code="main"><figcaption class="vd-code-head"><span class="code-lang">C#</span><span class="code-file">D01Samples.cs</span><span class="code-status code-status-verified"><span aria-hidden="true">✔</span>已驗證</span></figcaption><pre tabindex="0" aria-label="D01Samples.cs 原始碼"><code class="language-csharp"><span class="line" data-line="1"><span class="tok-comment">// 自製範例：追蹤一則留言從查詢到寫回的過程（Guestbook.Tests 實際執行：UT-EF-13）</span></span><span class="line" data-line="2"><span class="tok-keyword">public</span> <span class="tok-keyword">static</span> <span class="tok-keyword">void</span> <span class="tok-type">Walkthrough</span>(<span class="tok-keyword">int</span> id)</span><span class="line" data-line="3">{</span><span class="line" data-line="4">    <span class="tok-keyword">using</span> (<span class="tok-keyword">var</span> db = <span class="tok-keyword">new</span> <span class="tok-type">GuestbookContext</span>())                  <span class="tok-comment">// 建立 context；using 結束時自動 Dispose</span></span><span class="line" data-line="5">    {</span><span class="line" data-line="6">        <span class="tok-type">IQueryable</span>&lt;<span class="tok-type">Guestbooks</span>&gt; query = db.<span class="tok-type">Guestbooks</span></span><span class="line" data-line="7">            .<span class="tok-type">Where</span>(g =&gt; g.<span class="tok-type">ParentId</span> == <span class="tok-keyword">null</span>)</span><span class="line" data-line="8">            .<span class="tok-type">OrderByDescending</span>(g =&gt; g.<span class="tok-type">CreatedAt</span>);            <span class="tok-comment">// (1) 只是「描述」查詢，還沒執行</span></span><span class="line" data-line="9"></span><span class="line" data-line="10">        <span class="tok-type">List</span>&lt;<span class="tok-type">Guestbooks</span>&gt; list = query.<span class="tok-type">Take</span>(<span class="tok-number">10</span>).<span class="tok-type">ToList</span>();     <span class="tok-comment">// (2) 這一行才送出 SELECT</span></span><span class="line" data-line="11"></span><span class="line" data-line="12">        <span class="tok-type">Guestbooks</span> entry = db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Find</span>(id);           <span class="tok-comment">// (3) 先找 context，沒有才查資料庫</span></span><span class="line" data-line="13">        <span class="tok-keyword">if</span> (entry != <span class="tok-keyword">null</span>)</span><span class="line" data-line="14">        {</span><span class="line" data-line="15">            entry.<span class="tok-type">Content</span> = <span class="tok-string">"修改後的內容"</span>;                    <span class="tok-comment">// (4) 只改了記憶體中的物件</span></span><span class="line" data-line="16">            entry.<span class="tok-type">UpdatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>;</span><span class="line" data-line="17"></span><span class="line" data-line="18">            <span class="tok-keyword">var</span> added = <span class="tok-keyword">new</span> <span class="tok-type">Guestbooks</span></span><span class="line" data-line="19">            {</span><span class="line" data-line="20">                <span class="tok-type">Name</span> = <span class="tok-string">"小華"</span>, <span class="tok-type">Content</span> = <span class="tok-string">"新留言"</span>, <span class="tok-type">CreatedAt</span> = <span class="tok-type">DateTime</span>.<span class="tok-type">Now</span>, <span class="tok-type">OwnerId</span> = <span class="tok-string">"demo-user-2"</span></span><span class="line" data-line="21">            };</span><span class="line" data-line="22">            db.<span class="tok-type">Guestbooks</span>.<span class="tok-type">Add</span>(added);                         <span class="tok-comment">// (5) 狀態 Added，尚未寫入</span></span><span class="line" data-line="23"></span><span class="line" data-line="24">            db.<span class="tok-type">SaveChanges</span>();                                 <span class="tok-comment">// (6) 一次送出 UPDATE 與 INSERT</span></span><span class="line" data-line="25">            <span class="tok-comment">// (7) entry 與 added 的狀態都變回 Unchanged；added.Id 已有資料庫產生的值</span></span><span class="line" data-line="26">        }</span><span class="line" data-line="27">    }</span><span class="line" data-line="28">}</span></code></pre><p class="vd-code-src">範例檔 <code>examples/mvc5/Guestbook.Tests/D01Samples.cs#D01-walkthrough</code></p></figure></section>
+<div class="vd-side">
+<section class="vd-explain" aria-labelledby="vd-step-label" data-requires-js><p class="vd-step-label" id="vd-step-label"></p><p class="vd-step-text" data-step-text></p><p class="vd-step-note" data-step-note hidden></p><p class="vd-step-changes" data-step-changes></p><p class="vd-step-evidence" data-step-evidence hidden></p></section>
+<div class="vd-panels" data-requires-js><section class="vd-panel" data-panel="locals" aria-labelledby="vd-p-locals"><h2 class="vd-panel-title" id="vd-p-locals">區域變數</h2><div class="vd-panel-body" data-panel-body></div></section><section class="vd-panel" data-panel="db" aria-labelledby="vd-p-db"><h2 class="vd-panel-title" id="vd-p-db">資料庫與 Entity 狀態</h2><div class="vd-panel-body" data-panel-body></div></section></div>
+</div>
+</div>
+<details class="vd-transcript" id="vd-transcript" open data-transcript><summary>文字版：全部步驟</summary><ol><li>測試先在資料庫放入一則主留言與一則回覆，再以主留言的 Id 呼叫這個方法。</li><li>建立 DbContext。它負責連線、查詢與追蹤實體；using 結束時會釋放。</li><li>Where 與 OrderByDescending 只是組出查詢的描述，還沒有送出任何 SQL（延遲執行）。</li><li>ToList 需要真正的資料，這時才送出 SELECT。查到的實體開始被追蹤，狀態是 Unchanged。回覆不是主留言，所以不在結果中。</li><li>Find 先在 context 已追蹤的實體裡找。「小明」剛才已經載入，所以這次沒有送出任何 SQL。</li><li>只改了記憶體中的物件。EF6 要到下一次偵測變更（DetectChanges）時才會發現，所以狀態記錄仍是 Unchanged，資料庫也還沒變。</li><li>第二個修改，一樣只在記憶體中。</li><li>用 new 建立的物件與 context 無關，不會被追蹤。</li><li>Add 讓新物件進入 Added 狀態，仍未寫入資料庫。EF6 的 Add 也會先呼叫 DetectChanges，所以「小明」的兩個修改在這時被偵測到，變成 Modified。</li><li>SaveChanges 一次送出 UPDATE 與 INSERT。UPDATE 只包含真正改變的 Content 與 UpdatedAt。完成後兩個實體都回到 Unchanged，新留言的 Id 已由資料庫填回。整個方法只送出 SELECT、UPDATE、INSERT 各一次。</li></ol></details>
+<aside class="vd-notes" aria-labelledby="vd-notes-title"><h2 id="vd-notes-title">簡化與限制</h2><ul><li>測試資料：主留言「小明／原本的內容」與它的一則回覆（UT-EF-13 建立）。Walkthrough 收到的 id 是這則主留言的 Id。</li><li>這個實體類別的屬性沒有宣告為 virtual，EF6 以快照比對偵測變更（DetectChanges）。</li></ul></aside>
+<p class="visually-hidden" role="status" aria-live="polite" data-live></p>
+<script type="application/json" id="vd-data">{"id":"change-tracking","panels":["locals","db"],"code":[{"id":"main","label":"D01Samples.cs","lines":28}],"scenarios":[{"id":"main","title":"從查詢到 SaveChanges","summary":"","steps":[{"n":1,"code":"main","line":2,"explain":"測試先在資料庫放入一則主留言與一則回覆，再以主留言的 Id 呼叫這個方法。","note":"","evidence":[],"log":"","changes":["呼叫 D01Samples.Walkthrough(int id)","變數 id 改變"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":2,"code":"main","line":4,"explain":"建立 DbContext。它負責連線、查詢與追蹤實體；using 結束時會釋放。","note":"","evidence":[],"log":"","changes":["變數 db 改變"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":3,"code":"main","line":8,"explain":"Where 與 OrderByDescending 只是組出查詢的描述，還沒有送出任何 SQL（延遲執行）。","note":"","evidence":["UT-EF-04"],"log":"","changes":["變數 query 改變"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":[],"entities":[],"rows":null,"modelstate":null},{"n":4,"code":"main","line":10,"explain":"ToList 需要真正的資料，這時才送出 SELECT。查到的實體開始被追蹤，狀態是 Unchanged。回覆不是主留言，所以不在結果中。","note":"","evidence":[],"log":"","changes":["變數 list 改變","送出 SQL","小明 的狀態為 Unchanged"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"原本的內容\""},"modified":[],"state":"Unchanged","changed_now":true}],"rows":null,"modelstate":null},{"n":5,"code":"main","line":12,"explain":"Find 先在 context 已追蹤的實體裡找。「小明」剛才已經載入，所以這次沒有送出任何 SQL。","note":"","evidence":["UT-EF-05"],"log":"","changes":["變數 entry 改變"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"原本的內容\""},"modified":[],"state":"Unchanged","changed_now":false}],"rows":null,"modelstate":null},{"n":6,"code":"main","line":15,"explain":"只改了記憶體中的物件。EF6 要到下一次偵測變更（DetectChanges）時才會發現，所以狀態記錄仍是 Unchanged，資料庫也還沒變。","note":"","evidence":[],"log":"","changes":["小明 的狀態為 Unchanged"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」"}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"修改後的內容\""},"modified":[],"state":"Unchanged","changed_now":true}],"rows":null,"modelstate":null},{"n":7,"code":"main","line":16,"explain":"第二個修改，一樣只在記憶體中。","note":"","evidence":[],"log":"","changes":["小明 的狀態為 Unchanged"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」"}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"修改後的內容\"","UpdatedAt":"執行當下的時間"},"modified":[],"state":"Unchanged","changed_now":true}],"rows":null,"modelstate":null},{"n":8,"code":"main","line":18,"explain":"用 new 建立的物件與 context 無關，不會被追蹤。","note":"","evidence":[],"log":"","changes":["變數 added 改變"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」"},{"name":"added","type":"Guestbooks","value":"新物件：小華／新留言（context 還不知道它）","changed":true}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"修改後的內容\"","UpdatedAt":"執行當下的時間"},"modified":[],"state":"Unchanged","changed_now":false}],"rows":null,"modelstate":null},{"n":9,"code":"main","line":22,"explain":"Add 讓新物件進入 Added 狀態，仍未寫入資料庫。EF6 的 Add 也會先呼叫 DetectChanges，所以「小明」的兩個修改在這時被偵測到，變成 Modified。","note":"","evidence":["UT-EF-03"],"log":"","changes":["小明 的狀態為 Modified","小華 的狀態為 Added"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」"},{"name":"added","type":"Guestbooks","value":"新物件：小華／新留言（context 還不知道它）"}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"修改後的內容\"","UpdatedAt":"執行當下的時間"},"modified":["Content","UpdatedAt"],"state":"Modified","changed_now":true},{"key":"小華","type":"Guestbooks","values":{"Id":"0（尚未產生）","Name":"\"小華\"","Content":"\"新留言\""},"modified":[],"state":"Added","changed_now":true}],"rows":null,"modelstate":null},{"n":10,"code":"main","line":24,"explain":"SaveChanges 一次送出 UPDATE 與 INSERT。UPDATE 只包含真正改變的 Content 與 UpdatedAt。完成後兩個實體都回到 Unchanged，新留言的 Id 已由資料庫填回。整個方法只送出 SELECT、UPDATE、INSERT 各一次。","note":"","evidence":["UT-EF-13","UT-EF-07"],"log":"","changes":["送出 SQL","送出 SQL","小明 的狀態為 Unchanged","小華 的狀態為 Unchanged"],"frames":[{"name":"D01Samples.Walkthrough(int id)","locals":[{"name":"id","type":"int","value":"主留言「小明」的 Id"},{"name":"db","type":"GuestbookContext","value":"新的 context，尚未追蹤任何實體"},{"name":"query","type":"IQueryable<Guestbooks>","value":"查詢的描述（尚未執行）"},{"name":"list","type":"List<Guestbooks>","value":"1 筆：小明"},{"name":"entry","type":"Guestbooks","value":"context 已追蹤的「小明」"},{"name":"added","type":"Guestbooks","value":"新物件：小華／新留言（context 還不知道它）"}]}],"statics":[],"objects":[],"console":[],"http":[],"sql":["SELECT TOP (10) …（只取主留言，依 CreatedAt 由新到舊；證據記錄了 TOP (10)，未保存完整 SQL 文字）","UPDATE [dbo].[Guestbooks]\nSET [Content] = @0, [UpdatedAt] = @1\nWHERE ([Id] = @2)","INSERT …（證據記錄了一次 INSERT，未保存完整 SQL 文字）"],"entities":[{"key":"小明","type":"Guestbooks","values":{"Name":"\"小明\"","Content":"\"修改後的內容\"","UpdatedAt":"執行當下的時間"},"modified":[],"state":"Unchanged","changed_now":true},{"key":"小華","type":"Guestbooks","values":{"Id":"資料庫產生的值","Name":"\"小華\"","Content":"\"新留言\""},"modified":[],"state":"Unchanged","changed_now":true}],"rows":null,"modelstate":null}]}]}</script>
+</div>
+</main>
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <p class="footer-tag" lang="en">From Objects to Architecture.</p>
+      <p>從物件思維，到軟體架構。C# 物件導向到 ASP.NET MVC 5 的繁體中文教學。</p>
+      <p>這是靜態網站：瀏覽器中不會執行 C#、ASP.NET 或 SQL Server。</p>
+    </div>
+    <div>
+      <h2>學習</h2>
+      <ul>
+        <li><a href="../learn.html">學習路線</a></li>
+        <li><a href="../explore.html">知識庫</a></li>
+        <li><a href="../search.html">搜尋</a></li>
+        <li><a href="../lab.html">互動實驗</a></li>
+      </ul>
+    </div>
+    <div>
+      <h2>關於內容</h2>
+      <ul>
+        <li><a href="../sources.html">來源與授權</a></li>
+        <li><a href="../sources.html#verification">程式碼驗證方式</a></li>
+        <li><a href="../index.html#llm-wiki">知識庫如何維護</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-base">
+    <span>ARCHITECT</span>
+    <span>靜態教學網站</span>
+  </div>
+</footer>
+<button type="button" class="icon-btn to-top-float" id="to-top-float" data-action="to-top" aria-label="回到頁首" data-requires-js>
+  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" stroke="currentColor" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+<div class="search-dialog" id="search-dialog" hidden>
+  <div class="search-panel" role="dialog" aria-modal="true" aria-labelledby="search-title">
+    <h2 id="search-title" class="visually-hidden">搜尋文章</h2>
+    <div class="search-bar">
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6" stroke="currentColor" stroke-width="1.8" fill="none"/><path d="m15 15 5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <label class="visually-hidden" for="search-input">搜尋關鍵字</label>
+      <input id="search-input" type="search" role="combobox" aria-autocomplete="list" aria-controls="search-results" aria-expanded="false" autocomplete="off" spellcheck="false" placeholder="搜尋：MVC、封裝、Model Binding、M04…">
+      <button type="button" class="icon-btn" data-action="search-close" aria-label="關閉搜尋">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <p class="search-status" id="search-status" role="status" aria-live="polite"></p>
+    <ul class="search-results" id="search-results" role="listbox" aria-label="搜尋結果"></ul>
+    <div class="search-foot">
+      <span><kbd>↑</kbd> <kbd>↓</kbd> 選擇　<kbd>Enter</kbd> 開啟　<kbd>Esc</kbd> 關閉</span>
+      <a id="search-full" href="../search.html">在搜尋頁查看全部結果</a>
+    </div>
+  </div>
+</div>
+<div id="live-region" class="visually-hidden" role="status" aria-live="polite"></div>
+</body>
+</html>

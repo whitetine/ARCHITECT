@@ -8,10 +8,10 @@
 輸出只依輸入決定（無時間戳記、排序固定），重複執行結果相同。
 所有站內 URL 皆為相對路徑，相容 GitHub Pages 的 /<repo>/ 子路徑。
 
-Phase 4 產生的頁面：index（首頁）、learn（學習路線）、explore（知識庫）、lab（Interactive Lab 規劃）、
-search（搜尋）、sources（來源與授權）、lessons/<ID>（三欄文章頁）；資料檔：assets/search-index.js、
-assets/graph.json、assets/labs.json。所有內容都由 wiki/、curriculum.yaml、registry.json、labs.yaml 與
-reports/evidence 產生（決策 P4-D1～P4-D9）。
+產生的頁面：index（首頁）、learn（學習路線）、explore（知識庫）、lab（互動實驗）、lab/<實驗>（Visual Debugger，
+Phase 5.5）、search（搜尋）、sources（來源與授權）、lessons/<ID>（三欄文章頁）；資料檔：assets/search-index.js、
+assets/graph.json、assets/labs.json。所有內容都由 wiki/（含 chapters.yaml、curriculum、practice/experiments）、
+registry.json 與 reports/evidence 產生（決策 P4-D1～P4-D9、P55-D1～）。
 """
 from __future__ import annotations
 
@@ -26,6 +26,8 @@ from string import Template
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import highlight as H  # noqa: E402
+import debugger_pages as DP  # noqa: E402
+import experiments as EX  # noqa: E402
 import searchindex as SI  # noqa: E402
 import wikilib as W  # noqa: E402
 from markdown_it.token import Token  # noqa: E402
@@ -327,7 +329,8 @@ def render_article(md, art: W.Article, ctx: dict, toc: list | None = None) -> st
 # 共用頁面元件
 # ---------------------------------------------------------------------------
 def page(tpl: Template, *, mode: str, title: str, prefix: str, body: str, current: str = "",
-         kind: str = "page", description: str = "", drawer: str = "", preview_note: str = "") -> str:
+         kind: str = "page", description: str = "", drawer: str = "", preview_note: str = "",
+         scripts: tuple[str, ...] = ()) -> str:
     banner = ""
     robots = ""
     if mode == "preview":
@@ -353,6 +356,7 @@ def page(tpl: Template, *, mode: str, title: str, prefix: str, body: str, curren
         page_kind=kind,
         drawer=drawer,
         body=body,
+        extra_scripts="".join(f'\n<script src="{prefix}assets/{esc(x)}" defer></script>' for x in scripts),
     )
 
 
@@ -824,7 +828,7 @@ def book_html(st: dict, ctx: dict) -> str:
         '</div></li>')
 
 
-def build_index_body(ctx: dict, stats: dict, labs: dict, mode: str) -> str:
+def build_index_body(ctx: dict, stats: dict, exps: list[dict], mode: str) -> str:
     """首頁（Phase 4.2 減法版）：Hero、五個學習階段、互動學習、知識庫四個區塊；
     內部資訊（開發批次、Phase 編號、ID 範圍、資料檔名）不出現在首頁。"""
     curriculum = ctx["curriculum"]
@@ -881,17 +885,18 @@ def build_index_body(ctx: dict, stats: dict, labs: dict, mode: str) -> str:
             parts.append(f'<h3 class="shelf-chapter" id="{hid}">{head}</h3>'
                          f'<ol class="bookshelf" aria-labelledby="{hid}">' + "".join(book_html(st, ctx) for st in stages) + "</ol>")
     parts.append("</div></section>")
-    # ---------------- 互動學習（規劃中；不列出每個實驗、不寫開發批次）
-    lab_list = labs.get("labs", [])
-    n_labs = f"{len(lab_list)} 個互動實驗" if lab_list else "互動實驗"
+    # ---------------- 互動學習（Phase 5.5：只放入口，不在首頁放操作介面）
+    n_exp = len(exps)
+    status = (f'<p class="status-line status-ready"><strong>{n_exp} 個實驗</strong><span>以 JavaScript 逐步顯示預先定義的過程，'
+              '瀏覽器中不會執行 C#；步驟已與實際執行紀錄比對。</span></p>') if n_exp else ""
     parts.append(
         '<section class="home-section" id="interactive" aria-labelledby="interactive-title"><div class="container">'
         '<div class="interactive-grid"><div class="interactive-copy">'
         '<h2 id="interactive-title">看見程式碼<br>在做什麼</h2>'
         '<p>物件導向與 MVC 最難的地方，是很多事情「看不見」：表單欄位怎麼變成 Action 參數、一個請求經過哪些元件。'
-        '互動實驗會把這些過程畫成可以逐步操作的圖。</p>'
-        f'<p class="status-line"><strong>規劃中</strong><span>{n_labs}還不能操作。實驗會以 JavaScript 模擬，瀏覽器中不會執行 C#。</span></p>'
-        '<a class="text-link" href="lab.html">查看實驗規劃 <span class="arrow" aria-hidden="true">→</span></a>'
+        '互動實驗把這些過程畫成可以逐步操作的畫面。</p>'
+        + status +
+        '<a class="text-link" href="lab.html">開啟互動實驗 <span class="arrow" aria-hidden="true">→</span></a>'
         '</div>' + BINDING_DIAGRAM + '</div></div></section>')
     # ---------------- 知識庫（LLM Wiki）
     st = stats
@@ -1180,61 +1185,34 @@ def kb_card(a: W.Article, ctx: dict) -> str:
 # ---------------------------------------------------------------------------
 # Interactive Lab 規劃頁
 # ---------------------------------------------------------------------------
-def build_lab_body(ctx: dict, labs: dict) -> str:
-    spec = labs.get("spec", {})
-    parts = ['<main id="main" tabindex="-1">',
-             page_head("互動實驗", "這裡列出規劃中的互動實驗：把看不見的過程畫成可以逐步操作的圖。實驗目前都還不能操作。",
-                       '<p class="sim-note"><strong>教學模擬</strong>實驗以 JavaScript 模擬，不是真實的 C# 執行環境。</p>'),
+def build_lab_body(ctx: dict, exps: list[dict]) -> str:
+    """互動實驗入口（Phase 5.5）：列出可操作的實驗；尚未開發的功能不列出、不放假按鈕。"""
+    title_of = lambda a: str(ctx["included"][a].meta.get("title")) if a in ctx["included"] else a  # noqa: E731
+    parts = ['<main id="main" tabindex="-1" class="lab-hub">',
+             page_head("互動實驗", "把看不見的過程變成可以逐步操作的畫面：物件怎麼建立、參考指向哪裡、一個請求經過哪些元件、資料何時真正寫入。",
+                       '<p class="sim-note"><strong>教學模擬</strong><span>實驗在瀏覽器中以 JavaScript 顯示預先定義的步驟，不會編譯或執行 C#。'
+                       '步驟與結果都與範例專案的實際執行紀錄比對過。</span></p>'),
              '<div class="container">',
-             '<section class="section" aria-labelledby="boundary-title"><h2 id="boundary-title">模擬與真實執行的界線</h2>'
-             '<div class="boundary">'
-             '<div class="t-controller"><h3>瀏覽器中的實驗（JavaScript 模擬）</h3><ul>'
-             '<li>只播放預先寫好的教學步驟，或依簡化規則計算結果。</li>'
-             '<li>不會編譯或執行 C#，不連線 ASP.NET、IIS 或 SQL Server。</li>'
-             '<li>每個實驗畫面都會固定顯示「教學模擬」標示。</li></ul></div>'
-             '<div class="t-view"><h3>真實 C# 驗證（範例專案）</h3><ul>'
-             '<li>範例程式以 .NET Framework 4.8、MSBuild 實際建置。</li>'
-             '<li>HTTP 行為以 IIS Express 實測，前端行為以瀏覽器實測。</li>'
-             '<li>模擬中的步驟與數值都取自這些實測紀錄，不自行編造。</li></ul></div>'
-             '</div></section>',
-             '<section class="section" aria-labelledby="labs-title"><h2 id="labs-title">實驗清單</h2><ol class="lab-list">']
-    for i, lab in enumerate(labs.get("labs", []), 1):
-        lessons = "、".join(title_link(x, ctx, "") for x in lab.get("lessons") or []) or "全站"
-        inter = "".join(f"<li>{esc(x)}</li>" for x in lab.get("interactions") or [])
-        parts.append(f'<li class="lab-card" id="lab-{esc(lab["id"])}"><span class="lab-num" aria-hidden="true">{i:02d}</span><div>'
-                     f'<div class="lab-head"><h3><span class="visually-hidden">實驗 {i}：</span>{esc(lab["zh"])}</h3>'
-                     f'<span class="lab-batch">規劃中</span></div>'
-                     f'<p>{esc(lab.get("goal"))}</p>'
-                     f'<ul>{inter}</ul>'
-                     f'<p class="lab-rel">相關文章：{lessons}</p></div></li>')
-    parts.append("</ol></section>")
-    regions = spec.get("regions") or []
-    if regions:
-        # Phase 4.2：介面規格與資料格式屬開發資訊，預設收合
-        parts.append('<section class="section" aria-labelledby="spec-title"><h2 id="spec-title">開發規格</h2>'
-                     '<details class="spec-details"><summary>顯示實驗的共用版面、元件與情境資料格式</summary>'
-                     '<p>所有實驗共用同一個版面。下圖是區域配置（寬螢幕）；手機上依序垂直排列。</p><div class="spec-grid">')
-        for r in regions:
-            parts.append(f'<div class="spec-region" style="grid-area:{esc(r["id"])}"><strong>{esc(r["name"])}</strong>'
-                         f'<code>{esc(r["id"])}</code><span>{esc(r["desc"])}</span></div>')
-        parts.append("</div>")
-        comps = spec.get("components") or []
-        if comps:
-            parts.append('<h3>共用元件</h3><div class="table-wrap"><table><thead><tr><th scope="col">元件</th><th scope="col">說明</th></tr></thead><tbody>')
-            for c in comps:
-                parts.append(f'<tr><th scope="row"><code>{esc(c["name"])}</code></th><td>{esc(c["desc"])}</td></tr>')
-            parts.append("</tbody></table></div>")
-        sc = spec.get("scenario_example")
-        if sc:
-            parts.append(f'<h3>情境資料範例：{esc(sc.get("lab"))} / {esc(sc.get("scenario"))}</h3>'
-                         f'<p>步驟取自實際紀錄 <code>{esc(sc.get("source"))}</code>。{esc(sc.get("note"))}</p>'
-                         '<div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">角色</th><th scope="col">類型</th>'
-                         '<th scope="col">步驟</th><th scope="col">內容</th></tr></thead><tbody>')
-            for s in sc.get("steps") or []:
-                parts.append(f'<tr><th scope="row">{esc(s.get("n"))}</th><td>{esc(s.get("actor"))}</td><td><code>{esc(s.get("kind"))}</code></td>'
-                             f'<td>{esc(s.get("title"))}</td><td><code>{esc(s.get("detail"))}</code></td></tr>')
-            parts.append("</tbody></table></div>")
-        parts.append('<p><a href="assets/labs.json">下載 labs.json（實驗定義資料）</a></p></details></section>')
+             '<section class="section" aria-labelledby="vd-list-title"><div class="lab-section-head">'
+             '<h2 id="vd-list-title">Visual Debugger</h2>'
+             '<p>像 IDE 的除錯器一樣逐行前進或後退，同時查看變數、物件、呼叫堆疊、HTTP 與資料庫狀態。每個實驗只顯示它需要的面板。</p></div>']
+    if exps:
+        parts.append(DP.lab_cards_html(exps, title_of))
+    else:
+        parts.append('<p class="empty-state"><strong>目前沒有可操作的實驗</strong>實驗的對應文章尚未發布。</p>')
+    parts.append('</section>')
+    parts.append(
+        '<section class="section" aria-labelledby="boundary-title"><h2 id="boundary-title">模擬與真實執行的界線</h2>'
+        '<div class="boundary">'
+        '<div class="t-controller"><h3>瀏覽器中的實驗（JavaScript 模擬）</h3><ul>'
+        '<li>只播放預先寫好的教學步驟；前進、後退都只是切換到已計算好的狀態。</li>'
+        '<li>不會編譯或執行 C#，不連線 ASP.NET、IIS 或 SQL Server，也不接受使用者輸入的程式碼。</li>'
+        '<li>「物件與參考」是概念示意，不是 CLR 實際的記憶體配置。</li></ul></div>'
+        '<div class="t-view"><h3>真實 C# 驗證（範例專案）</h3><ul>'
+        '<li>實驗中的程式碼直接取自範例專案，以 .NET Framework 4.8、MSBuild 實際建置。</li>'
+        '<li>主控台輸出、SQL 與 HTTP 結果，依實際執行紀錄與測試（KV、UT、HT、BT）比對。</li>'
+        '<li>比對沒有全部通過的實驗，會標示「尚未驗證」。</li></ul></div>'
+        '</div></section>')
     parts.append("</div></main>")
     return "\n".join(parts)
 
@@ -1320,6 +1298,10 @@ def build_lesson_body(md, art: W.Article, ctx: dict, registry: dict, mode: str) 
     back = [b for b in ctx["backlinks"].get(art.id, []) if b in ctx["included_ids"]]
     if back:
         groups.append(f'<div class="rel-group"><h3>被這些頁面引用</h3><ul>{_rel_list(back, ctx)}</ul></div>')
+    labs_here = DP.experiments_for_article(ctx.get("experiments", []), art.id)
+    if labs_here:
+        items = "".join(f'<li><a class="rel-link" href="../{DP.LAB_DIR}/{esc(e["id"])}.html">{esc(e["title"])}</a></li>' for e in labs_here)
+        groups.append(f'<div class="rel-group rel-labs"><h3>互動實驗</h3><ul>{items}</ul></div>')
     rel_html = ('<section class="relations" aria-labelledby="rel-title"><h2 id="rel-title">知識關聯</h2>'
                 f'<div class="rel-groups">{"".join(groups)}</div></section>') if groups else ""
 
@@ -1519,17 +1501,6 @@ def build_graph(ctx: dict, registry: dict) -> dict:
             "edges": [{"from": a, "to": b, "type": t} for a, b, t in sorted(edges)]}
 
 
-def load_labs(paths: W.Paths) -> dict:
-    p = paths.wiki / "practice" / "labs.yaml"
-    if not p.exists():
-        return {"labs": [], "spec": {}}
-    import yaml
-    data = yaml.safe_load(W.read_text(p)) or {}
-    data.setdefault("labs", [])
-    data.setdefault("spec", {})
-    return data
-
-
 # ---------------------------------------------------------------------------
 # 主流程
 # ---------------------------------------------------------------------------
@@ -1594,7 +1565,11 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
     }
     ctx["order"] = ordered_articles(included, curriculum)
     tpl = Template(W.read_text(paths.templates / "page.html"))
-    labs = load_labs(paths)
+    try:
+        exps = DP.site_experiments(paths, ctx["included_ids"], visible)
+    except EX.ExperimentError as exc:
+        raise BuildError(f"實驗資料錯誤：{exc}") from exc
+    ctx["experiments"] = exps
     stats = compute_stats(ctx, articles, registry)
     graph = build_graph(ctx, registry)
 
@@ -1614,10 +1589,10 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
         note = (f"{unpub} 篇文章尚未經使用者審核發布" if unpub else "本站文章皆已發布") if included else ""
 
     top_pages = (
-        ("index.html", "首頁", "home", build_index_body(ctx, stats, labs, mode)),
+        ("index.html", "首頁", "home", build_index_body(ctx, stats, exps, mode)),
         ("learn.html", "學習路線", "learn", build_learn_body(ctx, mode)),
         ("explore.html", "知識庫", "explore", build_explore_body(ctx, graph, mode)),
-        ("lab.html", "Interactive Lab", "lab", build_lab_body(ctx, labs)),
+        ("lab.html", "互動實驗", "lab", build_lab_body(ctx, exps)),
         ("search.html", "搜尋", "search", build_search_body(mode, len(included))),
         ("sources.html", "來源與授權", "sources", build_sources_body(registry, ctx, stats)),
     )
@@ -1630,6 +1605,13 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
         write(out / LESSON_DIR / f"{aid}.html",
               page(tpl, mode=mode, title=f"{aid} {art.meta.get('title')}", prefix="../", body=body, current="explore",
                    kind="article", description=str(art.meta.get("summary", "")), preview_note=note))
+    sub_drawer = sidenav_html(ctx, "../", None, drawer_only=True)
+    for e in exps:
+        title_of = lambda a: str(included[a].meta.get("title"))  # noqa: E731
+        write(out / DP.LAB_DIR / f"{e['id']}.html",
+              page(tpl, mode=mode, title=f"{e['title']}｜Visual Debugger", prefix="../", body=DP.build_debugger_body(e, title_of),
+                   current="lab", kind="debugger", description=e["summary"], drawer=sub_drawer,
+                   preview_note=note, scripts=("debugger.js",)))
     for rel_asset in sorted(ctx["assets"]):
         dest = out / "assets" / "wiki" / PurePosixPath(rel_asset)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1638,12 +1620,13 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
     index = SI.build_index(build_search_docs(md, ctx), mode)
     write(out / "assets" / "search-index.js", SI.to_js(index))
     write(out / "assets" / "graph.json", json.dumps(graph, ensure_ascii=False, indent=1) + "\n")
-    write(out / "assets" / "labs.json", json.dumps({"generated_by": "scripts/build.py", **labs}, ensure_ascii=False, indent=1) + "\n")
+    write(out / "assets" / "labs.json", json.dumps(DP.labs_json(exps), ensure_ascii=False, indent=1) + "\n")
 
     return {
         "mode": mode,
         "out": str(out),
-        "pages": len(top_pages) + len(included),
+        "pages": len(top_pages) + len(included) + len(exps),
+        "experiments": [e["id"] for e in exps],
         "articles_included": sorted(included),
         "articles_total": len(articles),
         "search_docs": len(index["docs"]),
