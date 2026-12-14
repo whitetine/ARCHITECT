@@ -2,11 +2,13 @@
 
 以 C#、物件導向與 **ASP.NET MVC 5（.NET Framework 4.8）** 為核心的繁體中文 LLM Wiki 與互動教學網站。最終以靜態網站形式發布在 GitHub Pages。
 
-> **目前狀態：V1.0 Beta 已公開發布（2026-12-12）。** 37 篇文章（17 篇課程、20 篇概念頁）經使用者批次核准為 `published`，公開網站：https://whitetine.github.io/ARCHITECT/ 。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行（VS2019 未測）；每個程式碼區塊旁標示「已驗證」「示意」或「對照」。Phase 5 互動實驗室仍為「規劃中」。發布報告：[reports/release-v1-beta.md](reports/release-v1-beta.md)。
+> **目前狀態：V1.0 Beta 已公開發布（2026-12-12）。** 37 篇文章（17 篇課程、20 篇概念頁）經使用者批次核准為 `published`，公開網站：https://whitetine.github.io/ARCHITECT/ 。範例程式碼已在 VS2022 / MSBuild 17.14 建置並執行（VS2019 未測）；每個程式碼區塊旁標示「已驗證」「示意」或「對照」。公開網站的互動實驗室仍為「規劃中」（Phase 5.5／5.7 只在 develop）。發布報告：[reports/release-v1-beta.md](reports/release-v1-beta.md)。
 >
 > **V2.0 後端（Phase 5.1B，develop 分支，2026-12-14）：** `backend/` 的 ASP.NET Core 10 API 已部署到 Azure App Service，`GET /api/health`：https://architect-api-ejfnd3aqe3ayhxhg.eastasia-01.azurewebsites.net/api/health 。已用 Managed Identity 實際連上 Azure SQL（SELECT 1）。尚無資料表、會員系統或前端串接；GitHub Pages 前端未變更。報告：[reports/phase5.1b-report.md](reports/phase5.1b-report.md)。
 >
 > **Phase 5.0／5.1C（develop，2026-12-14）：** 多章節架構（`wiki/chapters.yaml`，目前只有 Chapter 08，正式站輸出不變）；資料庫 Schema（14 張表）、Migration 與審查用 SQL 已在本機 LocalDB 驗證，**尚未套用到 Azure SQL**（待核准）；後端 CI 已啟用。報告：[reports/phase5.0-report.md](reports/phase5.0-report.md)。
+> **Phase 5.5／5.7（develop，2026-12-14，等待使用者驗收）：** Visual Debugger（8 個與 C# 範例實際執行結果比對過的逐步實驗，`lab/<id>.html`）與 Knowledge Graph（`graph.html`，由 Wiki 推導的章節、冊、單元與概念關聯圖）。都是純靜態功能，不呼叫 Azure。**尚未合併 main，GitHub Pages 未更新。** 報告：[reports/phase5.5-report.md](reports/phase5.5-report.md)、[reports/phase5.7-report.md](reports/phase5.7-report.md)。
+>
 > 開發規範：[AGENTS.md](AGENTS.md)｜設計決策：[decisions.md](decisions.md)｜Wiki 索引：[wiki/index.md](wiki/index.md)｜操作日誌：[wiki/log.md](wiki/log.md)
 
 ## 專案目標
@@ -40,7 +42,7 @@
 | `wiki/` | 知識庫：文章、索引、日誌、課程路線、反向連結、吸收紀錄 | ✅ |
 | `examples/oop/` | O01–O05 的可執行範例與預期編譯失敗的練習（[說明](examples/oop/README.md)） | ✅（不含 bin/obj） |
 | `examples/mvc5/` | Guestbook 留言板：MVC 5 Web 專案與測試程式（[說明](examples/mvc5/README.md)） | ✅（不含 bin/obj、資料庫檔） |
-| `scripts/` | `wikilib.py`（共用規則）、`build.py`、`highlight.py`（語法上色）、`searchindex.py`（搜尋索引）、`validate.py`、`sources_tool.py`、`verify_examples.py`（建置與執行範例）、`site_browser_test.py`（網站瀏覽器測試）、`site_screenshots.py` 與 `site_compare.py`（設計比較截圖） | ✅ |
+| `scripts/` | `wikilib.py`（共用規則）、`build.py`、`highlight.py`（語法上色）、`searchindex.py`（搜尋索引）、`validate.py`、`sources_tool.py`、`verify_examples.py`（建置與執行範例）、`site_browser_test.py`（網站瀏覽器測試）、`experiments.py` 與 `debugger_pages.py`（Visual Debugger）、`knowledge_graph.py`（知識圖譜）、`feature_browser_test.py` 與 `graph_browser_test.py`（互動功能瀏覽器測試）、`site_screenshots.py` 與 `site_compare.py`（設計比較截圖） | ✅ |
 | `templates/` | HTML 版型（`page.html`）、`assets/`（style.css、app.js、favicon.svg）、Wiki 文章範本 | ✅ |
 | `tests/` | 單元測試與 `fixtures/`（虛構測試資料） | ✅ |
 | `reports/` | 驗證報告；`reports/evidence/` 為範例建置與測試的實際輸出（路徑已改為 `<ROOT>`） | ✅ |
@@ -101,8 +103,14 @@ $env:PLAYWRIGHT_BROWSERS_PATH = "0"; .venv\Scripts\python -m playwright install 
 
 首頁的五冊書可以翻開（滑鼠移入；觸控或鍵盤按書本），右頁是該冊的章節目錄；書下方的「前往學習階段」連到學習路線。瀏覽器測試的 ST-24／ST-25 涵蓋這些操作，設計規格見 `reports/design-system.md` Part V3。
 
-網站頁面：`index.html`（首頁）、`learn.html`（學習路線與先修關係圖）、`explore.html`（知識庫）、`lab.html`（互動實驗規劃，Phase 5 實作）、`search.html`（全文搜尋）、`sources.html`（來源與程式碼驗證方式）、`lessons/<ID>.html`（文章）。
-資料檔 `assets/search-index.js`、`assets/graph.json`、`assets/labs.json` 由 build 產生，正式站只包含已發布文章。
+網站頁面：`index.html`（首頁）、`learn.html`（學習路線與先修關係圖）、`explore.html`（知識庫）、`lab.html`（互動實驗入口）、`lab/<id>.html`（Visual Debugger 實驗）、`graph.html`（Knowledge Graph）、`search.html`（全文搜尋）、`sources.html`（來源與程式碼驗證方式）、`lessons/<ID>.html`（文章）。
+資料檔 `assets/search-index.js`、`assets/graph.json`（schema v2）、`assets/labs.json` 由 build 產生，正式站只包含已發布文章。
+實驗資料在 `wiki/practice/experiments/*.yaml`（規格：[reports/visual-debugger-spec.md](reports/visual-debugger-spec.md)）；知識圖譜的資料來源與互動見 [reports/knowledge-graph-spec.md](reports/knowledge-graph-spec.md)。
+
+```powershell
+.venv\Scripts\python scripts\experiments.py              # 編譯並驗證所有實驗（與範例的執行證據比對）
+.venv\Scripts\python scripts\feature_browser_test.py      # Visual Debugger（VD-*）與 Knowledge Graph（KG-*）瀏覽器測試；--only vd|kg、--no-media
+```
 
 C# 範例的建置與測試（需要 Windows、Visual Studio 2022 的 MSBuild、IIS Express、LocalDB）：
 

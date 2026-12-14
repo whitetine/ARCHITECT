@@ -539,11 +539,15 @@ def validate_site_isolation(paths: W.Paths, articles: list[W.Article]) -> list[W
         except json.JSONDecodeError:
             data = {"nodes": []}
             issues.append(W.err("docs/assets/graph.json", "SITE_INDEX_FORMAT", "graph.json 無法解析"))
+        # Phase 5.7（schema v2）：課程單元與概念頁節點只能是已發布文章；關聯的兩端都必須是圖中的節點
+        node_ids = {n.get("id") for n in data.get("nodes", [])}
         for n in data.get("nodes", []):
-            if n.get("type") in ("lesson", "concept") and n.get("url") and n.get("id") in unpublished:
-                issues.append(W.err("docs/assets/graph.json", "SITE_UNPUBLISHED_LEAK", f"知識圖資料連到未發布文章 {n.get('id')}"))
-            if n.get("type") == "concept" and n.get("id") in unpublished:
-                issues.append(W.err("docs/assets/graph.json", "SITE_UNPUBLISHED_LEAK", f"知識圖資料含未發布概念頁 {n.get('id')}"))
+            if n.get("type") in ("lesson", "concept") and n.get("id") not in published:
+                issues.append(W.err("docs/assets/graph.json", "SITE_UNPUBLISHED_LEAK", f"知識圖資料含未發布文章 {n.get('id')}"))
+        for e in data.get("edges", []):
+            if e.get("from") not in node_ids or e.get("to") not in node_ids:
+                issues.append(W.err("docs/assets/graph.json", "SITE_GRAPH_DANGLING",
+                                    f"知識圖關聯指向不存在的節點 {e.get('from')} → {e.get('to')}"))
     return issues
 
 

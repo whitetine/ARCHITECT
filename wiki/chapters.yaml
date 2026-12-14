@@ -23,8 +23,9 @@ chapters:
   - id: CH08
     number: 8
     label: Chapter 08
-    # 課程中 Chapter 08 的正式名稱尚未由使用者提供，不自行命名（網站目前也不顯示章名）。
-    title: null
+    # 使用者決策 D5（2026-12-14）：暫定顯示名稱。這是暫定的教學分類名稱，不宣稱為課堂教材的正式章名。
+    title: 物件導向與 MVC 架構
+    title_note: 暫定的教學分類名稱，不是課堂教材的正式章名
     status: published
     curriculum: curriculum.yaml
     lesson_id_prefix: ""

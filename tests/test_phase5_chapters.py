@@ -58,7 +58,9 @@ class RealRepoChapterTests(unittest.TestCase):
         self.assertEqual(cur["default_chapter"], "CH08")
         self.assertEqual(len(cur["lessons"]), 17)
         self.assertTrue(all(l["chapter"] == "CH08" for l in cur["lessons"]))
-        self.assertIsNone(cur["chapters"][0]["title"], "Chapter 08 的章名未提供，不得自行命名")
+        # 使用者決策 D5：暫定顯示名稱，必須附上「不是正式章名」的說明
+        self.assertEqual(cur["chapters"][0]["title"], "物件導向與 MVC 架構")
+        self.assertIn("不是課堂教材的正式章名", cur["chapters"][0]["title_note"])
 
     def test_volumes_match_v1_bookshelf(self):
         cur = W.load_curriculum(W.Paths(REPO))

@@ -1,4082 +1,2793 @@
 {
- "schema_version": 1,
+ "schema_version": 2,
  "generated_by": "scripts/build.py",
+ "node_types": [
+  "chapter",
+  "volume",
+  "lesson",
+  "concept"
+ ],
+ "edge_types": [
+  "prerequisite",
+  "related",
+  "belongs-to",
+  "backlink"
+ ],
+ "chapters": [
+  {
+   "id": "CH08",
+   "label": "Chapter 08",
+   "title": "物件導向與 MVC 架構",
+   "title_note": "暫定的教學分類名稱，不是課堂教材的正式章名"
+  }
+ ],
  "nodes": [
+  {
+   "id": "CH08",
+   "type": "chapter",
+   "title": "物件導向與 MVC 架構",
+   "label": "Chapter 08",
+   "summary": "暫定的教學分類名稱，不是課堂教材的正式章名",
+   "chapter": "CH08",
+   "volume": null,
+   "url": null,
+   "tx": 0.0,
+   "ty": -598.1,
+   "x": 0.0,
+   "y": -1273.4
+  },
+  {
+   "id": "vol-01",
+   "type": "volume",
+   "title": "物件導向基礎",
+   "label": "第 1 冊",
+   "summary": "類別與物件、封裝、繼承、多型與物件協作。先學會用物件思考，才看得懂 MVC 為什麼這樣分工。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
+   "url": "learn.html#stage-01",
+   "tx": 0,
+   "ty": 0,
+   "x": -1040.0,
+   "y": 0
+  },
   {
    "id": "O01",
    "type": "lesson",
    "title": "物件導向入門",
-   "track": "oop",
+   "label": "O01",
+   "summary": "從「資料和函式分開放」的程序式寫法出發，理解物件導向為什麼把資料與行為包在一起，以及類別與物件的差別。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/O01.html",
-   "published_here": true
+   "tx": 560.3,
+   "ty": -40.2,
+   "x": -892.6,
+   "y": 1022.6
   },
   {
    "id": "O02",
    "type": "lesson",
    "title": "類別與物件",
-   "track": "oop",
+   "label": "O02",
+   "summary": "拆解一個 C# 類別的組成：欄位、屬性、方法、建構式與 this，並把 Guestbook 留言寫成第一個完整的純 C# 類別。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/O02.html",
-   "published_here": true
+   "tx": 347.8,
+   "ty": -371.8,
+   "x": -1190.0,
+   "y": 828.7
   },
   {
    "id": "O03",
    "type": "lesson",
    "title": "封裝與抽象",
-   "track": "oop",
+   "label": "O03",
+   "summary": "用存取修飾詞與屬性讓物件自己守住規則（封裝），再用介面描述「能做什麼」而不暴露「怎麼做」（抽象）。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/O03.html",
-   "published_here": true
+   "tx": 288.7,
+   "ty": -24.3,
+   "x": -1386.8,
+   "y": 422.3
   },
   {
    "id": "O04",
    "type": "lesson",
    "title": "繼承與多型",
-   "track": "oop",
+   "label": "O04",
+   "summary": "用 is-a 關係理解繼承，用 virtual / override 與介面實作理解多型，並看清 override 與 new（隱藏）的差別。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/O04.html",
-   "published_here": true
+   "tx": 59.4,
+   "ty": 138.4,
+   "x": -1582.2,
+   "y": 18.7
   },
   {
    "id": "O05",
    "type": "lesson",
    "title": "物件協作",
-   "track": "oop",
+   "label": "O05",
+   "summary": "物件如何合作完成一件事：has-a 與組合、依賴、耦合與內聚；把 Guestbook 拆成 Guestbooks、GuestbookService 與儲存介面。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/O05.html",
-   "published_here": true
+   "tx": -12.6,
+   "ty": 329.7,
+   "x": -1035.4,
+   "y": -235.4
+  },
+  {
+   "id": "vol-02",
+   "type": "volume",
+   "title": "Web 基礎",
+   "label": "第 2 冊",
+   "summary": "HTTP、URL、GET / POST、Request 與 Response，以及程式為什麼需要關注點分離。",
+   "chapter": "CH08",
+   "volume": "vol-02",
+   "color": "web",
+   "url": "learn.html#stage-02",
+   "tx": 0,
+   "ty": 560,
+   "x": -520.0,
+   "y": 0
   },
   {
    "id": "W01",
    "type": "lesson",
    "title": "Web 基礎",
-   "track": "web",
+   "label": "W01",
+   "summary": "瀏覽器與伺服器如何對話：Client/Server、HTTP 請求與回應、URL、GET 與 POST，以及表單資料如何以 name=value 送出。",
+   "chapter": "CH08",
+   "volume": "vol-02",
+   "color": "web",
    "url": "lessons/W01.html",
-   "published_here": true
+   "tx": 558.4,
+   "ty": 513.8,
+   "x": -636.3,
+   "y": 413.6
   },
   {
    "id": "W02",
    "type": "lesson",
    "title": "為何需要架構",
-   "track": "web",
+   "label": "W02",
+   "summary": "從一個把 SQL、規則與 HTML 全部寫在一起的留言板出發，看出混雜程式碼的問題，理解關注點分離，並回答「為什麼需要 MVC、不用 MVC 能不能建網站」。",
+   "chapter": "CH08",
+   "volume": "vol-02",
+   "color": "web",
    "url": "lessons/W02.html",
-   "published_here": true
+   "tx": 275.5,
+   "ty": 486.3,
+   "x": -510.0,
+   "y": 714.4
+  },
+  {
+   "id": "vol-03",
+   "type": "volume",
+   "title": "ASP.NET MVC 5",
+   "label": "第 3 冊",
+   "summary": "Routing、Controller、Action、Model Binding、Razor View、PartialView 與 AJAX：一個請求在 MVC 5 中的完整旅程。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
+   "url": "learn.html#stage-03",
+   "tx": 0,
+   "ty": 1120,
+   "x": 0.0,
+   "y": 0
   },
   {
    "id": "M01",
    "type": "lesson",
    "title": "MVC 概念",
-   "track": "mvc",
+   "label": "M01",
+   "summary": "Model、View、Controller 各自負責什麼、彼此如何依賴，以及 MVC 與 OOP、三層式架構的關係；把 W02 的混雜留言板拆成 MVC 的骨架。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M01.html",
-   "published_here": true
+   "tx": 314.8,
+   "ty": 1061.8,
+   "x": -182.2,
+   "y": 295.7
   },
   {
    "id": "M02",
    "type": "lesson",
    "title": "請求生命週期",
-   "track": "mvc",
+   "label": "M02",
+   "summary": "一個請求從網址到 HTML 的完整旅程：Routing 找到 Controller 與 Action、框架建立 Controller、參數繫結、Action 回傳 ActionResult、框架執行結果並產生回應。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M02.html",
-   "published_here": true
+   "tx": 379.0,
+   "ty": 1307.3,
+   "x": 135.5,
+   "y": 115.4
   },
   {
    "id": "M03",
    "type": "lesson",
    "title": "Model 深入",
-   "track": "mvc",
+   "label": "M03",
+   "summary": "「Model」在不同語境指不同東西：Domain Model、Entity、ViewModel、Service、資料存取。本單元逐一區分，並把 Guestbook 拆成 Entity、ViewModel 與 Service。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M03.html",
-   "published_here": true
+   "tx": 223.5,
+   "ty": 1509.1,
+   "x": 395.1,
+   "y": 544.3
   },
   {
    "id": "M04",
    "type": "lesson",
    "title": "Controller 深入",
-   "track": "mvc",
+   "label": "M04",
+   "summary": "GET 與 POST 兩個 Edit 方法如何分工；Action 參數從哪裡來；Model Binding、ModelState、Bind、CSRF 防護與 PRG（RedirectToAction）如何組成一個安全的表單流程。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M04.html",
-   "published_here": true
+   "tx": -137.3,
+   "ty": 1458.5,
+   "x": 172.1,
+   "y": 647.3
   },
   {
    "id": "M05",
    "type": "lesson",
    "title": "View 深入",
-   "track": "mvc",
+   "label": "M05",
+   "summary": "Razor 語法、@model 強型別 View、ViewBag 與 ViewData、Layout 與 _ViewStart、HTML Helper、Partial View，以及「View 能不能直接操作資料庫」。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M05.html",
-   "published_here": true
+   "tx": -355.9,
+   "ty": 1352.8,
+   "x": 306.0,
+   "y": 1022.8
   },
   {
    "id": "M06",
    "type": "lesson",
    "title": "非同步更新",
-   "track": "mvc",
+   "label": "M06",
+   "summary": "AJAX 讓頁面不重新載入就和伺服器交換資料；MVC 5 可以回傳 PartialViewResult（HTML 片段）或 JSON。本單元也釐清傳統 MVC、SPA 與 SSR 的差別。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/M06.html",
-   "published_here": true
+   "tx": -475.8,
+   "ty": 1568.6,
+   "x": 403.9,
+   "y": 60.2
+  },
+  {
+   "id": "vol-04",
+   "type": "volume",
+   "title": "資料存取（EF6）",
+   "label": "第 4 冊",
+   "summary": "DbContext、DbSet、LINQ、變更追蹤與 SaveChanges，以及 Code First 與 Database First 的差異。",
+   "chapter": "CH08",
+   "volume": "vol-04",
+   "color": "data-access",
+   "url": "learn.html#stage-04",
+   "tx": 0,
+   "ty": 1680,
+   "x": 520.0,
+   "y": 0
   },
   {
    "id": "D01",
    "type": "lesson",
    "title": "資料存取（Entity Framework 6）",
-   "track": "data-access",
+   "label": "D01",
+   "summary": "用 EF6 的 DbContext 與 DbSet 存取資料：查詢何時真正執行、變更追蹤如何運作、為什麼要 SaveChanges 才寫入，以及 Code First 與 Database First 的差異。",
+   "chapter": "CH08",
+   "volume": "vol-04",
+   "color": "data-access",
    "url": "lessons/D01.html",
-   "published_here": true
+   "tx": 381.6,
+   "ty": 1760.5,
+   "x": 729.2,
+   "y": 263.1
+  },
+  {
+   "id": "vol-05",
+   "type": "volume",
+   "title": "架構比較與實作",
+   "label": "第 5 冊",
+   "summary": "分清 MVC 與三層式架構、MVC 5 與 ASP.NET Core MVC；再以 Guestbook 留言板整合 CRUD、驗證與安全性。",
+   "chapter": "CH08",
+   "volume": "vol-05",
+   "color": "comparisons",
+   "url": "learn.html#stage-05",
+   "tx": 0,
+   "ty": 2240,
+   "x": 1040.0,
+   "y": 0
   },
   {
    "id": "C01",
    "type": "lesson",
    "title": "架構比較",
-   "track": "comparisons",
+   "label": "C01",
+   "summary": "區分三組常被混為一談的概念：MVC 與三層式架構（N-Layer）、layer 與 tier、ASP.NET MVC 5 與 ASP.NET Core MVC（以及 EF6 與 EF Core）。回答「MVC 是否等於三層式架構？」",
+   "chapter": "CH08",
+   "volume": "vol-05",
+   "color": "comparisons",
    "url": "lessons/C01.html",
-   "published_here": true
+   "tx": 327.0,
+   "ty": 1987.0,
+   "x": 750.2,
+   "y": -322.5
   },
   {
    "id": "P01",
    "type": "lesson",
    "title": "留言板實作",
-   "track": "practice",
+   "label": "P01",
+   "summary": "把前面各單元的 Guestbook 片段組成完整的 CRUD 與回覆功能，逐項檢查伺服端驗證、授權、overposting、CSRF、輸出編碼與 SQL injection，並對照 Phase 3 實際建置與測試的結果。",
+   "chapter": "CH08",
+   "volume": "vol-05",
+   "color": "comparisons",
    "url": "lessons/P01.html",
-   "published_here": true
+   "tx": -140.9,
+   "ty": 2060.6,
+   "x": 979.3,
+   "y": 361.9
   },
   {
    "id": "P02",
    "type": "lesson",
    "title": "綜合評量",
-   "track": "practice",
+   "label": "P02",
+   "summary": "以 Guestbook 為情境的綜合練習：追蹤一次請求的資料流、找出程式碼中的錯誤、把混雜的 Action 重構成分層寫法，以及判斷架構情境題。每題附參考解答與對應單元。",
+   "chapter": "CH08",
+   "volume": "vol-05",
+   "color": "comparisons",
    "url": "lessons/P02.html",
-   "published_here": true
+   "tx": 128.0,
+   "ty": 2229.8,
+   "x": 1072.9,
+   "y": -262.3
   },
   {
    "id": "K-bind-overposting",
    "type": "concept",
    "title": "Bind 與 overposting",
-   "track": "mvc",
+   "label": "Bind 與 overposting",
+   "summary": "Overposting 是攻擊者多送表單上沒有的欄位，讓 Model Binding 改到不該改的屬性；MVC 5 可用 Bind(Include=...) 限制，本課程主線改用 ViewModel。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-bind-overposting.html",
-   "published_here": true
+   "tx": -704.0,
+   "ty": 1264.3,
+   "x": -167.8,
+   "y": 1085.9
   },
   {
    "id": "K-class-object",
    "type": "concept",
    "title": "類別、物件與實例",
-   "track": "oop",
+   "label": "類別、物件與實例",
+   "summary": "類別是型別的藍圖，物件是依藍圖建立在記憶體中的實例；變數存的是指向物件的參考。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-class-object.html",
-   "published_here": true
+   "tx": -274.6,
+   "ty": 254.7,
+   "x": -851.4,
+   "y": -56.9
   },
   {
    "id": "K-code-first-vs-database-first",
    "type": "concept",
    "title": "Code First 與 Database First",
-   "track": "data-access",
+   "label": "Code First 與 Database First",
+   "summary": "EF6 建立模型的兩種工作流程：Code First 先寫 C# 類別再產生資料庫；Database First 從既有資料庫反向產生 EDMX 模型與類別。本網站以 Code First 為主要實作教學，並保留 Database First 的對照。",
+   "chapter": "CH08",
+   "volume": "vol-04",
+   "color": "data-access",
    "url": "lessons/K-code-first-vs-database-first.html",
-   "published_here": true
+   "tx": -419.6,
+   "ty": 1994.1,
+   "x": 827.6,
+   "y": 818.3
   },
   {
    "id": "K-composition",
    "type": "concept",
    "title": "組合（has-a）",
-   "track": "oop",
+   "label": "組合（has-a）",
+   "summary": "組合是以欄位持有其他物件並把工作委派給它；比繼承鬆散，被持有的物件可以替換。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-composition.html",
-   "published_here": true
+   "tx": -538.9,
+   "ty": 168.9,
+   "x": -1438.7,
+   "y": -545.9
   },
   {
    "id": "K-constructor",
    "type": "concept",
    "title": "建構式",
-   "track": "oop",
+   "label": "建構式",
+   "summary": "建構式在 new 時自動執行，負責讓物件一出生就處於合法狀態；可多載、可用 this() 與 base() 鏈結。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-constructor.html",
-   "published_here": true
+   "tx": -499.1,
+   "ty": -82.9,
+   "x": -1207.2,
+   "y": -738.8
   },
   {
    "id": "K-coupling-cohesion",
    "type": "concept",
    "title": "內聚與耦合",
-   "track": "oop",
+   "label": "內聚與耦合",
+   "summary": "耦合是模組之間相互依賴的程度，內聚是模組內部各元素彼此關聯的強度；目標是健康的高內聚、低耦合。本頁並列軟體工程知識體系與教學來源的說法。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-coupling-cohesion.html",
-   "published_here": true
+   "tx": -271.4,
+   "ty": -231.3,
+   "x": -940.6,
+   "y": -1125.1
   },
   {
    "id": "K-csrf-antiforgery",
    "type": "concept",
    "title": "CSRF 與 AntiForgeryToken",
-   "track": "mvc",
+   "label": "CSRF 與 AntiForgeryToken",
+   "summary": "CSRF 利用瀏覽器自動附上 cookie 的特性偽造請求；MVC 5 以 @Html.AntiForgeryToken() 與 [ValidateAntiForgeryToken] 比對兩個 token 來防禦。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-csrf-antiforgery.html",
-   "published_here": true
+   "tx": -532.3,
+   "ty": 1006.1,
+   "x": -64.7,
+   "y": 741.3
   },
   {
    "id": "K-dbcontext-change-tracking",
    "type": "concept",
    "title": "DbContext 與變更追蹤",
-   "track": "data-access",
+   "label": "DbContext 與變更追蹤",
+   "summary": "DbContext 只追蹤查出或加入的實體，記錄它們的狀態；SaveChanges 時才依狀態寫入資料庫。追蹤不等於已寫入。",
+   "chapter": "CH08",
+   "volume": "vol-04",
+   "color": "data-access",
    "url": "lessons/K-dbcontext-change-tracking.html",
-   "published_here": true
+   "tx": -220.2,
+   "ty": 1743.2,
+   "x": 489.3,
+   "y": -265.5
   },
   {
    "id": "K-encapsulation",
    "type": "concept",
    "title": "封裝",
-   "track": "oop",
+   "label": "封裝",
+   "summary": "封裝是隱藏內部狀態、只透過公開成員存取，目的在於讓物件自己守住規則；它不等於把所有成員設成 private。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-encapsulation.html",
-   "published_here": true
+   "tx": -32.9,
+   "ty": -458.1,
+   "x": -839.1,
+   "y": -607.3
   },
   {
    "id": "K-http-request-response",
    "type": "concept",
    "title": "HTTP 請求與回應",
-   "track": "web",
+   "label": "HTTP 請求與回應",
+   "summary": "瀏覽器送出 request、伺服器回傳 response；兩者都是獨立的訊息，HTTP 本身無狀態。",
+   "chapter": "CH08",
+   "volume": "vol-02",
+   "color": "web",
    "url": "lessons/K-http-request-response.html",
-   "published_here": true
+   "tx": 3.2,
+   "ty": 732.0,
+   "x": -418.6,
+   "y": -598.6
   },
   {
    "id": "K-interface",
    "type": "concept",
    "title": "介面",
-   "track": "oop",
+   "label": "介面",
+   "summary": "介面是一份「能做什麼」的契約；呼叫端依賴介面而非具體類別，實作就可以替換。C# 7.3 的介面成員沒有實作內容。",
+   "chapter": "CH08",
+   "volume": "vol-01",
+   "color": "oop",
    "url": "lessons/K-interface.html",
-   "published_here": true
+   "tx": -28.7,
+   "ty": -146.3,
+   "x": -1070.0,
+   "y": 312.9
   },
   {
    "id": "K-model-binding",
    "type": "concept",
    "title": "Model Binding（模型繫結）",
-   "track": "mvc",
+   "label": "Model Binding（模型繫結）",
+   "summary": "框架在呼叫 Action 之前，依名稱把路由、查詢字串與表單的值轉成參數或物件；它不會查詢資料庫。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-model-binding.html",
-   "published_here": true
+   "tx": -432.0,
+   "ty": 759.7,
+   "x": -399.7,
+   "y": 96.5
   },
   {
    "id": "K-model-entity-viewmodel",
    "type": "concept",
    "title": "Model、Entity、ViewModel、Service、Repository",
-   "track": "mvc",
+   "label": "Model、Entity、ViewModel、Service、Repository",
+   "summary": "五個常被混用的名詞：MVC 的 Model 是一個區域；Entity 對應資料表；ViewModel 對應畫面；Service 封裝使用情境；Repository 封裝資料存取，是可選的模式。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-model-entity-viewmodel.html",
-   "published_here": true
+   "tx": -253.7,
+   "ty": 867.9,
+   "x": -99.4,
+   "y": -76.3
   },
   {
    "id": "K-modelstate-validation",
    "type": "concept",
    "title": "ModelState 與伺服端驗證",
-   "track": "mvc",
+   "label": "ModelState 與伺服端驗證",
+   "summary": "DataAnnotations 宣告規則，繫結時檢查並把錯誤寫入 ModelState；Action 以 ModelState.IsValid 決定重新顯示表單或繼續處理。本頁並列官方教學對「驗證何時發生」的兩種描述。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-modelstate-validation.html",
-   "published_here": true
+   "tx": -167.7,
+   "ty": 1051.9,
+   "x": -265.8,
+   "y": -273.3
   },
   {
    "id": "K-mvc-vs-three-tier",
    "type": "concept",
    "title": "MVC 與三層式架構",
-   "track": "comparisons",
+   "label": "MVC 與三層式架構",
+   "summary": "MVC 是職責分離模式，主要組織「請求處理與畫面」；三層式架構（UI / BLL / DAL）是整個應用程式的邏輯分層；三階層部署（tier）是實體部署。三者不相等，但可以同時存在。",
+   "chapter": "CH08",
+   "volume": "vol-05",
+   "color": "comparisons",
    "url": "lessons/K-mvc-vs-three-tier.html",
-   "published_here": true
+   "tx": 101.0,
+   "ty": 1743.1,
+   "x": 684.4,
+   "y": -894.4
   },
   {
    "id": "K-partialview-ajax",
    "type": "concept",
    "title": "PartialView 與 AJAX",
-   "track": "mvc",
+   "label": "PartialView 與 AJAX",
+   "summary": "Partial View 是伺服器端產生 HTML 片段的範本；AJAX 是瀏覽器端 JavaScript 發出請求的方式。PartialView 不會自行發送 AJAX。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-partialview-ajax.html",
-   "published_here": true
+   "tx": 97.0,
+   "ty": 968.7,
+   "x": 102.5,
+   "y": -1133.4
   },
   {
    "id": "K-prg-redirecttoaction",
    "type": "concept",
    "title": "RedirectToAction 與 PRG",
-   "track": "mvc",
+   "label": "RedirectToAction 與 PRG",
+   "summary": "RedirectToAction 回傳「重新導向」結果，讓瀏覽器自己再送一次 GET；POST 成功後重新導向（Post/Redirect/Get）可避免重新整理時重送表單。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-prg-redirecttoaction.html",
-   "published_here": true
+   "tx": 43.9,
+   "ty": 1262.6,
+   "x": -30.3,
+   "y": -756.2
   },
   {
    "id": "K-razor",
    "type": "concept",
    "title": "Razor 語法",
-   "track": "mvc",
+   "label": "Razor 語法",
+   "summary": "Razor 是在 HTML 中以 @ 嵌入 C# 的伺服端範本語法；它在伺服器執行，瀏覽器只收到產生的 HTML。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-razor.html",
-   "published_here": true
+   "tx": 559.7,
+   "ty": 959.5,
+   "x": 256.1,
+   "y": -940.7
   },
   {
    "id": "K-routing",
    "type": "concept",
    "title": "Routing（路由）",
-   "track": "mvc",
+   "label": "Routing（路由）",
+   "summary": "Routing 依 URL 樣式決定由哪個 Controller 的哪個 Action 處理請求；MVC 5 的預設樣式是 {controller}/{action}/{id}。",
+   "chapter": "CH08",
+   "volume": "vol-03",
+   "color": "mvc",
    "url": "lessons/K-routing.html",
-   "published_here": true
+   "tx": 643.2,
+   "ty": 1221.7,
+   "x": 146.1,
+   "y": -431.4
   },
   {
    "id": "K-separation-of-concerns",
    "type": "concept",
    "title": "關注點分離（SoC）",
-   "track": "web",
+   "label": "關注點分離（SoC）",
+   "summary": "依職責拆分程式，讓每段程式只關心一件事；它是 OOP 職責拆分、MVC 與分層架構共同的出發點。",
+   "chapter": "CH08",
+   "volume": "vol-02",
+   "color": "web",
    "url": "lessons/K-separation-of-concerns.html",
-   "published_here": true
-  },
-  {
-   "id": "S02",
-   "type": "source",
-   "title": "菜雞與物件導向 (0): 前言",
-   "status": "absorbed",
-   "url": "sources.html#S02"
-  },
-  {
-   "id": "S02-01",
-   "type": "source",
-   "title": "菜雞與物件導向 (1): 類別、物件",
-   "status": "absorbed",
-   "url": "sources.html#S02-01"
-  },
-  {
-   "id": "S02-02",
-   "type": "source",
-   "title": "菜雞與物件導向 (2): 建構式、多載",
-   "status": "absorbed",
-   "url": "sources.html#S02-02"
-  },
-  {
-   "id": "S02-03",
-   "type": "source",
-   "title": "菜雞與物件導向 (3): 封裝",
-   "status": "absorbed",
-   "url": "sources.html#S02-03"
-  },
-  {
-   "id": "S02-04",
-   "type": "source",
-   "title": "菜雞與物件導向 (4): 繼承",
-   "status": "absorbed",
-   "url": "sources.html#S02-04"
-  },
-  {
-   "id": "S02-05",
-   "type": "source",
-   "title": "菜雞與物件導向 (5): 多型",
-   "status": "absorbed",
-   "url": "sources.html#S02-05"
-  },
-  {
-   "id": "S02-06",
-   "type": "source",
-   "title": "菜雞與物件導向 (6): 抽象、覆寫",
-   "status": "absorbed",
-   "url": "sources.html#S02-06"
-  },
-  {
-   "id": "S02-07",
-   "type": "source",
-   "title": "菜雞與物件導向 (7): 介面",
-   "status": "absorbed",
-   "url": "sources.html#S02-07"
-  },
-  {
-   "id": "S02-08",
-   "type": "source",
-   "title": "菜雞與物件導向 (8): 內聚、耦合",
-   "status": "absorbed",
-   "url": "sources.html#S02-08"
-  },
-  {
-   "id": "S04",
-   "type": "source",
-   "title": "跟著小明一起搞懂技術名詞：MVC、SPA 與 SSR",
-   "status": "absorbed",
-   "url": "sources.html#S04"
-  },
-  {
-   "id": "S06",
-   "type": "source",
-   "title": "An overview of HTTP",
-   "status": "absorbed",
-   "url": "sources.html#S06"
-  },
-  {
-   "id": "S07",
-   "type": "source",
-   "title": "Sending form data",
-   "status": "absorbed",
-   "url": "sources.html#S07"
-  },
-  {
-   "id": "MS01",
-   "type": "source",
-   "title": "Getting Started with ASP.NET MVC 5",
-   "status": "absorbed",
-   "url": "sources.html#MS01"
-  },
-  {
-   "id": "MS02",
-   "type": "source",
-   "title": "Adding a New Controller",
-   "status": "absorbed",
-   "url": "sources.html#MS02"
-  },
-  {
-   "id": "MS03",
-   "type": "source",
-   "title": "Adding a View to an MVC app",
-   "status": "absorbed",
-   "url": "sources.html#MS03"
-  },
-  {
-   "id": "MS04",
-   "type": "source",
-   "title": "Adding a New Model",
-   "status": "absorbed",
-   "url": "sources.html#MS04"
-  },
-  {
-   "id": "MS05",
-   "type": "source",
-   "title": "Examining the Edit Action Methods and Views for the Movie Controller",
-   "status": "absorbed",
-   "url": "sources.html#MS05"
-  },
-  {
-   "id": "MS06",
-   "type": "source",
-   "title": "Adding Validation",
-   "status": "absorbed",
-   "url": "sources.html#MS06"
-  },
-  {
-   "id": "MS07",
-   "type": "source",
-   "title": "XSRF/CSRF Prevention in ASP.NET MVC and Web Pages",
-   "status": "absorbed",
-   "url": "sources.html#MS07"
-  },
-  {
-   "id": "MS09",
-   "type": "source",
-   "title": "Code First to a New Database - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS09"
-  },
-  {
-   "id": "MS10",
-   "type": "source",
-   "title": "Database First - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS10"
-  },
-  {
-   "id": "MS11",
-   "type": "source",
-   "title": "Working with entity states - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS11"
-  },
-  {
-   "id": "MS12",
-   "type": "source",
-   "title": "Object-Oriented Programming - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS12"
-  },
-  {
-   "id": "MS13",
-   "type": "source",
-   "title": "Classes, structs, and records - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS13"
-  },
-  {
-   "id": "MS15",
-   "type": "source",
-   "title": "Working with DbContext - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS15"
-  },
-  {
-   "id": "MS16",
-   "type": "source",
-   "title": "Querying and Finding Entities - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS16"
-  },
-  {
-   "id": "MS17",
-   "type": "source",
-   "title": "Compare EF6 and EF Core",
-   "status": "absorbed",
-   "url": "sources.html#MS17"
-  },
-  {
-   "id": "MS18",
-   "type": "source",
-   "title": "Overview of ASP.NET Core MVC",
-   "status": "absorbed",
-   "url": "sources.html#MS18"
-  },
-  {
-   "id": "MS19",
-   "type": "source",
-   "title": "Controller.RedirectToAction Method (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS19"
-  },
-  {
-   "id": "MS20",
-   "type": "source",
-   "title": "Controller.PartialView Method (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS20"
-  },
-  {
-   "id": "MS21",
-   "type": "source",
-   "title": "BindAttribute Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS21"
-  },
-  {
-   "id": "MS22",
-   "type": "source",
-   "title": "Common web application architectures",
-   "status": "absorbed",
-   "url": "sources.html#MS22"
-  },
-  {
-   "id": "MS23",
-   "type": "source",
-   "title": "DefaultModelBinder Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS23"
-  },
-  {
-   "id": "MS24",
-   "type": "source",
-   "title": "PartialViewResult Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS24"
-  },
-  {
-   "id": "MS25",
-   "type": "source",
-   "title": "Working with Transactions - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS25"
-  },
-  {
-   "id": "MS26",
-   "type": "source",
-   "title": "No-Tracking Queries - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS26"
-  },
-  {
-   "id": "MS27",
-   "type": "source",
-   "title": "Code First Conventions - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS27"
-  },
-  {
-   "id": "MS28",
-   "type": "source",
-   "title": "Relationships, navigation properties, and foreign keys - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS28"
-  },
-  {
-   "id": "MS29",
-   "type": "source",
-   "title": "Logging and intercepting database operations - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS29"
-  },
-  {
-   "id": "MS30",
-   "type": "source",
-   "title": "HtmlHelper.Raw Method (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS30"
-  },
-  {
-   "id": "MS31",
-   "type": "source",
-   "title": "Controller.Json Method (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS31"
-  },
-  {
-   "id": "MS32",
-   "type": "source",
-   "title": "AjaxRequestExtensions.IsAjaxRequest(HttpRequestBase) Method (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS32"
-  },
-  {
-   "id": "MS33",
-   "type": "source",
-   "title": "HttpResponse.TrySkipIisCustomErrors Property (System.Web)",
-   "status": "absorbed",
-   "url": "sources.html#MS33"
-  },
-  {
-   "id": "MS34",
-   "type": "source",
-   "title": "RedirectToRouteResult Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS34"
-  },
-  {
-   "id": "MS35",
-   "type": "source",
-   "title": "Code First Data Annotations - EF6",
-   "status": "absorbed",
-   "url": "sources.html#MS35"
-  },
-  {
-   "id": "MS36",
-   "type": "source",
-   "title": "HttpResponse.Redirect Method (System.Web)",
-   "status": "absorbed",
-   "url": "sources.html#MS36"
-  },
-  {
-   "id": "MS37",
-   "type": "source",
-   "title": "Access Modifiers - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS37"
-  },
-  {
-   "id": "MS38",
-   "type": "source",
-   "title": "Constructors - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS38"
-  },
-  {
-   "id": "MS39",
-   "type": "source",
-   "title": "Value types - C# reference",
-   "status": "absorbed",
-   "url": "sources.html#MS39"
-  },
-  {
-   "id": "MS40",
-   "type": "source",
-   "title": "Reference types - C# reference",
-   "status": "absorbed",
-   "url": "sources.html#MS40"
-  },
-  {
-   "id": "MS41",
-   "type": "source",
-   "title": "Abstract and Sealed Classes and Class Members - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS41"
-  },
-  {
-   "id": "MS42",
-   "type": "source",
-   "title": "override modifier - C# reference",
-   "status": "absorbed",
-   "url": "sources.html#MS42"
-  },
-  {
-   "id": "MS43",
-   "type": "source",
-   "title": "Polymorphism - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS43"
-  },
-  {
-   "id": "MS44",
-   "type": "source",
-   "title": "Query Execution（LINQ to Entities）",
-   "status": "absorbed",
-   "url": "sources.html#MS44"
-  },
-  {
-   "id": "MS45",
-   "type": "source",
-   "title": "ActionResult Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS45"
-  },
-  {
-   "id": "MS46",
-   "type": "source",
-   "title": "Authentication and Authorization in ASP.NET Web API",
-   "status": "absorbed",
-   "url": "sources.html#MS46"
-  },
-  {
-   "id": "MS47",
-   "type": "source",
-   "title": "AuthorizeAttribute Class (System.Web.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS47"
-  },
-  {
-   "id": "MS48",
-   "type": "source",
-   "title": "Properties - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS48"
-  },
-  {
-   "id": "MS49",
-   "type": "source",
-   "title": "Fields - C#",
-   "status": "absorbed",
-   "url": "sources.html#MS49"
-  },
-  {
-   "id": "MS50",
-   "type": "source",
-   "title": "ASP.NET Web Stack 原始碼（MVC 5.2.9 / Razor 3.2.9 / Web Pages 3.2.9，tag v3.2.9）節錄檔案",
-   "status": "absorbed",
-   "url": "sources.html#MS50"
-  },
-  {
-   "id": "MS51",
-   "type": "source",
-   "title": "ASP.NET Web Stack 原始碼：ValueProviderFactories 與表單/路由 value provider（tag v3.2.9）",
-   "status": "absorbed",
-   "url": "sources.html#MS51"
-  },
-  {
-   "id": "MS52",
-   "type": "source",
-   "title": "HttpRequestValidationException Class (System.Web)",
-   "status": "absorbed",
-   "url": "sources.html#MS52"
-  },
-  {
-   "id": "MS53",
-   "type": "source",
-   "title": "ControllerBase Class (Microsoft.AspNetCore.Mvc)",
-   "status": "absorbed",
-   "url": "sources.html#MS53"
-  },
-  {
-   "id": "S08",
-   "type": "source",
-   "title": "Guide to the Software Engineering Body of Knowledge (SWEBOK Guide) v4.0a",
-   "status": "absorbed",
-   "url": "sources.html#S08"
+   "tx": 326.0,
+   "ty": 710.4,
+   "x": -341.9,
+   "y": -1058.8
   }
  ],
  "edges": [
   {
    "from": "C01",
    "to": "K-code-first-vs-database-first",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "K-code-first-vs-database-first",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "K-separation-of-concerns",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "M01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "M03",
-   "type": "related"
-  },
-  {
-   "from": "C01",
-   "to": "MS01",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS04",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS17",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS22",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "C01",
-   "to": "MS53",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "P02",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "P02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "C01",
-   "to": "P02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "C01",
    "to": "W02",
-   "type": "links-to"
-  },
-  {
-   "from": "C01",
-   "to": "W02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "D01",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "K-code-first-vs-database-first",
-   "type": "links-to"
-  },
-  {
-   "from": "D01",
-   "to": "K-code-first-vs-database-first",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
-  },
-  {
-   "from": "D01",
-   "to": "K-dbcontext-change-tracking",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "M03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "D01",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "D01",
-   "to": "MS04",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS09",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS10",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS15",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS16",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS17",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS25",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS26",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS27",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS28",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS29",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS35",
-   "type": "cites"
-  },
-  {
-   "from": "D01",
-   "to": "MS44",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "O05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "D01",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "D01",
-   "to": "P01",
-   "type": "prerequisite"
-  },
-  {
-   "from": "D01",
-   "to": "P01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-bind-overposting",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "K-dbcontext-change-tracking",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-bind-overposting",
    "to": "K-model-binding",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-bind-overposting",
    "to": "K-model-entity-viewmodel",
-   "type": "links-to"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "K-model-entity-viewmodel",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-bind-overposting",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "MS21",
-   "type": "cites"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-bind-overposting",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-bind-overposting",
-   "to": "P01",
-   "type": "related"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-composition",
-   "type": "prerequisite"
+   "type": "backlink"
   },
   {
    "from": "K-class-object",
    "to": "K-constructor",
-   "type": "links-to"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-constructor",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-constructor",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-class-object",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-dbcontext-change-tracking",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-encapsulation",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-interface",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-class-object",
-   "to": "K-model-entity-viewmodel",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-class-object",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "K-class-object",
-   "to": "MS39",
-   "type": "cites"
-  },
-  {
-   "from": "K-class-object",
-   "to": "MS40",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-class-object",
    "to": "O01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-class-object",
-   "to": "O01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-class-object",
    "to": "O02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-class-object",
-   "to": "O02",
-   "type": "related"
-  },
-  {
-   "from": "K-class-object",
-   "to": "S02-01",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-code-first-vs-database-first",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-code-first-vs-database-first",
    "to": "D01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "D01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-code-first-vs-database-first",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-code-first-vs-database-first",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "M03",
-   "type": "related"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "MS09",
-   "type": "cites"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "MS10",
-   "type": "cites"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "MS17",
-   "type": "cites"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "MS27",
-   "type": "cites"
-  },
-  {
-   "from": "K-code-first-vs-database-first",
-   "to": "MS35",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-composition",
    "to": "K-class-object",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-composition",
    "to": "K-coupling-cohesion",
-   "type": "links-to"
-  },
-  {
-   "from": "K-composition",
-   "to": "K-coupling-cohesion",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-composition",
-   "to": "K-coupling-cohesion",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-composition",
    "to": "K-interface",
-   "type": "links-to"
-  },
-  {
-   "from": "K-composition",
-   "to": "K-interface",
-   "type": "related"
-  },
-  {
-   "from": "K-composition",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-composition",
    "to": "O04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-composition",
-   "to": "O04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-composition",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-composition",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "K-composition",
-   "to": "S02-04",
-   "type": "cites"
-  },
-  {
-   "from": "K-composition",
-   "to": "S02-07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-constructor",
    "to": "K-class-object",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-constructor",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "K-constructor",
-   "to": "K-model-binding",
-   "type": "related"
-  },
-  {
-   "from": "K-constructor",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "K-constructor",
-   "to": "MS38",
-   "type": "cites"
-  },
-  {
-   "from": "K-constructor",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-constructor",
    "to": "O02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-constructor",
-   "to": "O02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-constructor",
    "to": "O04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-constructor",
-   "to": "O04",
-   "type": "related"
-  },
-  {
-   "from": "K-constructor",
-   "to": "S02-02",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-coupling-cohesion",
    "to": "K-composition",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-coupling-cohesion",
    "to": "K-interface",
-   "type": "links-to"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "K-interface",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-coupling-cohesion",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-coupling-cohesion",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "K-separation-of-concerns",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-coupling-cohesion",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "S02-04",
-   "type": "cites"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "S02-08",
-   "type": "cites"
-  },
-  {
-   "from": "K-coupling-cohesion",
-   "to": "S08",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-csrf-antiforgery",
    "to": "K-http-request-response",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-csrf-antiforgery",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "M04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-csrf-antiforgery",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "M05",
-   "type": "related"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "MS07",
-   "type": "cites"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-csrf-antiforgery",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-csrf-antiforgery",
-   "to": "P01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-dbcontext-change-tracking",
    "to": "D01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "D01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-dbcontext-change-tracking",
    "to": "K-bind-overposting",
-   "type": "links-to"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "K-bind-overposting",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-dbcontext-change-tracking",
    "to": "K-class-object",
-   "type": "links-to"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "K-code-first-vs-database-first",
-   "type": "prerequisite"
+   "type": "backlink"
   },
   {
    "from": "K-dbcontext-change-tracking",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "M03",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-dbcontext-change-tracking",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "MS15",
-   "type": "cites"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "MS16",
-   "type": "cites"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "MS25",
-   "type": "cites"
-  },
-  {
-   "from": "K-dbcontext-change-tracking",
-   "to": "MS26",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-encapsulation",
    "to": "K-class-object",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-encapsulation",
    "to": "K-coupling-cohesion",
-   "type": "links-to"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "K-coupling-cohesion",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-encapsulation",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "K-modelstate-validation",
-   "type": "related"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "MS37",
-   "type": "cites"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "MS48",
-   "type": "cites"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "MS49",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-encapsulation",
    "to": "O03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "O03",
-   "type": "related"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "S02-03",
-   "type": "cites"
-  },
-  {
-   "from": "K-encapsulation",
-   "to": "S02-04",
-   "type": "cites"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-csrf-antiforgery",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-model-binding",
-   "type": "prerequisite"
+   "type": "backlink"
   },
   {
    "from": "K-http-request-response",
    "to": "K-prg-redirecttoaction",
-   "type": "links-to"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-prg-redirecttoaction",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-prg-redirecttoaction",
-   "type": "related"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-razor",
-   "type": "prerequisite"
+   "type": "backlink"
   },
   {
    "from": "K-http-request-response",
    "to": "K-routing",
-   "type": "links-to"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-routing",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "K-routing",
-   "type": "related"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "S06",
-   "type": "cites"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-http-request-response",
    "to": "W01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-http-request-response",
-   "to": "W01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "C01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "K-class-object",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "K-composition",
-   "type": "links-to"
-  },
-  {
-   "from": "K-interface",
-   "to": "K-composition",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "K-coupling-cohesion",
-   "type": "links-to"
-  },
-  {
-   "from": "K-interface",
-   "to": "K-coupling-cohesion",
-   "type": "related"
-  },
-  {
-   "from": "K-interface",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "K-interface",
-   "to": "MS37",
-   "type": "cites"
-  },
-  {
-   "from": "K-interface",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "O03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-interface",
-   "to": "O03",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "O04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-interface",
-   "to": "O04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-interface",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-interface",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "K-interface",
-   "to": "S02-06",
-   "type": "cites"
-  },
-  {
-   "from": "K-interface",
-   "to": "S02-07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-bind-overposting",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-bind-overposting",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-bind-overposting",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-constructor",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-constructor",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-http-request-response",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-model-entity-viewmodel",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-model-entity-viewmodel",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-modelstate-validation",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-modelstate-validation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "K-routing",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "K-routing",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "M02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-binding",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "MS23",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "MS51",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-binding",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "D01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "D01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "K-bind-overposting",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "K-bind-overposting",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "K-class-object",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "K-model-binding",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "M03",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-model-entity-viewmodel",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "MS04",
-   "type": "cites"
-  },
-  {
-   "from": "K-model-entity-viewmodel",
-   "to": "MS18",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-modelstate-validation",
    "to": "K-encapsulation",
-   "type": "links-to"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "K-encapsulation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-modelstate-validation",
    "to": "K-model-binding",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-modelstate-validation",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "M04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-modelstate-validation",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "M05",
-   "type": "related"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "MS23",
-   "type": "cites"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "MS35",
-   "type": "cites"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-modelstate-validation",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "P01",
-   "type": "related"
-  },
-  {
-   "from": "K-modelstate-validation",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-mvc-vs-three-tier",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-mvc-vs-three-tier",
    "to": "K-model-entity-viewmodel",
-   "type": "links-to"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "K-model-entity-viewmodel",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-mvc-vs-three-tier",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-mvc-vs-three-tier",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "M01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-mvc-vs-three-tier",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "M03",
-   "type": "related"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "K-mvc-vs-three-tier",
-   "to": "MS22",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-partialview-ajax",
    "to": "K-csrf-antiforgery",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-partialview-ajax",
    "to": "K-http-request-response",
-   "type": "links-to"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "K-http-request-response",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-partialview-ajax",
    "to": "K-razor",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-partialview-ajax",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "M05",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-partialview-ajax",
    "to": "M06",
-   "type": "links-to"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "M06",
-   "type": "related"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "MS20",
-   "type": "cites"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "MS24",
-   "type": "cites"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "MS32",
-   "type": "cites"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "K-partialview-ajax",
-   "to": "S04",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-prg-redirecttoaction",
    "to": "K-http-request-response",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-prg-redirecttoaction",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "M02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-prg-redirecttoaction",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "MS19",
-   "type": "cites"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "MS34",
-   "type": "cites"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-prg-redirecttoaction",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-prg-redirecttoaction",
-   "to": "P01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-razor",
    "to": "K-http-request-response",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-razor",
    "to": "K-partialview-ajax",
-   "type": "links-to"
-  },
-  {
-   "from": "K-razor",
-   "to": "K-partialview-ajax",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-razor",
-   "to": "K-partialview-ajax",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-razor",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-razor",
-   "to": "M01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-razor",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-razor",
-   "to": "M05",
-   "type": "related"
-  },
-  {
-   "from": "K-razor",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "K-razor",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "K-razor",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "K-razor",
-   "to": "MS30",
-   "type": "cites"
-  },
-  {
-   "from": "K-razor",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-routing",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-routing",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-routing",
    "to": "K-http-request-response",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "K-routing",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "K-routing",
-   "to": "K-model-binding",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-routing",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-routing",
-   "to": "M02",
-   "type": "related"
-  },
-  {
-   "from": "K-routing",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "K-routing",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "K-routing",
-   "to": "MS51",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-separation-of-concerns",
    "to": "K-coupling-cohesion",
-   "type": "links-to"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "K-coupling-cohesion",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-separation-of-concerns",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "K-mvc-vs-three-tier",
-   "type": "prerequisite"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "K-separation-of-concerns",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "M01",
-   "type": "related"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "MS22",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-separation-of-concerns",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "S02-07",
-   "type": "cites"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "S04",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "K-separation-of-concerns",
    "to": "W02",
-   "type": "links-to"
-  },
-  {
-   "from": "K-separation-of-concerns",
-   "to": "W02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "C01",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M01",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "K-model-entity-viewmodel",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "K-model-entity-viewmodel",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "K-separation-of-concerns",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "M02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M01",
-   "to": "M02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "M03",
-   "type": "related"
-  },
-  {
-   "from": "M01",
-   "to": "MS01",
-   "type": "cites"
-  },
-  {
-   "from": "M01",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "M01",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "M01",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "M01",
-   "to": "MS22",
-   "type": "cites"
-  },
-  {
-   "from": "M01",
-   "to": "MS50",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "M01",
-   "to": "S04",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "W01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M01",
    "to": "W02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "K-http-request-response",
-   "type": "links-to"
-  },
-  {
-   "from": "M02",
-   "to": "K-http-request-response",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "M02",
-   "to": "K-model-binding",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "K-prg-redirecttoaction",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "K-routing",
-   "type": "links-to"
-  },
-  {
-   "from": "M02",
-   "to": "K-routing",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "M01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "M03",
-   "type": "links-to"
-  },
-  {
-   "from": "M02",
-   "to": "M03",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M02",
-   "to": "M03",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "M02",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "M02",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS19",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS23",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS24",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS34",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS45",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "M02",
-   "to": "MS51",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "O04",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M02",
    "to": "W01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "D01",
-   "type": "links-to"
-  },
-  {
-   "from": "M03",
-   "to": "D01",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M03",
-   "to": "D01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "K-bind-overposting",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
-  },
-  {
-   "from": "M03",
-   "to": "K-dbcontext-change-tracking",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "K-model-entity-viewmodel",
-   "type": "links-to"
-  },
-  {
-   "from": "M03",
-   "to": "K-model-entity-viewmodel",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "M03",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "M02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "M03",
-   "to": "M04",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M03",
-   "to": "M04",
-   "type": "related"
-  },
-  {
-   "from": "M03",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS04",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS15",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS22",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS26",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS27",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS35",
-   "type": "cites"
-  },
-  {
-   "from": "M03",
-   "to": "MS44",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "O03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M03",
    "to": "O05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "D01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "K-bind-overposting",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "K-bind-overposting",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "K-csrf-antiforgery",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "K-csrf-antiforgery",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "K-model-binding",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "K-modelstate-validation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "K-prg-redirecttoaction",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "K-prg-redirecttoaction",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "M02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "M03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "M05",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M04",
-   "to": "M05",
-   "type": "related"
-  },
-  {
-   "from": "M04",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS07",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS16",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS19",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS21",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS23",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS25",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS29",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS46",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS47",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "M04",
-   "to": "MS51",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "P01",
-   "type": "links-to"
-  },
-  {
-   "from": "M04",
-   "to": "P01",
-   "type": "related"
-  },
-  {
-   "from": "M04",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "M04",
    "to": "W01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "K-csrf-antiforgery",
-   "type": "links-to"
-  },
-  {
-   "from": "M05",
-   "to": "K-csrf-antiforgery",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "M05",
-   "to": "K-modelstate-validation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "K-partialview-ajax",
-   "type": "links-to"
-  },
-  {
-   "from": "M05",
-   "to": "K-partialview-ajax",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "K-razor",
-   "type": "links-to"
-  },
-  {
-   "from": "M05",
-   "to": "K-razor",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "M03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "M04",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "M06",
-   "type": "links-to"
-  },
-  {
-   "from": "M05",
-   "to": "M06",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M05",
-   "to": "M06",
-   "type": "related"
-  },
-  {
-   "from": "M05",
-   "to": "MS02",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS20",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS30",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "M05",
-   "to": "P01",
-   "type": "prerequisite"
+   "type": "backlink"
   },
   {
    "from": "M05",
    "to": "W02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M06",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "M06",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M06",
    "to": "K-csrf-antiforgery",
-   "type": "links-to"
-  },
-  {
-   "from": "M06",
-   "to": "K-csrf-antiforgery",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M06",
    "to": "K-partialview-ajax",
-   "type": "links-to"
-  },
-  {
-   "from": "M06",
-   "to": "K-partialview-ajax",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "M06",
    "to": "M04",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "M06",
    "to": "M05",
-   "type": "links-to"
-  },
-  {
-   "from": "M06",
-   "to": "M05",
-   "type": "related"
-  },
-  {
-   "from": "M06",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS07",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS20",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS24",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS31",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS32",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS33",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "M06",
-   "to": "P02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "M06",
-   "to": "S04",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O01",
    "to": "K-class-object",
-   "type": "links-to"
-  },
-  {
-   "from": "O01",
-   "to": "K-class-object",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O01",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "O01",
-   "to": "M01",
-   "type": "related"
-  },
-  {
-   "from": "O01",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "O01",
-   "to": "MS13",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O01",
    "to": "O02",
-   "type": "links-to"
-  },
-  {
-   "from": "O01",
-   "to": "O02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "O01",
-   "to": "O02",
-   "type": "related"
-  },
-  {
-   "from": "O01",
-   "to": "S02",
-   "type": "cites"
-  },
-  {
-   "from": "O01",
-   "to": "S02-01",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O02",
    "to": "K-class-object",
-   "type": "links-to"
-  },
-  {
-   "from": "O02",
-   "to": "K-class-object",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O02",
    "to": "K-constructor",
-   "type": "links-to"
-  },
-  {
-   "from": "O02",
-   "to": "K-constructor",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O02",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "O02",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS38",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS39",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS40",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS48",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "MS49",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O02",
    "to": "O01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "O02",
    "to": "O03",
-   "type": "links-to"
-  },
-  {
-   "from": "O02",
-   "to": "O03",
-   "type": "prerequisite"
-  },
-  {
-   "from": "O02",
-   "to": "O03",
-   "type": "related"
-  },
-  {
-   "from": "O02",
-   "to": "S02-01",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "S02-02",
-   "type": "cites"
-  },
-  {
-   "from": "O02",
-   "to": "S02-03",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O03",
    "to": "K-encapsulation",
-   "type": "links-to"
-  },
-  {
-   "from": "O03",
-   "to": "K-encapsulation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O03",
    "to": "K-interface",
-   "type": "links-to"
-  },
-  {
-   "from": "O03",
-   "to": "K-interface",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O03",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "O03",
-   "to": "K-modelstate-validation",
-   "type": "related"
-  },
-  {
-   "from": "O03",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "O03",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "O03",
-   "to": "MS37",
-   "type": "cites"
-  },
-  {
-   "from": "O03",
-   "to": "MS48",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O03",
    "to": "O02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "O03",
    "to": "O04",
-   "type": "links-to"
-  },
-  {
-   "from": "O03",
-   "to": "O04",
-   "type": "prerequisite"
-  },
-  {
-   "from": "O03",
-   "to": "O04",
-   "type": "related"
-  },
-  {
-   "from": "O03",
-   "to": "S02-03",
-   "type": "cites"
-  },
-  {
-   "from": "O03",
-   "to": "S02-06",
-   "type": "cites"
-  },
-  {
-   "from": "O03",
-   "to": "S02-07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O04",
    "to": "K-composition",
-   "type": "links-to"
-  },
-  {
-   "from": "O04",
-   "to": "K-composition",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O04",
    "to": "K-constructor",
-   "type": "links-to"
-  },
-  {
-   "from": "O04",
-   "to": "K-constructor",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O04",
    "to": "K-interface",
-   "type": "links-to"
-  },
-  {
-   "from": "O04",
-   "to": "K-interface",
-   "type": "related"
-  },
-  {
-   "from": "O04",
-   "to": "MS12",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "MS13",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "MS38",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "MS41",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "MS42",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "MS43",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O04",
    "to": "O03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "O04",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "O04",
-   "to": "O05",
-   "type": "prerequisite"
-  },
-  {
-   "from": "O04",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "O04",
-   "to": "S02-04",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "S02-05",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "S02-06",
-   "type": "cites"
-  },
-  {
-   "from": "O04",
-   "to": "S02-07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "K-composition",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "K-composition",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "K-coupling-cohesion",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "K-coupling-cohesion",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "K-interface",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "K-interface",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "K-separation-of-concerns",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "M01",
-   "type": "prerequisite"
-  },
-  {
-   "from": "O05",
-   "to": "M01",
-   "type": "related"
-  },
-  {
-   "from": "O05",
-   "to": "MS22",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "O04",
-   "type": "links-to"
-  },
-  {
-   "from": "O05",
-   "to": "S02-04",
-   "type": "cites"
-  },
-  {
-   "from": "O05",
-   "to": "S02-07",
-   "type": "cites"
-  },
-  {
-   "from": "O05",
-   "to": "S02-08",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "O05",
    "to": "W01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "D01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-bind-overposting",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-bind-overposting",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-code-first-vs-database-first",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-code-first-vs-database-first",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-csrf-antiforgery",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-csrf-antiforgery",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-dbcontext-change-tracking",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-dbcontext-change-tracking",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-modelstate-validation",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-modelstate-validation",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "K-prg-redirecttoaction",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "K-prg-redirecttoaction",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "M04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "M06",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "M06",
-   "type": "related"
-  },
-  {
-   "from": "P01",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS06",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS07",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS16",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS19",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS21",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS25",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS27",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS46",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS47",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "P01",
-   "to": "MS52",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "O02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "O03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "O05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "P02",
-   "type": "links-to"
-  },
-  {
-   "from": "P01",
-   "to": "P02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "P01",
-   "to": "P02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P01",
    "to": "W02",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "C01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "D01",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "D01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "K-mvc-vs-three-tier",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "K-mvc-vs-three-tier",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "K-partialview-ajax",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "K-partialview-ajax",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "K-prg-redirecttoaction",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "K-prg-redirecttoaction",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "M02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M03",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M04",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "M04",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "M06",
-   "type": "links-to"
-  },
-  {
-   "from": "P02",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS07",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS11",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS16",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS18",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS19",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS20",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS22",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS35",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS50",
-   "type": "cites"
-  },
-  {
-   "from": "P02",
-   "to": "MS51",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "O05",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "P02",
    "to": "P01",
-   "type": "links-to"
+   "type": "backlink"
   },
   {
    "from": "W01",
    "to": "K-http-request-response",
-   "type": "links-to"
-  },
-  {
-   "from": "W01",
-   "to": "K-http-request-response",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "W01",
    "to": "K-model-binding",
-   "type": "links-to"
-  },
-  {
-   "from": "W01",
-   "to": "K-model-binding",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "W01",
    "to": "M02",
-   "type": "links-to"
-  },
-  {
-   "from": "W01",
-   "to": "M02",
-   "type": "related"
-  },
-  {
-   "from": "W01",
-   "to": "MS05",
-   "type": "cites"
-  },
-  {
-   "from": "W01",
-   "to": "MS36",
-   "type": "cites"
-  },
-  {
-   "from": "W01",
-   "to": "S06",
-   "type": "cites"
-  },
-  {
-   "from": "W01",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "W01",
    "to": "W02",
-   "type": "links-to"
-  },
-  {
-   "from": "W01",
-   "to": "W02",
-   "type": "prerequisite"
-  },
-  {
-   "from": "W01",
-   "to": "W02",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "W02",
    "to": "C01",
-   "type": "links-to"
-  },
-  {
-   "from": "W02",
-   "to": "C01",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "W02",
    "to": "K-separation-of-concerns",
-   "type": "links-to"
-  },
-  {
-   "from": "W02",
-   "to": "K-separation-of-concerns",
-   "type": "related"
+   "type": "backlink"
   },
   {
    "from": "W02",
    "to": "M01",
-   "type": "links-to"
-  },
-  {
-   "from": "W02",
-   "to": "M01",
-   "type": "prerequisite"
-  },
-  {
-   "from": "W02",
-   "to": "M01",
-   "type": "related"
-  },
-  {
-   "from": "W02",
-   "to": "MS03",
-   "type": "cites"
-  },
-  {
-   "from": "W02",
-   "to": "MS22",
-   "type": "cites"
-  },
-  {
-   "from": "W02",
-   "to": "MS52",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "W02",
    "to": "O05",
-   "type": "links-to"
-  },
-  {
-   "from": "W02",
-   "to": "O05",
-   "type": "related"
-  },
-  {
-   "from": "W02",
-   "to": "S04",
-   "type": "cites"
-  },
-  {
-   "from": "W02",
-   "to": "S07",
-   "type": "cites"
+   "type": "backlink"
   },
   {
    "from": "W02",
    "to": "W01",
-   "type": "links-to"
+   "type": "backlink"
+  },
+  {
+   "from": "C01",
+   "to": "vol-05",
+   "type": "belongs-to"
+  },
+  {
+   "from": "D01",
+   "to": "vol-04",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-bind-overposting",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-class-object",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-code-first-vs-database-first",
+   "to": "vol-04",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-composition",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-constructor",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-coupling-cohesion",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-csrf-antiforgery",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-dbcontext-change-tracking",
+   "to": "vol-04",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-encapsulation",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "vol-02",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-interface",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-model-binding",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-model-entity-viewmodel",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-modelstate-validation",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-mvc-vs-three-tier",
+   "to": "vol-05",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-partialview-ajax",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-prg-redirecttoaction",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-razor",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-routing",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "vol-02",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M01",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M02",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M03",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M04",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M05",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "M06",
+   "to": "vol-03",
+   "type": "belongs-to"
+  },
+  {
+   "from": "O01",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "O02",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "O03",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "O04",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "O05",
+   "to": "vol-01",
+   "type": "belongs-to"
+  },
+  {
+   "from": "P01",
+   "to": "vol-05",
+   "type": "belongs-to"
+  },
+  {
+   "from": "P02",
+   "to": "vol-05",
+   "type": "belongs-to"
+  },
+  {
+   "from": "W01",
+   "to": "vol-02",
+   "type": "belongs-to"
+  },
+  {
+   "from": "W02",
+   "to": "vol-02",
+   "type": "belongs-to"
+  },
+  {
+   "from": "vol-01",
+   "to": "CH08",
+   "type": "belongs-to"
+  },
+  {
+   "from": "vol-02",
+   "to": "CH08",
+   "type": "belongs-to"
+  },
+  {
+   "from": "vol-03",
+   "to": "CH08",
+   "type": "belongs-to"
+  },
+  {
+   "from": "vol-04",
+   "to": "CH08",
+   "type": "belongs-to"
+  },
+  {
+   "from": "vol-05",
+   "to": "CH08",
+   "type": "belongs-to"
+  },
+  {
+   "from": "C01",
+   "to": "P02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "D01",
+   "to": "P01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-composition",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-constructor",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-dbcontext-change-tracking",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-encapsulation",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-interface",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-model-entity-viewmodel",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-composition",
+   "to": "K-coupling-cohesion",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-dbcontext-change-tracking",
+   "to": "K-code-first-vs-database-first",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-csrf-antiforgery",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-model-binding",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-prg-redirecttoaction",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-razor",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-routing",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-bind-overposting",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-modelstate-validation",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-razor",
+   "to": "K-partialview-ajax",
+   "type": "prerequisite"
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "K-mvc-vs-three-tier",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M01",
+   "to": "C01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M01",
+   "to": "M02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M02",
+   "to": "M03",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M03",
+   "to": "D01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M03",
+   "to": "M04",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M04",
+   "to": "M05",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M05",
+   "to": "M06",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M05",
+   "to": "P01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "M06",
+   "to": "P02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "O01",
+   "to": "O02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "O02",
+   "to": "O03",
+   "type": "prerequisite"
+  },
+  {
+   "from": "O03",
+   "to": "O04",
+   "type": "prerequisite"
+  },
+  {
+   "from": "O04",
+   "to": "O05",
+   "type": "prerequisite"
+  },
+  {
+   "from": "O05",
+   "to": "M01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "P01",
+   "to": "P02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "W01",
+   "to": "W02",
+   "type": "prerequisite"
+  },
+  {
+   "from": "W02",
+   "to": "M01",
+   "type": "prerequisite"
+  },
+  {
+   "from": "C01",
+   "to": "K-code-first-vs-database-first",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "C01",
+   "to": "K-mvc-vs-three-tier",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "C01",
+   "to": "K-separation-of-concerns",
+   "type": "related"
+  },
+  {
+   "from": "C01",
+   "to": "M03",
+   "type": "related"
+  },
+  {
+   "from": "C01",
+   "to": "P02",
+   "type": "related"
+  },
+  {
+   "from": "C01",
+   "to": "W02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "D01",
+   "to": "C01",
+   "type": "related"
+  },
+  {
+   "from": "D01",
+   "to": "K-code-first-vs-database-first",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "D01",
+   "to": "K-dbcontext-change-tracking",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "D01",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "D01",
+   "to": "P01",
+   "type": "related"
+  },
+  {
+   "from": "K-bind-overposting",
+   "to": "K-dbcontext-change-tracking",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-bind-overposting",
+   "to": "K-model-entity-viewmodel",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-bind-overposting",
+   "to": "M04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-bind-overposting",
+   "to": "P01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-class-object",
+   "to": "K-constructor",
+   "type": "related"
+  },
+  {
+   "from": "K-class-object",
+   "to": "O01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-class-object",
+   "to": "O02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-code-first-vs-database-first",
+   "to": "M03",
+   "type": "related"
+  },
+  {
+   "from": "K-composition",
+   "to": "K-coupling-cohesion",
+   "type": "related"
+  },
+  {
+   "from": "K-composition",
+   "to": "K-interface",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-composition",
+   "to": "O04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-composition",
+   "to": "O05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-constructor",
+   "to": "K-model-binding",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-constructor",
+   "to": "O02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-constructor",
+   "to": "O04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-coupling-cohesion",
+   "to": "K-interface",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-coupling-cohesion",
+   "to": "K-mvc-vs-three-tier",
+   "type": "related"
+  },
+  {
+   "from": "K-coupling-cohesion",
+   "to": "K-separation-of-concerns",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-coupling-cohesion",
+   "to": "O05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-csrf-antiforgery",
+   "to": "M04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-csrf-antiforgery",
+   "to": "M05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-csrf-antiforgery",
+   "to": "P01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-dbcontext-change-tracking",
+   "to": "M03",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-dbcontext-change-tracking",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "K-encapsulation",
+   "to": "K-coupling-cohesion",
+   "type": "related"
+  },
+  {
+   "from": "K-encapsulation",
+   "to": "K-modelstate-validation",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-encapsulation",
+   "to": "O03",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-prg-redirecttoaction",
+   "type": "related"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "K-routing",
+   "type": "related"
+  },
+  {
+   "from": "K-http-request-response",
+   "to": "W01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-interface",
+   "to": "O03",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-interface",
+   "to": "O04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-interface",
+   "to": "O05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-bind-overposting",
+   "type": "related"
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-model-entity-viewmodel",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-modelstate-validation",
+   "type": "related"
+  },
+  {
+   "from": "K-model-binding",
+   "to": "K-routing",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-binding",
+   "to": "M02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-binding",
+   "to": "M04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-entity-viewmodel",
+   "to": "D01",
+   "type": "related"
+  },
+  {
+   "from": "K-model-entity-viewmodel",
+   "to": "M03",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-model-entity-viewmodel",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "K-modelstate-validation",
+   "to": "M04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-modelstate-validation",
+   "to": "M05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-modelstate-validation",
+   "to": "P01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-mvc-vs-three-tier",
+   "to": "K-model-entity-viewmodel",
+   "type": "related"
+  },
+  {
+   "from": "K-mvc-vs-three-tier",
+   "to": "M01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-mvc-vs-three-tier",
+   "to": "M03",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-partialview-ajax",
+   "to": "K-http-request-response",
+   "type": "related"
+  },
+  {
+   "from": "K-partialview-ajax",
+   "to": "M05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-partialview-ajax",
+   "to": "M06",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-prg-redirecttoaction",
+   "to": "M02",
+   "type": "related"
+  },
+  {
+   "from": "K-prg-redirecttoaction",
+   "to": "M04",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-prg-redirecttoaction",
+   "to": "P01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-razor",
+   "to": "K-partialview-ajax",
+   "type": "related"
+  },
+  {
+   "from": "K-razor",
+   "to": "M01",
+   "type": "related"
+  },
+  {
+   "from": "K-razor",
+   "to": "M05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-routing",
+   "to": "C01",
+   "type": "related"
+  },
+  {
+   "from": "K-routing",
+   "to": "M02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "K-mvc-vs-three-tier",
+   "type": "related"
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "M01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "O05",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "K-separation-of-concerns",
+   "to": "W02",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "M01",
+   "to": "C01",
+   "type": "related"
+  },
+  {
+   "from": "M01",
+   "to": "K-model-entity-viewmodel",
+   "type": "related"
+  },
+  {
+   "from": "M01",
+   "to": "M02",
+   "type": "related"
+  },
+  {
+   "from": "M01",
+   "to": "M03",
+   "type": "related"
+  },
+  {
+   "from": "M02",
+   "to": "K-http-request-response",
+   "type": "related"
+  },
+  {
+   "from": "M02",
+   "to": "M03",
+   "type": "related"
+  },
+  {
+   "from": "M02",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "M03",
+   "to": "D01",
+   "type": "related"
+  },
+  {
+   "from": "M03",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "M04",
+   "to": "M05",
+   "type": "related"
+  },
+  {
+   "from": "M04",
+   "to": "P01",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "M05",
+   "to": "M06",
+   "type": "related",
+   "mutual": true
+  },
+  {
+   "from": "M06",
+   "to": "C01",
+   "type": "related"
+  },
+  {
+   "from": "M06",
+   "to": "K-csrf-antiforgery",
+   "type": "related"
+  },
+  {
+   "from": "O01",
+   "to": "M01",
+   "type": "related"
+  },
+  {
+   "from": "O01",
+   "to": "O02",
+   "type": "related"
+  },
+  {
+   "from": "O02",
+   "to": "O03",
+   "type": "related"
+  },
+  {
+   "from": "O03",
+   "to": "K-modelstate-validation",
+   "type": "related"
+  },
+  {
+   "from": "O03",
+   "to": "O04",
+   "type": "related"
+  },
+  {
+   "from": "O04",
+   "to": "O05",
+   "type": "related"
+  },
+  {
+   "from": "O05",
+   "to": "M01",
+   "type": "related"
+  },
+  {
+   "from": "P01",
+   "to": "K-code-first-vs-database-first",
+   "type": "related"
+  },
+  {
+   "from": "P01",
+   "to": "K-dbcontext-change-tracking",
+   "type": "related"
+  },
+  {
+   "from": "P01",
+   "to": "M06",
+   "type": "related"
+  },
+  {
+   "from": "P01",
+   "to": "P02",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "D01",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "K-mvc-vs-three-tier",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "K-partialview-ajax",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "K-prg-redirecttoaction",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "M02",
+   "type": "related"
+  },
+  {
+   "from": "P02",
+   "to": "M04",
+   "type": "related"
+  },
+  {
+   "from": "W01",
+   "to": "K-model-binding",
+   "type": "related"
+  },
+  {
+   "from": "W01",
+   "to": "M02",
+   "type": "related"
+  },
+  {
+   "from": "W01",
+   "to": "W02",
+   "type": "related"
+  },
+  {
+   "from": "W02",
+   "to": "M01",
+   "type": "related"
+  },
+  {
+   "from": "W02",
+   "to": "O05",
+   "type": "related"
   }
  ]
 }

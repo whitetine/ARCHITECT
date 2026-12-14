@@ -197,3 +197,30 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 檔案：wiki/practice/experiments/*.yaml（新增，唯一來源）、scripts/experiments.py、scripts/debugger_pages.py、templates/assets/debugger.js、style.css §16、build.py（lab.html、lab/<id>.html、文章「互動實驗」）、validate.py（EXP_*）；移除 wiki/practice/labs.yaml（規劃清單改由實驗資料取代，規格移到 reports/visual-debugger-spec.md）；新增 examples/oop/Architect.Oop/O03/EncapsulationDemo.cs。
 - 驗證：verify_examples.py oop PASS；experiments.py 8/8 verified；unittest 162 OK；validate PASS（0/0）；site_browser_test 23/23（--no-shots）；feature_browser_test VD-01～14 PASS；backend dotnet test 34/34。
 - 待辦：Phase 5.7 Knowledge Graph；main 與 GitHub Pages 未更新。
+
+## [2026-12-14] build | Phase 5.7 Knowledge Graph 與 V2.0 使用者決策 IL-D1～D5
+- 任務：
+  - 實作資料驅動的知識圖譜 graph.html：SVG＋Vanilla JS；graph.json schema v2 由 chapters.yaml、curriculum、front matter、backlinks 推導。
+  - 互動：拖曳、平移、縮放、搜尋、篩選、一階鄰居、鍵盤；附伺服端產生的文字版關聯清單。
+  - 入口在互動實驗頁與知識庫頁。
+  - 依 IL-D5 設定 Chapter 08 暫定名稱並在顯示處附註。
+  - Azure 防火牆與自動暫停只做唯讀審查；會員登入只列審查範圍。
+- 來源：
+  - 無新增教學來源；Wiki 文章與發布狀態未變更（37 篇 published）。
+  - Microsoft Learn 的 Azure SQL free tier 與 serverless 頁面只用於 Azure 審查，未寫入 Wiki。
+- 檔案：
+  - 程式與測試：scripts/{knowledge_graph,graph_browser_test}.py（新增）、scripts/build.py、scripts/validate.py（SITE_GRAPH_DANGLING）、templates/assets/graph.js（新增）、style.css §17、tests/test_phase57_graph.py（新增）、tests/test_phase4_site.py、tests/test_phase5_chapters.py。
+  - Wiki：wiki/chapters.yaml。
+  - 報告：reports/{knowledge-graph-spec,auth-review-scope,phase5.7-progress,phase5.7-report}.md（新增）、azure-firewall-review.md §7–§8、v2-roadmap.md。
+  - 文件：AGENTS.md、README.md、decisions.md（IL-D1～D5、P55-D1～D7、P57-D1～D8）。
+- 驗證：
+  - unittest 181 OK；validate PASS 0/0。
+  - site_browser_test 25/25（含截圖）；feature_browser_test 29/29（VD 14、KG 15，含 CH99 多章節與 636 節點效能）。
+  - dotnet test 34/34。
+  - Azure 只執行唯讀 CLI，資料庫維持 Paused，沒有任何變更。
+- 待辦（需使用者）：
+  - 人工驗收 Phase 5.5／5.7。
+  - 是否合併 main 與更新 GitHub Pages。
+  - 防火牆選項 A 的實際變更。
+  - 會員登入架構審查。
+  - 下一個功能階段。

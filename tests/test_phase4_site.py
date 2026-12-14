@@ -109,10 +109,10 @@ class SitePagesTests(unittest.TestCase):
         with FixtureProject() as root:
             B.build(root, "production")
             g = json.loads((root / "docs/assets/graph.json").read_text(encoding="utf-8"))
-            o2 = [n for n in g["nodes"] if n["id"] == "O02"]
-            self.assertEqual(len(o2), 1)
-            self.assertIsNone(o2[0]["url"])
-            self.assertFalse(o2[0]["published_here"])
+            # Phase 5.7（schema v2，較嚴格）：未發布的 O02 不產生節點，也不出現在任何關聯中
+            self.assertEqual(g["schema_version"], 2)
+            self.assertNotIn("O02", {n["id"] for n in g["nodes"]})
+            self.assertFalse([e for e in g["edges"] if "O02" in (e["from"], e["to"])])
 
     def test_article_three_column_structure(self):
         with FixtureProject() as root:

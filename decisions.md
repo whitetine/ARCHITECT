@@ -255,3 +255,38 @@
 | P51C-D12 | LocalDB 整合測試在 CI（環境變數 CI）與非 Windows 自動略過；GitHub Actions 後端 CI 只做 restore／build／test／弱點掃描／Migration 一致性，無 secrets、不部署 | CI 不得連正式資料庫或持有憑證 |
 | P51C-D13 | 全文檢索第一版用 LIKE（只在使用者自己的資料中），需要時再以 Migration 建立 Azure SQL 全文索引（1028） | 個人資料量小；LocalDB 不支援全文檢索；已確認 Azure 支援 |
 | P51C-D14 | 防火牆建議：先補 18 條 possible IP 規則，測試後再移除 AllowAllWindowsAzureIps；本次只提計畫 | 只靠 13 條規則在平台換 IP 時會中斷；不得未經核准移除規則 |
+
+## 2026-12-14 V2.0 Interactive Learning Foundation：使用者決策（IL-D1～IL-D5）
+
+| # | 決策 | 本階段的處理 |
+|---|---|---|
+| IL-D1 | 原則上接受 GitHub 與 Microsoft 第三方登入；開發前須完成架構審查：OAuth/OIDC、Token 簽發、驗證、更新、撤銷、登出、帳號連結，並區分 ASP.NET Core Identity 與 OAuth/OIDC 授權伺服器的責任；不得自創不安全的 Token 協定 | 只列出審查範圍（reports/auth-review-scope.md），不實作會員功能 |
+| IL-D2 | 資料庫 Migration 延到第一個真正需要會員資料的功能 | 本階段不對正式 Azure SQL 套用 Schema |
+| IL-D3 | 防火牆採選項 A（建議方案）；實際變更需使用者另外明確核准 | 2026-12-14 唯讀重查：差異未變（13／31／缺 18）；指令與復原見 azure-firewall-review.md §7；沒有變更 |
+| IL-D4 | 以唯讀方式釐清自動暫停延遲（文件 15 分鐘、資源 60 分鐘）；確認安全且保留免費方案才提出變更 | 免費方案文件寫明延遲固定 15 分鐘、不能變更；不提出變更（azure-firewall-review.md §8） |
+| IL-D5 | Chapter 08 暫定顯示名稱「物件導向與 MVC 架構」，是暫定教學分類，不得呈現為課程正式章名 | chapters.yaml 加 title 與 title_note；凡顯示章名之處同時顯示附註（知識圖譜；多章節時的首頁與學習路線）；單一章節時首頁與學習路線不顯示章名，輸出不變 |
+
+## 2026-12-14 Phase 5.5 Visual Debugger 決策（agent 提出，使用者可推翻）
+
+| # | 決策 | 理由 |
+|---|---|---|
+| P55-D1 | 實驗資料以 YAML 存在 `wiki/practice/experiments/`（唯一來源）。每步只寫變化（delta），建置時編譯成每一步的完整狀態；瀏覽器只顯示已計算好的狀態 | 新增實驗＝新增資料檔＋重建；前進、後退、跳轉在建構上就一致，不需在瀏覽器模擬執行 |
+| P55-D2 | 程式碼不寫在 YAML，一律取自 examples/ 的 `#region wiki:*`。驗證狀態由證據計算：編譯（證據 PASS 且雜湊相同）＋至少一項執行比對（expected-output、IIS Express 流程紀錄依序出現、KV／UT／HT／BT 測試 PASS），全部通過才標「已驗證」 | 區分編譯驗證、實際執行結果與預定義的教學模擬；不能只因「能編譯」就宣稱步驟正確 |
+| P55-D3 | 每個實驗宣告需要的面板（locals、stack、heap、console、http、modelstate、db），建置時檢查：宣告了沒用到、用到沒宣告都報錯 | 只顯示實驗需要的面板，避免頁面雜亂 |
+| P55-D4 | 物件與參考（heap）、呼叫堆疊以「簡化的概念模型」呈現並在頁面說明；JavaScript 只用 textContent，不使用 eval、不執行使用者輸入的程式碼 | 不得宣稱 JavaScript 是 C# 執行環境或除錯器；安全 |
+| P55-D5 | 實驗頁為 `lab/<id>.html`；`lab.html` 改為互動實驗入口（workspace）；移除 `wiki/practice/labs.yaml` 規劃清單，規格移到 reports/visual-debugger-spec.md；不列出尚未開發的功能 | 已實作的實驗資料取代規劃清單；不放假按鈕 |
+| P55-D6 | 為「封裝」實驗新增 examples/oop/Architect.Oop/O03/EncapsulationDemo.cs，並納入 expected-output | 讓封裝實驗的主控台輸出也有實際執行紀錄可比對 |
+| P55-D7 | 手機版控制列固定在畫面底部；順序為說明 → 程式碼 → 面板；文章頁的「相關知識」加入「互動實驗」群組 | 單手操作；先讀說明再看程式碼；從文章可以進入實驗 |
+
+## 2026-12-14 Phase 5.7 Knowledge Graph 決策（agent 提出，使用者可推翻）
+
+| # | 決策 | 理由 |
+|---|---|---|
+| P57-D1 | 採用 SVG + Vanilla JS，不使用 D3.js（ISC）或 Cytoscape.js（MIT） | 43 個節點不需要函式庫；SVG 節點可取得焦點並帶 aria-label；樣式沿用 Design System；沒有授權、版本與 CDN 問題（比較見 knowledge-graph-spec.md §2） |
+| P57-D2 | `assets/graph.json` 改為 schema v2，由 chapters.yaml、curriculum、front matter、backlinks 推導；只收本次建置收錄的文章與可見章節，未收錄的文章不產生節點也不出現在關聯中；移除 v1 的來源節點（cites） | 不另外維護節點清單；比 v1 更嚴格地防止未發布內容外洩；來源已有 sources.html |
+| P57-D3 | 版面在建置時以確定性的力導向配置計算，橫式（x、y）與直式（tx、ty）各一份；手機直式畫面使用直式版面 | 瀏覽器不需物理模擬；重建結果相同；手機不必把橫向的圖擠進 390px |
+| P57-D4 | 節點圖形與文字以螢幕像素為單位（像地圖標記），縮放只改變距離；預設只顯示章節與冊的名稱、關聯線低對比、「內文連結」預設關閉；選取後標亮一階鄰居 | 預設資訊量適中；文字永遠 ≥ 12px |
+| P57-D5 | 先修（實線箭頭）、相關（虛線）、內文連結（點線）、屬於（細線）分開篩選與呈現；節點類型以形狀區分（長方形、方形、圓、菱形） | 使用者要求先修與一般相關分開；不只依賴顏色 |
+| P57-D6 | 頁面為根目錄的 `graph.html`，主導覽標示在「互動實驗」；入口在互動實驗頁與知識庫頁；首頁不加入口以外的內容 | 首頁維持簡潔；知識庫原本的「規劃中」區段改為入口 |
+| P57-D7 | 伺服端產生的「關聯清單（文字版）」作為非圖形替代介面，沒有 JavaScript 也可讀 | 鍵盤與螢幕閱讀器使用者不必操作圖形 |
+| P57-D8 | validate 新增 `SITE_GRAPH_DANGLING`（關聯端點不存在），並把 `SITE_UNPUBLISHED_LEAK` 擴大到所有課程單元與概念頁節點 | 正式站不得出現未發布文章 |

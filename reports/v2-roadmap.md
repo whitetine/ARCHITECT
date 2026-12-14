@@ -16,16 +16,18 @@
 | 5.1B | ASP.NET Core 10 API、Managed Identity 連 Azure SQL | Azure 實測（SELECT 1） |
 | 5.0 | 多章節 registry（Chapter → Volume → Lesson → Concept），正式站輸出不變 | 本機：unittest 139、browser 25/25；第二章節 fixture 只在測試中建置 |
 | 5.1C（設計＋本機） | 14 張表、Migration、審查用 SQL、Runtime 最小權限、刪除流程、後端 CI | 本機 LocalDB 10 項整合測試；GitHub Actions CI 通過；**未套用到 Azure** |
+| 5.5 Visual Debugger（develop） | 8 個資料驅動的逐步實驗，與 C# 範例的執行證據比對 | unittest、validate、VD-01～14；等待使用者驗收；**未合併 main** |
+| 5.7 Knowledge Graph（develop） | 由 Wiki 推導的關聯圖（SVG），含文字版關聯清單 | unittest、validate、KG-01～15；等待使用者驗收；**未合併 main** |
 
 ## 待核准（下一步）
 
 | 編號 | 項目 | 內容 | 費用 |
 |---|---|---|---|
-| ⏸ A | 防火牆收斂 | 補 18 條 possible IP 規則 → 測試 → 移除 AllowAllWindowsAzureIps（azure-firewall-review.md） | 免費 |
-| ⏸ B | 會員方案 | Identity＋外部登入（GitHub／Microsoft）＋ Bearer／refresh token（schema proposal §1） | 免費（GitHub OAuth App 免費） |
-| ⏸ C | 套用 Schema | `0001`、`0002` 由 Migration 身分套用到 architect-db；建議與第一個功能一起 | 免費額度內 |
-| ⏸ D | 自動暫停延遲 | 確認能否從 60 分鐘改為 15 分鐘，以節省免費 vCore 秒 | 免費 |
-| ⏸ E | Chapter 08 章名 | 提供正式章名；目前網站不顯示 | — |
+| ⏸ A | 防火牆收斂 | 使用者已選定選項 A（IL-D3）；補 18 條 possible IP 規則 → 測試 → 移除 AllowAllWindowsAzureIps。2026-12-14 重查差異未變，指令與復原見 azure-firewall-review.md §7；**實際變更仍待核准** | 免費 |
+| ⏸ B | 會員方案 | 原則上接受 GitHub／Microsoft 登入（IL-D1）；開發前完成架構審查（auth-review-scope.md） | 免費（GitHub OAuth App 免費） |
+| ⏸ C | 套用 Schema | 延到第一個需要會員資料的功能（IL-D2） | 免費額度內 |
+| ✅ D | 自動暫停延遲 | 已釐清（IL-D4）：免費方案文件寫明固定 15 分鐘、不能變更；資源欄位 60 是一般 Serverless 預設值。不提出變更（azure-firewall-review.md §8） | — |
+| ✅ E | Chapter 08 章名 | 暫定「物件導向與 MVC 架構」（IL-D5），顯示處附註「不是課堂教材的正式章名」 | — |
 
 ## 後續階段（建議順序）
 
@@ -34,13 +36,11 @@
 | ⬜ 5.2 會員基礎 | Identity 資料表、外部登入、token、`/api/me`、UserProfiles 建立；CSP 與 XSS 防護；前端登入按鈕（不影響未登入閱讀） | B、C |
 | ⬜ 5.3 My Library | 書籤、收藏資料夾、筆記、閱讀紀錄、學習進度 API 與前端；匯出與刪除帳號 | 5.2 |
 | ⬜ 5.4 Snippet Studio | 多檔案 Snippet、標籤、搜尋（第一版 LIKE）、Wiki 文章關聯 | 5.2 |
-| ⬜ 5.5 Code Challenges | 題目由 Wiki 建置產生；作答紀錄（ClientRequestId 防重複） | 5.2、題目內容 |
-| ⬜ 5.6 Visual Debugger | 純前端模擬（MVC Request Flow、Model Binding），不需資料庫 | 無（可先做） |
-| ⬜ 5.7 Knowledge Graph | 由 Wiki 建置產生的關聯圖，不需資料庫 | 無（可先做） |
+| ⬜ Code Challenges | 題目由 Wiki 建置產生；作答紀錄（ClientRequestId 防重複） | 5.2、題目內容 |
 | ⬜ 5.8 Architecture Playground | 個人作品與版本 | 5.2 |
 | ⬜ 其他章節 | 依 chapter-authoring-guide.md 加入實際教材 | 教材取得 |
 
-建議優先做 **5.6、5.7**：它們不需要資料庫，也不會消耗免費額度，又是 V1.0 網站上標示「規劃中」的互動功能。
+Visual Debugger 與 Knowledge Graph 已在 Phase 5.5／5.7 完成（develop）；驗收後再決定是否合併 main 並更新 GitHub Pages。下一個功能階段由使用者指定。
 
 ## 全程規範
 

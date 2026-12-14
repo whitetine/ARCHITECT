@@ -26,7 +26,8 @@ from string import Template
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import highlight as H  # noqa: E402
-import debugger_pages as DP  # noqa: E402
+import debugger_pages as DP
+import knowledge_graph as KG  # noqa: E402
 import experiments as EX  # noqa: E402
 import searchindex as SI  # noqa: E402
 import wikilib as W  # noqa: E402
@@ -547,6 +548,12 @@ def chapter_heading(ch: dict | None) -> str:
     return f"{label}：{title}" if title else str(label)
 
 
+def chapter_note(ch: dict | None) -> str:
+    """章名附註（例如 D5：Chapter 08 的名稱是暫定的教學分類，不是課堂教材的正式章名）。"""
+    note = (ch or {}).get("title_note")
+    return f'<p class="chapter-note">{esc(note)}</p>' if note and (ch or {}).get("title") else ""
+
+
 def id_ranges(units: list[dict]) -> str:
     """O01–O05、C01 · P01–P02：依 ID 前綴分組的範圍文字。"""
     groups: dict[str, list[str]] = {}
@@ -882,7 +889,7 @@ def build_index_body(ctx: dict, stats: dict, exps: list[dict], mode: str) -> str
         for ch, stages in groups:
             head = esc(chapter_heading(ch))
             hid = f'shelf-{esc(str(ch["id"]).lower())}'
-            parts.append(f'<h3 class="shelf-chapter" id="{hid}">{head}</h3>'
+            parts.append(f'<h3 class="shelf-chapter" id="{hid}">{head}</h3>' + chapter_note(ch) +
                          f'<ol class="bookshelf" aria-labelledby="{hid}">' + "".join(book_html(st, ctx) for st in stages) + "</ol>")
     parts.append("</div></section>")
     # ---------------- 互動學習（Phase 5.5：只放入口，不在首頁放操作介面）
@@ -1083,7 +1090,8 @@ def build_learn_body(ctx: dict, mode: str) -> str:
     multi = len(groups) > 1
     for ch, stages in groups:
         if multi:
-            parts.append(f'<h3 class="stages-chapter" id="chapter-{esc(str(ch["id"]).lower())}">{esc(chapter_heading(ch))}</h3>')
+            parts.append(f'<h3 class="stages-chapter" id="chapter-{esc(str(ch["id"]).lower())}">{esc(chapter_heading(ch))}</h3>'
+                         + chapter_note(ch))
         parts.append('<ol class="stages">')
         parts += [_stage_item(st, ctx, levels) for st in stages]
         parts.append("</ol>")
@@ -1159,12 +1167,13 @@ def build_explore_body(ctx: dict, graph: dict, mode: str) -> str:
         for a in arts:
             parts.append(kb_card(a, ctx))
         parts.append("</div></section>")
-    # 知識關聯圖資料入口（完整視覺化為 Phase 5）
+    # 知識圖譜入口（Phase 5.7）
+    n_nodes = sum(1 for n in graph["nodes"] if n["type"] in ("lesson", "concept"))
     parts.append(
         '<section class="graph-entry" id="graph" aria-labelledby="graph-entry-title"><div>'
-        '<h2 id="graph-entry-title">知識關聯圖</h2></div><div>'
-        '<p class="status-line"><strong>規劃中</strong><span>互動式的關聯圖還不能使用。每篇文章底部的「知識關聯」已列出先修、相關與引用它的頁面。</span></p>'
-        f'<p><a class="text-link" href="assets/graph.json">下載關聯圖資料（JSON，{len(graph["nodes"])} 個節點）</a></p></div></section>')
+        '<h2 id="graph-entry-title">知識圖譜</h2></div><div>'
+        f'<p>用一張圖看 {n_nodes} 篇文章之間的先修與相關：哪些要先學、學完可以接著讀什麼。也有文字版的關聯清單。</p>'
+        '<p><a class="text-link" href="graph.html">開啟知識圖譜 <span class="arrow" aria-hidden="true">→</span></a></p></div></section>')
     parts.append("</div></main>")
     return "\n".join(parts)
 
@@ -1201,6 +1210,11 @@ def build_lab_body(ctx: dict, exps: list[dict]) -> str:
     else:
         parts.append('<p class="empty-state"><strong>目前沒有可操作的實驗</strong>實驗的對應文章尚未發布。</p>')
     parts.append('</section>')
+    parts.append(
+        '<section class="section" aria-labelledby="kg-entry-title"><div class="lab-section-head">'
+        '<h2 id="kg-entry-title">知識圖譜</h2>'
+        '<p>把章節、冊、課程單元與概念頁畫成一張可以拖曳與縮放的圖；選一個節點，就會標出它的先修與相關頁面。</p></div>'
+        '<p><a class="btn" href="graph.html">開啟知識圖譜</a></p></section>')
     parts.append(
         '<section class="section" aria-labelledby="boundary-title"><h2 id="boundary-title">模擬與真實執行的界線</h2>'
         '<div class="boundary">'
@@ -1461,44 +1475,12 @@ def build_search_docs(md, ctx: dict) -> list[dict]:
     return docs
 
 
-def build_graph(ctx: dict, registry: dict) -> dict:
-    curriculum = ctx["curriculum"]
-    nodes = []
-    edges = set()
-    for l in curriculum.get("lessons", []):
-        on = l["id"] in ctx["included_ids"]
-        nodes.append({"id": l["id"], "type": "lesson", "title": lesson_label(l["id"], ctx) if on else l["title"],
-                      "track": l["track"], "url": f"{LESSON_DIR}/{l['id']}.html" if on else None, "published_here": on})
-        for p in l.get("prerequisites") or []:
-            edges.add((p, l["id"], "prerequisite"))
-    for aid in sorted(ctx["included_ids"]):
-        a = ctx["included"][aid]
-        if a.meta.get("kind") == "concept":
-            nodes.append({"id": aid, "type": "concept", "title": str(a.meta.get("title")),
-                          "track": article_track(a, curriculum), "url": f"{LESSON_DIR}/{aid}.html", "published_here": True})
-    node_ids = {n["id"] for n in nodes}
-    for aid in sorted(ctx["included_ids"]):
-        a = ctx["included"][aid]
-        for p in a.meta.get("prerequisites") or []:
-            if str(p) in node_ids:
-                edges.add((str(p), aid, "prerequisite"))
-        for r in a.meta.get("related") or []:
-            if str(r) in node_ids:
-                edges.add((aid, str(r), "related"))
-        for s in a.meta.get("sources") or []:
-            if s != W.SELF_SOURCE:
-                edges.add((aid, str(s), "cites"))
-    for target, sources in ctx["backlinks"].items():
-        for src in sources:
-            if src in ctx["included_ids"] and target in node_ids:
-                edges.add((src, target, "links-to"))
-    cited = {e[1] for e in edges if e[2] == "cites"}
-    for s in registry.get("sources", []):
-        if s["source_id"] in cited:
-            nodes.append({"id": s["source_id"], "type": "source", "title": s.get("title"), "status": s.get("status"),
-                          "url": f"sources.html#{s['source_id']}"})
-    return {"schema_version": 1, "generated_by": "scripts/build.py", "nodes": nodes,
-            "edges": [{"from": a, "to": b, "type": t} for a, b, t in sorted(edges)]}
+def build_graph(ctx: dict) -> dict:
+    """知識圖譜資料（Phase 5.7，schema v2）：完全由 chapters.yaml、curriculum、front matter 與 backlinks 推導，
+    只含本次建置收錄的文章與可見章節。"""
+    cur = ctx["curriculum"]
+    return KG.build_data(cur, journey_stages(cur), ctx["included"], ctx["backlinks"],
+                         lambda a: article_track(a, cur), LESSON_DIR)
 
 
 # ---------------------------------------------------------------------------
@@ -1571,7 +1553,7 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
         raise BuildError(f"實驗資料錯誤：{exc}") from exc
     ctx["experiments"] = exps
     stats = compute_stats(ctx, articles, registry)
-    graph = build_graph(ctx, registry)
+    graph = build_graph(ctx)
 
     clean_output(out, root)
     write(out / ".nojekyll", "")
@@ -1605,6 +1587,10 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
         write(out / LESSON_DIR / f"{aid}.html",
               page(tpl, mode=mode, title=f"{aid} {art.meta.get('title')}", prefix="../", body=body, current="explore",
                    kind="article", description=str(art.meta.get("summary", "")), preview_note=note))
+    graph_head = page_head("知識圖譜", "章節、冊、課程單元與概念頁之間的關係。實線箭頭是「建議先學」，虛線是「相關」；選取節點後會標出與它直接相連的頁面。")
+    write(out / "graph.html", page(tpl, mode=mode, title="知識圖譜", prefix="", body=KG.page_body(graph, graph_head), current="lab",
+                                   kind="graph", drawer=drawer, preview_note=note, scripts=("graph.js",),
+                                   description="ARCHITECT 知識圖譜：課程單元與概念頁的先修與相關關係。"))
     sub_drawer = sidenav_html(ctx, "../", None, drawer_only=True)
     for e in exps:
         title_of = lambda a: str(included[a].meta.get("title"))  # noqa: E731
@@ -1625,8 +1611,9 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
     return {
         "mode": mode,
         "out": str(out),
-        "pages": len(top_pages) + len(included) + len(exps),
+        "pages": len(top_pages) + 1 + len(included) + len(exps),
         "experiments": [e["id"] for e in exps],
+        "graph": {"nodes": len(graph["nodes"]), "edges": len(graph["edges"])},
         "articles_included": sorted(included),
         "articles_total": len(articles),
         "search_docs": len(index["docs"]),
