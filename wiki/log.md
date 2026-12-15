@@ -241,3 +241,23 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
 - 驗證：unittest 197 OK；validate PASS 0/0（preview 與正式站）；site_browser_test 25/25；feature_browser_test 43/43（VD 14、KG 17、UX 12）；dotnet test 34/34。
 - 測試期間發現並修正：手機長型別名稱撐寬版面，使底部控制列被推出畫面；圖譜手機版點節點名稱沒有反應；縮到最小時圖譜名稱小於 12px。
 - 待辦（需使用者）：第二次人工驗收；是否合併 main 與更新 GitHub Pages；防火牆選項 A 的實際變更；下一個功能階段。
+
+## [2026-12-15] build | Compact Editorial UI Refinement：全站介面減法與資訊密度
+- 任務：
+  - 先做全站 UI 審查：實際瀏覽 7 個參考網站，並以 Playwright 量測本站 8 頁 × 4 模式；把每個排版問題對應到實際 CSS 規則。
+  - 再調整 design tokens、間距與可重用樣式；不以全域覆蓋強制修正。
+  - 首頁統計與 Footer 之間的空白，原因是「區段底部內距＋Footer 上外距＋Footer 內距」三層疊加。
+- 來源：無新增；Wiki 文章、實驗軌跡、圖譜資料都未變更（37 篇 published）。
+- 檔案：
+  - templates/assets/style.css（docs/assets/style.css 由建置產生）、scripts/ui_capture.py（新增）。
+  - 文件：AGENTS.md §9（字級 token 與版面密度）、decisions.md（CE-D1～D7）、reports/design-system.md、reports/compact-ui-report.md（新增）。
+- 驗證：
+  - docs/ 的 HTML 與改版前逐位元相同，代表沒有刪除內容或功能。
+  - unittest 197 OK；validate PASS 0/0（preview 與正式站）。
+  - site_browser_test 25/25；feature_browser_test 43/43；dotnet test 34/34。
+  - 測試通過不作為美術驗收證據。
+- 量測：
+  - 頁高：首頁 −22%、知識庫 −23%、課程頁 −17%。
+  - 首頁空白帶 1132 → 150px（剩下的是書本攤開需要的保留區）。
+  - Footer 高：桌面 315 → 243px、手機 653 → 389px。
+- 待辦（需使用者）：人工驗收；是否接受正文 16px；是否合併 main 與更新 GitHub Pages。
