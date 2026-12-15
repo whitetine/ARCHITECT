@@ -18,4 +18,4 @@
 | 10 | 改版後截圖、操作影片（本機） | ☑ | `reports/evidence/phase5.5r/after/`、`phase5.5/vd-operation-*.webm`、`phase5.7/kg-operation-*.webm` |
 | 11 | 全部回歸：unittest、validate、site 25、feature 43、dotnet 34 | ☑ | phase5.5r-report.md §5 |
 | 12 | 文件：報告、decisions（P55R、P57R）、AGENTS.md §9、規格 §8、roadmap、log | ☑ | 本次提交 |
-| 13 | 提交並推送 develop；停止，等待第二次人工驗收 | ◐ | 提交後補上 commit |
+| 13 | 提交並推送 develop；停止，等待第二次人工驗收 | ☑ | `2dcd269`（develop）；main 與 GitHub Pages 未變更 |
