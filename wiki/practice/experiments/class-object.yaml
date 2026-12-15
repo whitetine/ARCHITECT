@@ -8,6 +8,7 @@ title: 類別與物件
 summary: 用同一個類別建立兩個物件，看建構式如何設定欄位、多載的建構式如何以 this(...) 串接，以及 static 欄位為什麼由所有物件共用。
 articles: [O02, K-class-object, K-constructor]
 panels: [locals, stack, heap, console]
+view: memory
 sources: [SELF]
 notes:
   - 自動實作屬性（例如 Name）的值，實際存放在編譯器產生的隱藏欄位中；這裡以屬性名稱顯示。
@@ -24,7 +25,8 @@ scenarios:
       - at: public static void Main()
         call: Program.Main()
         statics: {Guestbooks.CreatedCount: {t: int, v: "0"}}
-        explain: 程式從 Main 開始。static 欄位 CreatedCount 屬於類別本身，不屬於任何一個物件；int 的預設值是 0。
+        explain: "程式從 Main 開始；static 欄位 CreatedCount 屬於類別，不屬於任何物件。"
+        note: "int 的預設值是 0，所以 CreatedCount 一開始是 0。"
       - at: var a = new Guestbooks("小明"
         new:
           g1:
@@ -78,7 +80,8 @@ scenarios:
           this: {t: Guestbooks, ref: g2}
           name: {t: string, v: '"匿名"'}
           content: {t: string, v: '"路過看看"'}
-        explain: '「: this("匿名", content)」會先執行另一個建構式，把名稱補成「匿名」。呼叫堆疊上現在有兩層建構式。'
+        explain: "「: this(\"匿名\", content)」先執行另一個建構式，把名稱補成「匿名」。"
+        note: "呼叫堆疊上現在有兩層建構式：外層等內層執行完才繼續。"
       - at: CreatedCount++;
         set:
           g2:

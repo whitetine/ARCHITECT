@@ -9,6 +9,7 @@ title: EF6 變更追蹤
 summary: 查詢、修改、新增，最後一次 SaveChanges。看 DbContext 什麼時候真的送出 SQL，實體在 Unchanged、Modified、Added 之間如何變化。
 articles: [D01, K-dbcontext-change-tracking]
 panels: [locals, db]
+view: ef
 sources: [SELF]
 notes:
   - 測試資料：主留言「小明／原本的內容」與它的一則回覆（UT-EF-13 建立）。Walkthrough 收到的 id 是這則主留言的 Id。
@@ -38,7 +39,8 @@ scenarios:
         entities:
           小明: {t: Guestbooks, state: Unchanged, values: {Name: '"小明"', Content: '"原本的內容"'}}
         locals: {list: {t: "List<Guestbooks>", v: "1 筆：小明"}}
-        explain: ToList 需要真正的資料，這時才送出 SELECT。查到的實體開始被追蹤，狀態是 Unchanged。回覆不是主留言，所以不在結果中。
+        explain: "ToList 需要真正的資料，這時才送出 SELECT。"
+        note: "查到的實體開始被追蹤，狀態是 Unchanged。回覆不是主留言，所以不在結果中。"
       - at: Guestbooks entry = db.Guestbooks.Find(id);
         locals: {entry: {t: Guestbooks, v: "context 已追蹤的「小明」"}}
         explain: Find 先在 context 已追蹤的實體裡找。「小明」剛才已經載入，所以這次沒有送出任何 SQL。
@@ -46,7 +48,8 @@ scenarios:
       - at: entry.Content = "修改後的內容";
         entities:
           小明: {state: Unchanged, values: {Content: '"修改後的內容"'}}
-        explain: 只改了記憶體中的物件。EF6 要到下一次偵測變更（DetectChanges）時才會發現，所以狀態記錄仍是 Unchanged，資料庫也還沒變。
+        explain: "只改了記憶體中的物件：資料庫沒變，EF6 也還沒發現。"
+        note: "EF6 要到下一次偵測變更（DetectChanges）時才會發現，所以狀態記錄仍是 Unchanged。"
       - at: entry.UpdatedAt = DateTime.Now;
         entities:
           小明: {state: Unchanged, values: {UpdatedAt: 執行當下的時間}}
@@ -58,7 +61,8 @@ scenarios:
         entities:
           小明: {state: Modified, modified: [Content, UpdatedAt]}
           小華: {t: Guestbooks, state: Added, values: {Id: "0（尚未產生）", Name: '"小華"', Content: '"新留言"'}}
-        explain: Add 讓新物件進入 Added 狀態，仍未寫入資料庫。EF6 的 Add 也會先呼叫 DetectChanges，所以「小明」的兩個修改在這時被偵測到，變成 Modified。
+        explain: "Add 讓新物件變成 Added；同時「小明」的修改被偵測到，變成 Modified。"
+        note: "Add 仍未寫入資料庫。EF6 的 Add 會先呼叫 DetectChanges，所以「小明」的兩個修改在這時被發現。"
         evidence: [UT-EF-03]
       - at: db.SaveChanges();
         sql:
@@ -70,5 +74,6 @@ scenarios:
         entities:
           小明: {state: Unchanged, modified: []}
           小華: {state: Unchanged, values: {Id: 資料庫產生的值}}
-        explain: SaveChanges 一次送出 UPDATE 與 INSERT。UPDATE 只包含真正改變的 Content 與 UpdatedAt。完成後兩個實體都回到 Unchanged，新留言的 Id 已由資料庫填回。整個方法只送出 SELECT、UPDATE、INSERT 各一次。
+        explain: "SaveChanges 送出 UPDATE 與 INSERT，記憶體與資料庫一致了。"
+        note: "UPDATE 只包含真正改變的 Content 與 UpdatedAt。完成後兩個實體都回到 Unchanged，新留言的 Id 已由資料庫填回。整個方法只送出 SELECT、UPDATE、INSERT 各一次。"
         evidence: [UT-EF-13, UT-EF-07]

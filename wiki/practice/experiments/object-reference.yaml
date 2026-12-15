@@ -7,6 +7,7 @@ title: 物件參考
 summary: 同樣寫成 x2 = x1，struct 複製整份資料，class 只複製參考。看兩個變數什麼時候各自獨立，什麼時候指向同一個物件。
 articles: [O02, K-class-object]
 panels: [locals, heap, console]
+view: memory
 sources: [SELF]
 notes:
   - 這是「值」與「參考」語意的概念圖，不是 CLR 的記憶體配置圖。struct 不一定配置在堆疊上（例如它是某個類別的欄位時，就存在物件裡）；這裡只表示「變數本身保存整份資料」。
@@ -45,7 +46,8 @@ scenarios:
             t: PointObject
             fields: {X: {t: int, v: "0"}}
         locals: {o1: {t: PointObject, ref: p1}}
-        explain: PointObject 是 class。new 建立一個物件，變數 o1 保存的是「指向這個物件的參考」，不是物件本身。
+        explain: "PointObject 是 class：new 建立物件，o1 保存的是指向它的參考。"
+        note: "變數 o1 裡不是物件本身，而是「物件在哪裡」；右側的箭頭代表這個參考。"
       - at: o1.X = 1;
         set: {p1: {X: {t: int, v: "1"}}}
         explain: 透過 o1 找到物件，修改物件的 X。

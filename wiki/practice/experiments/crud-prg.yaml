@@ -8,6 +8,7 @@ title: CRUD 與 PRG
 summary: 新增一則留言：POST 寫入資料後回應 302，瀏覽器再以 GET 取得列表。看兩個請求各自擁有的 Controller 與 DbContext，以及重新整理為什麼不會重複新增。
 articles: [P01, M04, K-prg-redirecttoaction, K-dbcontext-change-tracking]
 panels: [http, locals, stack, db]
+view: flow
 sources: [SELF]
 notes:
   - 目前使用者是模擬的固定 ID（demo-user-1），不可用於正式環境。
@@ -23,59 +24,89 @@ scenarios:
     title: 新增、重新導向、重新整理
     steps:
       - at: public ActionResult Create(GuestbookFormViewModel input)
+        stage: routing
+        carry: "POST /Guestbooks/Create＋表單"
         http:
           dir: request
           line: POST /Guestbooks/Create?userId=demo-user-2
           body: ["__RequestVerificationToken=…", "Name=測試者", "Content=第一則 HTTP 測試留言", "OwnerId=demo-user-2", "CreatedAt=2000-01-01", "Id=999"]
-        explain: 第一個請求：送出新增表單。框架為這個請求建立一個新的 GuestbooksController，它的建構式也建立一個新的 GuestbookContext。
+        explain: "第一個請求：瀏覽器送出新增表單。"
+        note: "框架為這個請求建立新的 GuestbooksController，它的建構式也建立新的 GuestbookContext。"
       - at: public ActionResult Create(GuestbookFormViewModel input)
+        stage: controller
+        carry: "input（Name、Content）"
         call: GuestbooksController.Create(GuestbookFormViewModel input)
         locals: {input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}}
-        explain: Model Binding 只繫結 Name 與 Content；多送的欄位被忽略（細節見「Model Binding」實驗）。
+        explain: "Model Binding 只繫結 Name 與 Content，多送的欄位被忽略。"
+        note: "細節見「Model Binding」實驗。"
       - at: if (!ModelState.IsValid)
+        stage: controller
         explain: 驗證通過。
       - at: public int Create(GuestbookFormViewModel input, string currentUserId)
+        stage: service
+        carry: "input＋currentUserId"
         call: GuestbookService.Create(GuestbookFormViewModel input, string currentUserId)
         locals:
           input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}
           currentUserId: {t: string, v: '"demo-user-1"'}
         explain: Controller 呼叫 Service，並傳入伺服器端的目前使用者。
       - at: var entity = new Guestbooks
+        stage: service
         locals: {entity: {t: Guestbooks, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言", CreatedAt = 現在, OwnerId = "demo-user-1" }'}}
         explain: 由 ViewModel 複製允許的欄位；CreatedAt 與 OwnerId 由伺服器決定。
       - at: _db.Guestbooks.Add(entity);
+        stage: data
+        carry: "entity（Added）"
         entities:
           測試者的留言: {t: Guestbooks, state: Added, values: {Id: "0（尚未產生）", OwnerId: '"demo-user-1"'}}
         explain: Add 只改變追蹤狀態（Added），資料庫裡還沒有這筆資料。
         evidence: [UT-EF-03]
       - at: _db.SaveChanges();
+        stage: data
+        carry: "INSERT"
         sql: "INSERT …（證據記錄了新增一筆，未保存完整 SQL 文字）"
         entities:
           測試者的留言: {state: Unchanged, values: {Id: "4"}}
-        explain: SaveChanges 送出 INSERT。完成後資料庫產生的 Id（實測為 4，不是表單送來的 999）填回物件，狀態變成 Unchanged。
+        explain: "SaveChanges 送出 INSERT，資料庫產生的 Id 填回物件。"
+        note: "實測 Id 為 4，不是表單送來的 999；完成後狀態變成 Unchanged。"
         evidence: [HT-04, UT-SVC-01]
       - at: return entity.Id;
+        stage: service
+        carry: "Id = 4"
         explain: Service 傳回新留言的 Id。
       - at: return RedirectToAction("Index");
+        stage: browser
+        carry: "HTTP 302、Location: /"
         ret: 2
         http: {dir: response, line: HTTP 302, headers: ["Location: /"]}
-        explain: Controller 回應 302 與 Location：/。第一個請求到此結束，它的 Controller 與 DbContext 也一起結束。
+        explain: "回應 302 與 Location：/，第一個請求結束。"
+        note: "這個請求的 Controller 與 DbContext 也一起結束。"
         evidence: [HT-03]
       - at: public ActionResult Index()
+        stage: routing
+        carry: "GET /"
         http: {dir: request, line: GET /}
         entities:
           測試者的留言: null
-        explain: 第二個請求：瀏覽器收到 302 後，自己對 / 送出 GET。這是全新的請求，有新的 Controller 與新的 DbContext，原本追蹤的實體已不存在。
+        explain: "第二個請求：瀏覽器收到 302 後，自己對 / 送出 GET。"
+        note: "這是全新的請求，有新的 Controller 與新的 DbContext，原本追蹤的實體已不存在。"
       - at: var model = _service.ListForUser(SimulatedCurrentUser.UserId);
+        stage: controller
+        carry: "主留言清單"
         call: GuestbooksController.Index()
         locals: {model: {t: "List<GuestbookListItemViewModel>", v: "主留言清單（含剛新增的留言）"}}
         explain: Index 透過 Service 查詢列表。
       - at: return View(model);
+        stage: browser
+        carry: "HTTP 200＋列表 HTML（由 View 產生）"
         ret: true
         http: {dir: response, line: HTTP 200, body: [列表的 HTML，含「第一則 HTTP 測試留言」]}
         explain: 回應 200 與列表頁面，新留言出現在列表中。
         evidence: [HT-05]
       - at: public ActionResult Index()
+        stage: routing
+        carry: "GET /（重新整理）"
         http: {dir: request, line: GET /}
-        explain: 使用者按下重新整理：瀏覽器重送的是最後一個請求，也就是 GET /，不會再送一次 POST，也就不會重複新增。若 POST 後直接回傳 200 頁面，重新整理就會重送 POST。
+        explain: "重新整理重送的是 GET /，不是 POST，所以不會重複新增。"
+        note: "若 POST 後直接回傳 200 頁面，重新整理就會重送 POST。"
         evidence: [BT-06, BT-07]

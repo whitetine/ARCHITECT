@@ -95,7 +95,7 @@ Visual Debugger 是**教學型的執行過程視覺化**，介面參考 IDE 的�
 | 3 | encapsulation | 封裝 | `O03-encapsulation-demo`（本階段新增）＋`O03-guestbooks` | 1／22 | locals stack heap console | expected-output、KV-OOP-07、08、10 |
 | 4 | polymorphism | 多型 | `O04-formatters` | 1／13 | locals stack heap console | expected-output、KV-OOP-11、12 |
 | 5 | request-flow | MVC 請求流程 | `Controller-Edit`＋`Service-Find-CanModify-Update` | 2／27（GET 12、POST 15） | http locals stack db | 流程紀錄 mvc5-flow-get-edit.log、mvc5-flow-post-edit.log；UT-RT-01、HT-11～13、UT-EF-07 |
-| 6 | model-binding | Model Binding | `GuestbookFormViewModel`＋`Controller-Create` | 2／18 | http modelstate locals | HT-03、04、07、08；UT-MB-01、02、06 |
+| 6 | model-binding | Model Binding | `GuestbookFormViewModel`＋`Controller-Create`＋`Controller-Edit`（5.5R） | 3／26（5.5R 新增「路由與表單同名」8 步） | http modelstate locals | HT-03、04、07、08、25；UT-MB-01、02、06；流程紀錄 mvc5-flow-post-edit-id-precedence.log |
 | 7 | change-tracking | EF6 變更追蹤 | `D01-walkthrough` | 1／10 | locals db | UT-EF-13、04、05、07、03 |
 | 8 | crud-prg | CRUD 與 PRG | `Controller-Create`＋`Service-Create`＋`Controller-Index` | 1／13 | http locals stack db | HT-03、04、05；BT-06、07；UT-SVC-01、UT-EF-03 |
 
@@ -111,3 +111,28 @@ Visual Debugger 是**教學型的執行過程視覺化**，介面參考 IDE 的�
 - 新面板：在 `experiments.PANELS` 與 `debugger.js` 的 `render` 各加一項，並在本規格登錄。
 - 第二章節的實驗：`chapter: CH09`，`articles` 填該章的文章；章節未發布時自動不輸出。
 - 不在範圍：使用者編輯程式碼、真正執行 C#、斷點設定。若未來需要，必須另行設計並評估安全性。
+
+## 8. Phase 5.5R 改版（2026-12-15，決策 P55R-D1～D7）
+
+- **資料（schema_version 仍為 1，新鍵都是選填）**：
+  - 實驗 `view`：`memory`／`flow`／`binding`／`ef`；未寫時依面板推定（modelstate → binding、http → flow、db → ef，其餘 memory）。
+  - 步驟 `stage`（`browser`／`routing`／`controller`／`service`／`data`／`view`；flow 檢視必填，可沿用上一步）與 `carry`（這一步攜帶的資料，短文字）。
+  - 情境 `binding`：`route`（路由值）與 `params`（Action 參數：name、type、properties）；binding 檢視必填。
+  - 步驟的 `explain` ≤ 60 字（測試檢查），較長的內容寫在 `note`。
+- **編譯器新增輸出**：
+  - 每步的 `diff`：之前 → 之後，種類有 frame、object、field、local、static、console、http、sql、state、rows、modelstate。
+  - 實體的 `db`（資料庫中的值）、`prev_state`、`prev_values`。
+  - flow 的 `stage`、`from`、`phase`（request／response）、`carry`。
+  - binding 的 `bind`：每個請求值的狀態，可能是採用、同名未採用、忽略、待繫結、防偽 token、選擇 Controller／Action；以及每個參數與屬性的值與錯誤。順序依 MVC 5 DefaultModelBinder：表單 → 路由 → 查詢字串，不分大小寫。
+- **頁面**：
+  - 開頭依序為標題、一句導言、教學模擬標示與驗證摘要（可展開細節）。
+  - 接著是情境切換、控制列（桌面有步驟按鈕列，窄螢幕是滑桿）、程式碼（「上一步的位置」以 ⋮ 標示）與這一步的說明。
+  - 說明下方列出變化（最多 4 項，其餘收合），「更多說明」中放 note 與證據。
+  - 再下面是主要視覺化，最後是相關教材。
+- **主要視覺化**：
+  - memory：變數表（含呼叫端框架）→ 物件卡，以 SVG 箭頭連接；滑過參考時標亮。
+  - flow：6 層流向（目前、走過的層、Request／Response、攜帶的資料）；Service 以虛線框標示並註明非必要。
+  - binding：請求值 → 參數與屬性的對應線；未採用的值用虛線，忽略的值加刪除線。
+  - ef：實體卡（狀態列、記憶體中與資料庫中的值、「≠ 尚未寫入」）與「SaveChanges() 才會寫入」的分隔。
+- **手機**：順序為說明 → 視覺化 → 程式碼；控制列固定在底部，寬度不超過畫面；長的值可以斷行。
+- **測試**：VD-01～14（跳步改用使用者看得到的控制項）、UX-01～06、UX-10～12；單元測試 `tests/test_phase55r_57r.py`。

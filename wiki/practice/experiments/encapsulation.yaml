@@ -7,6 +7,7 @@ title: 封裝
 summary: 所有修改都必須經過 Guestbooks 自己的檢查。看合法的修改如何更新內容與時間，不合法的修改如何在 set 存取子被擋下，而物件維持原狀。
 articles: [O03, K-encapsulation]
 panels: [locals, stack, heap, console]
+view: memory
 sources: [SELF]
 notes:
   - 外部程式直接寫 entry.Content = "…" 或讀取 _content，在編譯時就會失敗（CS0272、CS0122，已以 csc 實測）；這個實驗展示的是「可以編譯、但在執行時被拒絕」的另一層保護。
@@ -33,7 +34,8 @@ scenarios:
               Name: {t: string, v: "null"}
               CreatedAt: {t: DateTime, v: "default（0001-01-01）"}
               UpdatedAt: {t: "DateTime?", v: "null"}
-        explain: new 建立物件，欄位都是預設值。_content 是 private 欄位，只有 Guestbooks 自己的程式碼能存取。
+        explain: "new 建立物件，所有欄位先是預設值。"
+        note: "_content 是 private 欄位，只有 Guestbooks 自己的程式碼能存取。"
       - at: public Guestbooks(string name, string content)
         call: Guestbooks(string name, string content)
         locals:
@@ -98,11 +100,13 @@ scenarios:
       - at: if (string.IsNullOrWhiteSpace(value))
         explain: 只有空白，條件成立。
       - at: throw new ArgumentException("留言內容不可空白"
-        explain: 丟出 ArgumentException。_content = value 那一行不會執行，Edit 裡的 UpdatedAt 那一行也不會執行。
+        explain: "內容是空白，所以丟出 ArgumentException：後面的指派都不會執行。"
+        note: "_content = value 那一行不會執行，Edit 裡設定 UpdatedAt 的那一行也不會執行。"
         evidence: [KV-OOP-08]
       - at: catch (ArgumentException)
         ret: 2
-        explain: 例外一路往外傳，set 存取子與 Edit 都中止，直到 Main 的 catch 接住它。物件的 _content 與 UpdatedAt 都沒有改變。
+        explain: "例外往外傳到 Main 的 catch 接住它，所以物件維持原狀。"
+        note: "set 存取子與 Edit 都中止；物件的 _content 與 UpdatedAt 都沒有改變。"
         evidence: [KV-OOP-10]
       - at: Console.WriteLine("空白內容被拒絕");
         out: 空白內容被拒絕

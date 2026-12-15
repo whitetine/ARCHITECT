@@ -18,6 +18,7 @@
 | 5.1C（設計＋本機） | 14 張表、Migration、審查用 SQL、Runtime 最小權限、刪除流程、後端 CI | 本機 LocalDB 10 項整合測試；GitHub Actions CI 通過；**未套用到 Azure** |
 | 5.5 Visual Debugger（develop） | 8 個資料驅動的逐步實驗，與 C# 範例的執行證據比對 | unittest、validate、VD-01～14；等待使用者驗收；**未合併 main** |
 | 5.7 Knowledge Graph（develop） | 由 Wiki 推導的關聯圖（SVG），含文字版關聯清單 | unittest、validate、KG-01～15；等待使用者驗收；**未合併 main** |
+| 5.5R／5.7R 人工驗收改善（develop） | 第一次人工驗收：VD 3/8、KG 1/8。VD 依主題的主要視覺化與逐步變化；KG 改為焦點／學習路徑／全覽 | unittest 197、validate、VD 14、KG 17、UX 12、site 25、dotnet 34；**等待第二次人工驗收**；未合併 main |
 
 ## 待核准（下一步）
 
@@ -40,7 +41,7 @@
 | ⬜ 5.8 Architecture Playground | 個人作品與版本 | 5.2 |
 | ⬜ 其他章節 | 依 chapter-authoring-guide.md 加入實際教材 | 教材取得 |
 
-Visual Debugger 與 Knowledge Graph 已在 Phase 5.5／5.7 完成（develop）；驗收後再決定是否合併 main 並更新 GitHub Pages。下一個功能階段由使用者指定。
+Visual Debugger 與 Knowledge Graph 已在 Phase 5.5／5.7 完成，並依第一次人工驗收在 5.5R／5.7R 改版（develop）；第二次人工驗收後再決定是否合併 main 並更新 GitHub Pages。下一個功能階段由使用者指定。
 
 ## 全程規範
 

@@ -224,3 +224,20 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
   - 防火牆選項 A 的實際變更。
   - 會員登入架構審查。
   - 下一個功能階段。
+
+## [2026-12-15] build | Phase 5.5R／5.7R：Visual Debugger 與 Knowledge Graph 人工驗收改善
+- 任務：
+  - 依第一次人工驗收（VD 3/8、KG 1/8）先做 UX 審查（Playwright 實際操作、改版前截圖與量測、414 條關聯審查），再改版。
+  - VD：每個實驗依 view 只有一個主要視覺化（記憶體箭頭、MVC 分層流向、Model Binding 對應、EF 記憶體與資料庫）；每步短說明＋「之前 → 之後」變化；桌面步驟按鈕列；Model Binding 新增「路由與表單同名」情境（HT-25）。
+  - KG：改為焦點（預設）／學習路徑／全覽；一對頁面只畫一條線（資料不刪減）；固定版面、名稱不重疊；一般滾輪不被攔截。
+  - 人工驗收項目沒有由 agent 標為通過。
+- 來源：無新增教學來源；Wiki 文章與發布狀態未變更（37 篇 published）。實驗 YAML 只改呈現欄位與說明長度，證據檔未變更。
+- 檔案：
+  - 程式：scripts/{experiments,debugger_pages,knowledge_graph,build,feature_browser_test,graph_browser_test}.py、scripts/{ux_capture,ux_scenario_test}.py（新增）、templates/assets/{debugger,graph}.js、style.css §16–§17。
+  - 資料：wiki/practice/experiments/*.yaml（8 個）。
+  - 測試：tests/test_phase55r_57r.py（新增 16 項）。
+  - 報告：reports/{phase5.5r-ux-audit,phase5.7r-ux-audit,phase5.5r-report,phase5.7r-report,phase5.5r-5.7r-progress}.md（新增）、visual-debugger-spec.md §8、knowledge-graph-spec.md §8、v2-roadmap.md。
+  - 文件：AGENTS.md §9、decisions.md（P55R-D1～D7、P57R-D1～D7）。
+- 驗證：unittest 197 OK；validate PASS 0/0（preview 與正式站）；site_browser_test 25/25；feature_browser_test 43/43（VD 14、KG 17、UX 12）；dotnet test 34/34。
+- 測試期間發現並修正：手機長型別名稱撐寬版面，使底部控制列被推出畫面；圖譜手機版點節點名稱沒有反應；縮到最小時圖譜名稱小於 12px。
+- 待辦（需使用者）：第二次人工驗收；是否合併 main 與更新 GitHub Pages；防火牆選項 A 的實際變更；下一個功能階段。

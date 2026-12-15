@@ -1,34 +1,46 @@
 # Visual Debugger 實驗：Model Binding（Phase 5.5）。格式見 reports/visual-debugger-spec.md。
 # 請求的欄位與結果取自 HT-03、HT-04、HT-07、HT-08（IIS Express 實測）與 UT-MB-01、UT-MB-02（DefaultModelBinder 實測）。
+# 情境 route-vs-form（Phase 5.5R）取自 HT-25：每個標了 log: 的步驟都依序出現在 IIS Express 的流程紀錄中。
+# binding：路由值與 Action 參數（複雜型別列出可繫結的屬性），網站據此畫出「請求資料 → 參數／屬性」的對應。
 schema_version: 1
 id: model-binding
 chapter: CH08
 order: 6
 title: Model Binding
-summary: 表單欄位如何依 name 對應到 ViewModel 的屬性；多送的欄位為什麼被忽略；驗證錯誤如何在 Action 執行前就記錄在 ModelState。
+summary: 表單、路由與查詢字串的值如何依名稱對應到 Action 參數與 ViewModel 的屬性；多送的欄位為什麼被忽略；同名時取哪一個；驗證錯誤如何在 Action 執行前就記錄在 ModelState。
 articles: [M04, K-model-binding, K-modelstate-validation, K-bind-overposting]
 panels: [http, modelstate, locals]
+view: binding
 sources: [SELF]
 code:
   - {id: vm, src: "examples/mvc5/Guestbook.Mvc5/ViewModels/GuestbookFormViewModel.cs#GuestbookFormViewModel", label: GuestbookFormViewModel.cs}
-  - {id: ctrl, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create", label: GuestbooksController.cs}
+  - {id: ctrl, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Create", label: GuestbooksController.cs（Create）}
+  - {id: edit, src: "examples/mvc5/Guestbook.Mvc5/Controllers/GuestbooksController.cs#Controller-Edit", label: GuestbooksController.cs（Edit）}
 evidence:
+  logs:
+    route-vs-form: reports/evidence/mvc5-flow-post-edit-id-precedence.log
   checks:
-    mvc5: [HT-03, HT-04, HT-07, HT-08, UT-MB-01, UT-MB-02, UT-MB-06]
+    mvc5: [HT-03, HT-04, HT-07, HT-08, HT-25, UT-MB-01, UT-MB-02, UT-MB-06]
 scenarios:
   - id: overposting
     title: 合法輸入，附帶多送的欄位
     summary: 表單多送了 OwnerId、CreatedAt、Id，網址還帶了 userId。
+    binding:
+      route: {controller: Guestbooks, action: Create}
+      params:
+        - {name: input, type: GuestbookFormViewModel, properties: [Name, Content]}
     steps:
       - at: public ActionResult Create(GuestbookFormViewModel input)
         http:
           dir: request
           line: POST /Guestbooks/Create?userId=demo-user-2
           body: ["__RequestVerificationToken=…", "Name=測試者", "Content=第一則 HTTP 測試留言", "OwnerId=demo-user-2", "CreatedAt=2000-01-01", "Id=999"]
-        explain: 有人在表單裡多塞了 OwnerId、CreatedAt、Id，想冒充別人或竄改資料。Action 的參數只有一個 GuestbookFormViewModel。
+        explain: "表單多塞了 OwnerId、CreatedAt、Id，想冒充別人或竄改資料。"
+        note: "Action 的參數只有一個 GuestbookFormViewModel；網址也多帶了 userId。"
       - at: public class GuestbookFormViewModel
         modelstate: {valid: true, entries: {}}
-        explain: DefaultModelBinder 先用無參數建構式建立一個 GuestbookFormViewModel，接著逐一找與屬性同名的表單欄位。
+        explain: "Model Binding 先建立一個空的 GuestbookFormViewModel。"
+        note: "DefaultModelBinder 用無參數建構式建立物件，接著逐一找與屬性同名的值。"
         evidence: [UT-MB-06]
       - at: public string Name { get; set; }
         modelstate:
@@ -41,7 +53,8 @@ scenarios:
           entries: {Name: {value: 測試者}, Content: {value: 第一則 HTTP 測試留言}}
         explain: 屬性 Content 對應 name="Content"。
       - at: "// 自製範例：表單的輸入邊界"
-        explain: OwnerId、CreatedAt、Id 在 ViewModel 裡沒有對應的屬性，所以根本沒有地方可以放，被直接忽略。這就是以 ViewModel 作為輸入邊界、防止 overposting。
+        explain: "OwnerId、CreatedAt、Id 沒有同名屬性，所以被忽略。"
+        note: "ViewModel 根本沒有地方可以放這些值：以 ViewModel 作為輸入邊界，就能防止 overposting。網址的 userId 也一樣被忽略。"
         evidence: [UT-MB-01]
       - at: '[Required(ErrorMessage = "請輸入名稱")]'
         explain: 驗證屬性在 Model Binding 時就執行。兩個欄位都有值，也沒有超過長度，ModelState 有效。
@@ -50,11 +63,14 @@ scenarios:
         locals: {input: {t: GuestbookFormViewModel, v: '{ Name = "測試者", Content = "第一則 HTTP 測試留言" }'}}
         explain: 直到這時 Action 才開始執行，參數 input 已經是繫結好的物件。
       - at: if (!ModelState.IsValid)
+        in: ctrl
         explain: ModelState 有效，繼續往下。
       - at: _service.Create(input, SimulatedCurrentUser.UserId);
-        explain: 擁有者由伺服器端的目前使用者決定，不看表單也不看網址。實測結果：新留言的 OwnerId 是 demo-user-1、Id 是 4（不是 999）、建立年份不是 2000。
+        explain: "擁有者由伺服器端的目前使用者決定，不看表單也不看網址。"
+        note: "實測結果：新留言的 OwnerId 是 demo-user-1、Id 是 4（不是 999）、建立年份不是 2000。"
         evidence: [HT-04]
       - at: return RedirectToAction("Index");
+        in: ctrl
         ret: true
         http: {dir: response, line: HTTP 302, headers: ["Location: /"]}
         explain: 新增成功，以 302 重新導向回列表（PRG；完整流程見「CRUD 與 PRG」實驗）。
@@ -62,6 +78,10 @@ scenarios:
   - id: invalid
     title: 驗證失敗
     summary: 名稱空白、內容 501 字。
+    binding:
+      route: {controller: Guestbooks, action: Create}
+      params:
+        - {name: input, type: GuestbookFormViewModel, properties: [Name, Content]}
     steps:
       - at: public ActionResult Create(GuestbookFormViewModel input)
         http:
@@ -82,17 +102,79 @@ scenarios:
         modelstate:
           valid: false
           entries: {Name: {value: "", errors: [請輸入名稱]}, Content: {value: "xxxx…（501 字）", errors: [留言最多 500 字]}}
-        explain: Content 有 501 字，[StringLength(500)] 失敗。這些都發生在 Action 執行之前。
+        explain: "Content 有 501 字，[StringLength(500)] 失敗。"
+        note: "這些驗證都發生在 Action 執行之前。"
       - at: public ActionResult Create(GuestbookFormViewModel input)
         call: GuestbooksController.Create(GuestbookFormViewModel input)
         locals: {input: {t: GuestbookFormViewModel, v: "{ Name 沒有值, Content = 501 字 }"}}
         explain: 驗證失敗不會阻止 Action 執行。由 Action 自己檢查 ModelState 決定怎麼處理。
       - at: if (!ModelState.IsValid)
+        in: ctrl
         explain: ModelState 無效，進入 if。
       - at: return View(input);
+        in: ctrl
         explain: 帶著使用者輸入，重新顯示同一個表單。不呼叫 Service，資料庫沒有任何變更。
       - at: return View(input);
+        in: ctrl
         ret: true
         http: {dir: response, line: HTTP 200, body: [重新顯示的表單：保留輸入值，並顯示「請輸入名稱」「留言最多 500 字」]}
         explain: 回應 200（不是重新導向）。View 從 ModelState 取回使用者原本的輸入與錯誤訊息。
         evidence: [HT-07, HT-08]
+  - id: route-vs-form
+    title: 路由與表單同名
+    summary: 網址是 /Edit/2，表單卻多送了 Id=1。
+    binding:
+      route: {controller: Guestbooks, action: Edit, id: "2"}
+      params:
+        - {name: id, type: int}
+        - {name: input, type: GuestbookFormViewModel, properties: [Name, Content]}
+    steps:
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        http:
+          dir: request
+          line: POST /Guestbooks/Edit/2
+          body: ["__RequestVerificationToken=…", "Id=1", "Name=偷改", "Content=b"]
+        log: "[瀏覽器 → 伺服器] POST /Guestbooks/Edit/2"
+        explain: 網址的路由值 id 是 2（自己的留言），表單卻多送了 Id=1（別人的留言）。
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        modelstate:
+          valid: true
+          entries: {id: {value: "1"}}
+        explain: 參數 id 取到表單的 1，不是網址的 2：同名時，MVC 5 先查表單、再查路由。
+        note: DefaultModelBinder 依 value provider 的順序取第一個同名的值，預設順序是表單、路由資料、查詢字串；名稱比對不分大小寫，所以表單的 Id 也算 id。
+        evidence: [HT-25]
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        modelstate:
+          valid: true
+          entries: {id: {value: "1"}, Name: {value: 偷改}, Content: {value: b}}
+        explain: "Name、Content 照常繫結到 input。"
+        note: "ViewModel 沒有 Id 屬性，所以表單的 Id 只影響參數 id，不會進到 input。"
+      - at: public ActionResult Edit(int id, GuestbookFormViewModel input)
+        call: GuestbooksController.Edit(int id, GuestbookFormViewModel input)
+        locals:
+          id: {t: int, v: "1"}
+          input: {t: GuestbookFormViewModel, v: '{ Name = "偷改", Content = "b" }'}
+        log: Model Binding 完成：id=1
+        explain: Action 開始執行時，id 已經是 1。
+      - at: _service.Find(id);
+        locals: {entry: {t: Guestbooks, v: "Id=1 的留言（擁有者不是目前使用者）"}}
+        log: "p0: '1'"
+        explain: 因為 id 是 1，查到的是別人的留言。
+      - at: if (!_service.CanModify(entry, SimulatedCurrentUser.UserId))
+        in: edit
+        nth: 2
+        explain: 授權檢查以實際收到的 id 判斷：這則留言不屬於目前使用者，不能修改。
+      - at: return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
+        in: edit
+        nth: 2
+        ret: true
+        log: Action 回傳 HttpStatusCodeResult
+        explain: Action 回傳 403 的結果。
+      - at: return new HttpStatusCodeResult(HttpStatusCode.Forbidden);
+        in: edit
+        nth: 2
+        http: {dir: response, line: HTTP 403}
+        log: "[伺服器 → 瀏覽器] HTTP 403"
+        explain: "回應 403，資料沒有被修改。"
+        note: "教訓：授權必須以 Action 實際使用的 id 判斷，不能假設 id 一定來自網址。"
+        evidence: [HT-25]

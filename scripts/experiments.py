@@ -37,10 +37,22 @@ PANEL_LABEL = {
     "db": "資料庫與 Entity 狀態",
 }
 STEP_KEYS = {"at", "in", "nth", "explain", "call", "ret", "locals", "drop", "statics", "new", "set", "out", "http", "sql",
-             "entities", "rows", "modelstate", "log", "evidence", "note"}
+             "entities", "rows", "modelstate", "log", "evidence", "note", "stage", "carry"}
+# Phase 5.5R：每個實驗依類型選擇一種主要視覺化（選填；未填時由面板推定）
+VIEWS = ("memory", "flow", "binding", "ef")
+VIEW_LABEL = {"memory": "變數與物件", "flow": "請求的資料流向", "binding": "請求資料 → Action 參數", "ef": "Entity State 與資料庫"}
+# MVC 資料流的元件（flow 檢視）：stage 指出「這一步在哪個元件」，carry 是此刻在元件之間傳遞的資料
+STAGES = ("browser", "routing", "controller", "service", "data", "view")
+STAGE_LABEL = {"browser": "瀏覽器", "routing": "Routing", "controller": "Controller", "service": "Service",
+               "data": "DbContext／資料庫", "view": "View"}
+# MVC 5 DefaultModelBinder 預設的 value provider 查詢順序（同名時先找到的值勝出；HT-25 實測表單優先於路由）
+BIND_ORDER = ("form", "route", "query")
+BIND_SOURCE_LABEL = {"form": "表單（Form）", "route": "路由（Route）", "query": "查詢字串（Query String）"}
+TOKEN_KEY = "__RequestVerificationToken"
 ENTITY_STATES = ("Detached", "Unchanged", "Added", "Modified", "Deleted")
 TOP_KEYS = {"schema_version", "id", "chapter", "order", "title", "summary", "articles", "panels", "code", "evidence",
-            "sources", "scenarios", "notes"}
+            "sources", "scenarios", "notes", "view"}
+SCENARIO_KEYS = {"id", "title", "summary", "steps", "binding"}
 TEST_ID_RE = re.compile(r"^(KV-OOP|UT-[A-Z]+|HT|BT)-\d{2}$")
 DATE_RE = re.compile(r"\d{4}-\d{2}-\d{2}")
 
@@ -160,6 +172,98 @@ def _referrers(state: dict) -> dict[str, list[str]]:
     return refs
 
 
+def default_view(panels: list) -> str:
+    """未寫 view 時的推定：有 ModelState → binding；有 HTTP → flow；只有資料庫 → ef；其他 → memory。"""
+    if "modelstate" in panels:
+        return "binding"
+    if "http" in panels:
+        return "flow"
+    if "db" in panels:
+        return "ef"
+    return "memory"
+
+
+def _binding_spec(spec, where: str) -> dict:
+    """情境的 binding：route（路由值）與 params（Action 參數；複雜型別以 properties 列出可繫結的屬性）。"""
+    if not isinstance(spec, dict) or not isinstance(spec.get("params"), list) or not spec["params"]:
+        raise ExperimentError(f"{where}：view: binding 的每個情境都需要 binding.params（Action 的參數）")
+    route = {str(k): str(v) for k, v in (spec.get("route") or {}).items()}
+    params = []
+    for p in spec["params"]:
+        if not isinstance(p, dict) or not p.get("name") or not p.get("type"):
+            raise ExperimentError(f"{where}：binding.params 的每一項需要 name 與 type")
+        props = p.get("properties")
+        params.append({"name": str(p["name"]), "type": str(p["type"]),
+                       "properties": [str(x) for x in props] if props is not None else None})
+    return {"route": route, "params": params}
+
+
+def _parse_request(msg: dict, route: dict) -> list[dict]:
+    """把 HTTP 請求拆成三種來源：路由值（binding.route）、查詢字串（網址 ? 之後）、表單（body 的 name=value）。"""
+    target = msg["line"].split(" ", 1)[1] if " " in msg["line"] else msg["line"]
+    query = target.split("?", 1)[1] if "?" in target else ""
+    out = [{"src": "route", "key": k, "value": v} for k, v in route.items()]
+    for part in filter(None, query.split("&")):
+        k, _, v = part.partition("=")
+        out.append({"src": "query", "key": k, "value": v})
+    for line in msg["body"]:
+        if "=" in line:
+            k, _, v = line.partition("=")
+            out.append({"src": "form", "key": k, "value": v})
+    return out
+
+
+def _bind_state(spec: dict, state: dict, where: str) -> dict:
+    """某一步的繫結狀態：每個來源欄位對應到哪個參數或屬性、是否已繫結、被忽略或被同名的較前來源蓋過。
+    「已繫結」以 ModelState 是否已有該鍵為準（與 DefaultModelBinder 實際記錄的一致）。"""
+    req = next((m for m in reversed(state["http"]) if m["dir"] == "request"), None)
+    if req is None:
+        raise ExperimentError(f"{where}：binding 檢視需要先有 HTTP 請求")
+    sources = _parse_request(req, spec["route"])
+    ms = state["modelstate"]
+    entries = {e["key"].lower(): e for e in (ms or {}).get("entries", [])}
+    targets: dict[str, str] = {}                                # 小寫鍵 → 顯示用目標（id、input.Name）
+    for p in spec["params"]:
+        if p["properties"] is None:
+            targets[p["name"].lower()] = p["name"]
+        else:
+            for prop in p["properties"]:
+                targets[prop.lower()] = f'{p["name"]}.{prop}'
+    winner: dict[str, int] = {}
+    for src in BIND_ORDER:
+        for i, s in enumerate(sources):
+            if s["src"] == src and s["key"].lower() in targets and s["key"].lower() not in winner:
+                winner[s["key"].lower()] = i
+    out_sources = []
+    for i, s in enumerate(sources):
+        k = s["key"].lower()
+        if s["key"] == TOKEN_KEY:
+            status, target = "token", None
+        elif s["src"] == "route" and k in ("controller", "action"):
+            status, target = "select", None
+        elif k not in targets:
+            status, target = ("ignored" if ms is not None else "pending"), None
+        elif winner.get(k) != i:
+            status, target = ("shadowed" if k in entries else "pending"), targets[k]
+        else:
+            status, target = ("bound" if k in entries else "pending"), targets[k]
+        out_sources.append({**s, "status": status, "target": target})
+
+    def prop_state(name: str) -> dict:
+        e = entries.get(name.lower())
+        return {"name": name, "bound": e is not None, "value": e["value"] if e else None, "errors": e["errors"] if e else []}
+
+    params = []
+    for p in spec["params"]:
+        if p["properties"] is None:
+            params.append({"name": p["name"], "type": p["type"], **{k: v for k, v in prop_state(p["name"]).items() if k != "name"},
+                           "props": None})
+        else:
+            params.append({"name": p["name"], "type": p["type"], "created": ms is not None,
+                           "props": [prop_state(x) for x in p["properties"]]})
+    return {"started": ms is not None, "sources": out_sources, "params": params}
+
+
 def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels: bool = True) -> dict:
     """把 YAML 編譯成網站用的資料；所有錯誤以 ExperimentError 回報。"""
     where0 = src_file or str(data.get("id"))
@@ -208,16 +312,27 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
     if not code or len({c["id"] for c in code}) != len(code):
         raise ExperimentError(f"{where0}：code 至少一段，且 id 不可重複")
 
+    view = str(data.get("view") or default_view(panels))
+    if view not in VIEWS:
+        raise ExperimentError(f"{where0}：view 只能是 {VIEWS}，收到 {view!r}")
+
     used_panels: set[str] = set()
     scenarios = []
     for sc in data.get("scenarios") or []:
         sid = str(sc.get("id", ""))
         if not EXPERIMENT_ID_RE.match(sid):
             raise ExperimentError(f"{where0}：scenario id 必須是 kebab-case，收到 {sid!r}")
+        unknown = set(sc) - SCENARIO_KEYS
+        if unknown:
+            raise ExperimentError(f"{where0} 情境 {sid}：未知欄位 {sorted(unknown)}")
+        binding = _binding_spec(sc.get("binding"), f"{where0} 情境 {sid}") if view == "binding" else None
+        if sc.get("binding") is not None and view != "binding":
+            raise ExperimentError(f"{where0} 情境 {sid}：只有 view: binding 的實驗可以寫 binding")
         state = {"frames": [], "statics": [], "objects": [], "console": [], "http": [], "sql": [], "entities": [],
                  "rows": None, "modelstate": None}
         snaps = []
         obj_count = 0
+        stage = None
         for n, st in enumerate(sc.get("steps") or [], 1):
             where = f"{where0} 情境 {sid} 第 {n} 步"
             unknown = set(st) - STEP_KEYS
@@ -227,16 +342,30 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                 raise ExperimentError(f"{where}：explain（這一步的白話說明）為必填")
             state = copy.deepcopy(state)
             changes: list[str] = []
+            diff: list[dict] = []          # 這一步的「之前 → 之後」（建置時算好，瀏覽器只顯示）
             objects = {o["id"]: o for o in state["objects"]}
             for o in state["objects"]:
                 o["changed"] = []
+                o.pop("prev", None)
             for fr in state["frames"]:
                 for v in fr["locals"]:
                     v.pop("changed", None)
-            for s in state["statics"]:
-                s.pop("changed", None)
+                    v.pop("prev", None)
+            for s_ in state["statics"]:
+                s_.pop("changed", None)
+                s_.pop("prev", None)
             for e in state["entities"]:
                 e["changed_now"] = False
+                e.pop("prev_state", None)
+                e["prev_values"] = {}
+
+            def shown(v: dict | None) -> str | None:
+                if v is None:
+                    return None
+                if v.get("ref"):
+                    o = objects.get(v["ref"])
+                    return "指向 " + (o["label"] if o else v["ref"])
+                return str(v.get("value"))
 
             if st.get("ret"):
                 count = 1 if st["ret"] is True else st["ret"]
@@ -245,12 +374,14 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                 for _ in range(count):
                     popped = state["frames"].pop()
                     changes.append(f"{popped['name']} 返回")
+                    diff.append({"kind": "frame", "what": popped["name"], "before": "執行中", "after": "返回呼叫端"})
             if "call" in st:
                 c = st["call"]
                 if not isinstance(c, str) or not c:
                     raise ExperimentError(f"{where}：call 是被呼叫方法的顯示名稱")
                 state["frames"].append({"name": c, "locals": []})
                 changes.append(f"呼叫 {c}")
+                diff.append({"kind": "frame", "what": c, "before": None, "after": "開始執行"})
             for oid, spec in (st.get("new") or {}).items():
                 used_panels.add("heap")
                 oid = str(oid)
@@ -266,6 +397,7 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                 for fname, fv in (spec.get("fields") or {}).items():
                     obj["fields"].append({"name": str(fname), **_val(fv, f"{where} 欄位 {fname}", objects)})
                 changes.append(f"建立物件 {obj['label']}")
+                diff.append({"kind": "object", "what": obj["label"], "before": None, "after": "建立新物件"})
             for oid, fields in (st.get("set") or {}).items():
                 used_panels.add("heap")
                 obj = objects.get(str(oid))
@@ -274,13 +406,16 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                 for fname, fv in fields.items():
                     val = _val(fv, f"{where} 欄位 {fname}", objects)
                     cur = next((f for f in obj["fields"] if f["name"] == str(fname)), None)
+                    before = shown(cur)
                     if cur is None:
                         obj["fields"].append({"name": str(fname), **val})
                     else:
                         cur.clear()
                         cur.update({"name": str(fname), **val})
                     obj["changed"].append(str(fname))
+                    obj.setdefault("prev", {})[str(fname)] = before
                     changes.append(f"{obj['label']}.{fname} 改變")
+                    diff.append({"kind": "field", "what": f"{obj['label']}.{fname}", "before": before, "after": shown(val)})
             if "locals" in st or "drop" in st:
                 used_panels.add("locals")
                 if not state["frames"]:
@@ -289,28 +424,37 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                 for name, spec in (st.get("locals") or {}).items():
                     val = {"name": str(name), **_val(spec, f"{where} 變數 {name}", objects), "changed": True}
                     cur = next((i for i, v in enumerate(top) if v["name"] == str(name)), None)
+                    before = shown(top[cur]) if cur is not None else None
+                    val["prev"] = before
                     if cur is None:
                         top.append(val)
                     else:
                         top[cur] = val
                     changes.append(f"變數 {name} 改變")
+                    diff.append({"kind": "local", "what": str(name), "before": before, "after": shown(val)})
                 for name in st.get("drop") or []:
                     if not any(v["name"] == str(name) for v in top):
                         raise ExperimentError(f"{where}：drop 的變數 {name} 不存在")
+                    gone = next(v for v in top if v["name"] == str(name))
+                    diff.append({"kind": "local", "what": str(name), "before": shown(gone), "after": "（離開範圍）"})
                     top[:] = [v for v in top if v["name"] != str(name)]
             for name, spec in (st.get("statics") or {}).items():
                 used_panels.add("locals")
                 val = {"name": str(name), **_val(spec, f"{where} 靜態欄位 {name}", objects), "changed": True}
                 cur = next((i for i, v in enumerate(state["statics"]) if v["name"] == str(name)), None)
+                before = shown(state["statics"][cur]) if cur is not None else None
+                val["prev"] = before
                 if cur is None:
                     state["statics"].append(val)
                 else:
                     state["statics"][cur] = val
                 changes.append(f"靜態欄位 {name} 改變")
+                diff.append({"kind": "static", "what": str(name), "before": before, "after": shown(val)})
             for line in ([st["out"]] if isinstance(st.get("out"), str) else st.get("out") or []):
                 used_panels.add("console")
                 state["console"].append(str(line))
                 changes.append("主控台輸出一行")
+                diff.append({"kind": "console", "what": "主控台輸出", "before": None, "after": str(line)})
             if "http" in st:
                 used_panels.add("http")
                 h = st["http"]
@@ -320,10 +464,13 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                                       "headers": [str(x) for x in h.get("headers") or []],
                                       "body": [str(x) for x in h.get("body") or []]})
                 changes.append("瀏覽器送出請求" if h["dir"] == "request" else "伺服器送出回應")
+                diff.append({"kind": "http", "what": "HTTP 請求" if h["dir"] == "request" else "HTTP 回應",
+                             "before": None, "after": str(h["line"])})
             for q in ([st["sql"]] if isinstance(st.get("sql"), str) else st.get("sql") or []):
                 used_panels.add("db")
                 state["sql"].append(str(q))
                 changes.append("送出 SQL")
+                diff.append({"kind": "sql", "what": "送出 SQL", "before": None, "after": str(q).split("\n")[0].strip()})
             for key, spec in (st.get("entities") or {}).items():
                 used_panels.add("db")
                 key = str(key)
@@ -333,15 +480,34 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                         raise ExperimentError(f"{where}：要移除的實體 {key} 不在追蹤清單")
                     state["entities"].remove(cur)
                     changes.append(f"{key} 不再被追蹤")
+                    diff.append({"kind": "entity", "what": f"{key} 的追蹤", "before": cur["state"], "after": "（不再追蹤）"})
                     continue
                 if spec.get("state") not in ENTITY_STATES:
                     raise ExperimentError(f"{where}：實體狀態必須是 {ENTITY_STATES}")
-                ent = cur or {"key": key, "type": "", "values": {}, "modified": []}
+                ent = cur or {"key": key, "type": "", "values": {}, "modified": [], "db": None, "prev_values": {}}
+                prev_state = cur["state"] if cur else None
                 ent["type"] = str(spec.get("t", ent["type"]))
                 ent["state"] = spec["state"]
-                ent["values"].update({str(k): str(v) for k, v in (spec.get("values") or {}).items()})
+                for k, v in (spec.get("values") or {}).items():
+                    k, v = str(k), str(v)
+                    if ent["values"].get(k) != v and cur is not None:
+                        ent["prev_values"][k] = ent["values"].get(k)
+                        diff.append({"kind": "value", "what": f"{key}.{k}（記憶體）", "before": ent["values"].get(k), "after": v})
+                    ent["values"][k] = v
                 ent["modified"] = [str(x) for x in spec.get("modified") or []]
                 ent["changed_now"] = True
+                # 資料庫中的值（由狀態推得，不另外撰寫）：載入時（新追蹤且 Unchanged）與 SaveChanges 後（Added／Modified → Unchanged）
+                # 記憶體與資料庫一致；Added 在 SaveChanges 前，資料庫中沒有這一列。
+                if cur is None:
+                    ent["db"] = dict(ent["values"]) if ent["state"] == "Unchanged" else None
+                elif ent["state"] == "Unchanged" and prev_state in ("Added", "Modified"):
+                    ent["db"] = dict(ent["values"])
+                elif ent["state"] == "Deleted":
+                    pass
+                if prev_state != ent["state"]:
+                    ent["prev_state"] = prev_state or "Detached"
+                    diff.append({"kind": "state", "what": f"{key} 的 Entity State", "before": prev_state or "（未追蹤）",
+                                 "after": ent["state"]})
                 if cur is None:
                     state["entities"].append(ent)
                 changes.append(f"{key} 的狀態為 {spec['state']}")
@@ -352,15 +518,43 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
                                  "data": [[str(x) for x in row] for row in r.get("data") or []],
                                  "note": str(r.get("note") or "")}
                 changes.append("資料表內容改變")
+                diff.append({"kind": "rows", "what": f"資料表 {state['rows']['table']}", "before": None, "after": "內容改變"})
             if "modelstate" in st:
                 used_panels.add("modelstate")
                 ms = st["modelstate"]
+                old = state["modelstate"]
                 state["modelstate"] = None if ms is None else {
                     "valid": bool(ms.get("valid")),
                     "entries": [{"key": str(k), "value": str((v or {}).get("value", "")),
                                  "errors": [str(e) for e in (v or {}).get("errors") or []]}
                                 for k, v in (ms.get("entries") or {}).items()]}
                 changes.append("ModelState 改變")
+                new_ms = state["modelstate"]
+                if new_ms is not None:
+                    old_entries = {e["key"]: e for e in (old or {}).get("entries", [])}
+                    if old is None:
+                        diff.append({"kind": "modelstate", "what": "ModelState", "before": None, "after": "開始記錄繫結結果"})
+                    for e in new_ms["entries"]:
+                        o = old_entries.get(e["key"])
+                        if o != e:
+                            after = (f'"{e["value"]}"' if e["value"] else "（空字串）") + ("；✖ " + "；".join(e["errors"]) if e["errors"] else "")
+                            diff.append({"kind": "modelstate", "what": f'ModelState["{e["key"]}"]', "before": None if o is None else "已記錄",
+                                         "after": after})
+                    if old is not None and old["valid"] != new_ms["valid"]:
+                        diff.append({"kind": "modelstate", "what": "ModelState.IsValid", "before": str(old["valid"]).lower(),
+                                     "after": str(new_ms["valid"]).lower()})
+
+            # MVC 資料流：這一步在哪個元件（未寫 stage 時沿用上一步）
+            step_stage = st.get("stage", stage)
+            if view == "flow":
+                if step_stage not in STAGES:
+                    raise ExperimentError(f"{where}：flow 檢視的每一步都需要 stage（{STAGES}；未寫時沿用上一步），收到 {step_stage!r}")
+            elif "stage" in st or "carry" in st:
+                raise ExperimentError(f"{where}：只有 view: flow 的實驗可以寫 stage／carry")
+            last_http = st.get("http") or {}
+            from_stage = "browser" if last_http.get("dir") == "request" else (stage or "browser")
+            stage = step_stage
+            phase = "response" if (last_http.get("dir") == "response" or step_stage == "view") else "request"
 
             # 參考完整性：移除後仍被參考的物件不可消失；refs 必須指向存在的物件
             refs = _referrers(state)
@@ -369,16 +563,21 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
             if len(state["frames"]) >= 2:
                 used_panels.add("stack")
             cid, line = _find_line(code, st, where)
-            snaps.append({
+            snap = {
                 "n": n, "code": cid, "line": line, "explain": str(st["explain"]).strip(),
                 "note": str(st.get("note") or "").strip(),
                 "evidence": [str(x) for x in st.get("evidence") or []],
                 "log": str(st.get("log") or ""),
-                "changes": changes,
+                "changes": changes, "diff": diff,
                 "frames": state["frames"], "statics": state["statics"], "objects": state["objects"],
                 "console": state["console"], "http": state["http"], "sql": state["sql"], "entities": state["entities"],
                 "rows": state["rows"], "modelstate": state["modelstate"],
-            })
+            }
+            if view == "flow":
+                snap.update({"stage": step_stage, "from": from_stage, "phase": phase, "carry": str(st.get("carry") or "")})
+            if binding is not None:
+                snap["bind"] = _bind_state(binding, state, where)
+            snaps.append(snap)
         if len(snaps) < 2:
             raise ExperimentError(f"{where0} 情境 {sid}：至少需要 2 步")
         scenarios.append({"id": sid, "title": str(sc.get("title") or sid), "summary": str(sc.get("summary") or ""),
@@ -396,7 +595,7 @@ def compile_experiment(data: dict, root: Path, src_file: str = "", check_panels:
     return {
         "schema_version": SCHEMA_VERSION, "id": eid, "chapter": str(data["chapter"]), "order": int(data.get("order") or 0),
         "title": str(data["title"]), "summary": str(data["summary"]).strip(), "articles": articles,
-        "panels": panels, "sources": [str(s) for s in data.get("sources") or []],
+        "panels": panels, "view": view, "sources": [str(s) for s in data.get("sources") or []],
         "notes": [str(x) for x in data.get("notes") or []],
         "code": [{k: v for k, v in c.items()} for c in code],
         "scenarios": scenarios, "verification": verification,

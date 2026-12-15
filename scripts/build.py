@@ -1587,7 +1587,7 @@ def build(root: Path, mode: str = "production", out: Path | None = None) -> dict
         write(out / LESSON_DIR / f"{aid}.html",
               page(tpl, mode=mode, title=f"{aid} {art.meta.get('title')}", prefix="../", body=body, current="explore",
                    kind="article", description=str(art.meta.get("summary", "")), preview_note=note))
-    graph_head = page_head("知識圖譜", "章節、冊、課程單元與概念頁之間的關係。實線箭頭是「建議先學」，虛線是「相關」；選取節點後會標出與它直接相連的頁面。")
+    graph_head = page_head("知識圖譜", "從一個概念出發，看它建議先學什麼、學完可以接著學什麼，以及哪些頁面與它相關。")
     write(out / "graph.html", page(tpl, mode=mode, title="知識圖譜", prefix="", body=KG.page_body(graph, graph_head), current="lab",
                                    kind="graph", drawer=drawer, preview_note=note, scripts=("graph.js",),
                                    description="ARCHITECT 知識圖譜：課程單元與概念頁的先修與相關關係。"))

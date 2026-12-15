@@ -7,6 +7,7 @@ title: 多型
 summary: 同一個 EntryFormatter 型別的變數，指向不同的實際物件時，呼叫的是不同的程式碼。看 virtual、abstract 與 override 在執行時如何依物件的實際型別選擇方法。
 articles: [O04]
 panels: [locals, stack, heap, console]
+view: memory
 sources: [SELF]
 notes:
   - 主控台輸出中的 <DATE> 是執行當天的日期（yyyy-MM-dd）；驗證時以 <DATE> 取代實際日期再比對。
@@ -45,15 +46,18 @@ scenarios:
               "[0]": {t: EntryFormatter, ref: f1}
               "[1]": {t: EntryFormatter, ref: f2}
         locals: {formatters: {t: "EntryFormatter[]", ref: arr}}
-        explain: 陣列的元素型別是基底類別 EntryFormatter，但實際放進去的是兩個衍生類別的物件。抽象類別本身不能 new。
+        explain: "陣列宣告為基底類別 EntryFormatter，實際放進去的是兩個衍生類別的物件。"
+        note: "抽象類別 EntryFormatter 本身不能 new。"
         evidence: [KV-OOP-11]
       - at: foreach (EntryFormatter f in formatters)
         locals: {f: {t: EntryFormatter, ref: f1}}
-        explain: 變數 f 宣告為 EntryFormatter，這一輪指向 FullFormatter 物件。宣告型別與實際型別不同。
+        explain: "f 宣告為 EntryFormatter，這一輪指向 FullFormatter 物件。"
+        note: "宣告型別（EntryFormatter）與實際型別（FullFormatter）不同，多型就發生在這個落差上。"
       - at: public virtual string Title()
         call: EntryFormatter.Title()
         locals: {this: {t: FullFormatter, ref: f1}}
-        explain: Title 是 virtual。執行時依物件的實際型別找方法：FullFormatter 沒有覆寫 Title，所以執行基底類別的版本。
+        explain: "FullFormatter 沒有覆寫 Title，所以執行基底類別的版本。"
+        note: "Title 是 virtual：執行時依物件的實際型別找方法，找不到覆寫才用基底類別的版本。"
       - at: return "留言";
         explain: 基底版本傳回「留言」。
       - at: return entry.Name + "（" + entry.CreatedAt
@@ -62,7 +66,8 @@ scenarios:
         locals:
           this: {t: FullFormatter, ref: f1}
           entry: {t: Guestbooks, ref: g1}
-        explain: Format 是 abstract，基底類別沒有實作；執行的是 FullFormatter 覆寫的版本，輸出完整內容與日期。
+        explain: "Format 是 abstract，所以執行的是 FullFormatter 覆寫的版本。"
+        note: "基底類別沒有 Format 的實作；FullFormatter 的版本輸出完整內容與日期。"
       - at: Console.WriteLine(f.Title()
         ret: true
         out: 留言 → 小明（<DATE>）：大家好，這是我的第一則留言！
@@ -73,7 +78,8 @@ scenarios:
       - at: public override string Title()
         call: PreviewFormatter.Title()
         locals: {this: {t: PreviewFormatter, ref: f2}}
-        explain: 同一行 f.Title()，這次執行的是 PreviewFormatter 覆寫的版本。這就是多型：由物件決定行為。
+        explain: "同一行 f.Title()，這次 f 指向 PreviewFormatter，所以執行它覆寫的版本。"
+        note: "這就是多型：程式碼相同，由物件的實際型別決定行為。"
         evidence: [KV-OOP-12]
       - at: string c = entry.Content;
         ret: true
@@ -82,7 +88,8 @@ scenarios:
           this: {t: PreviewFormatter, ref: f2}
           entry: {t: Guestbooks, ref: g1}
           c: {t: string, v: '"大家好，這是我的第一則留言！"'}
-        explain: Format 也執行 PreviewFormatter 的版本。它用自己的私有欄位 _maxLength（5）決定長度。
+        explain: "Format 也執行 PreviewFormatter 的版本，只取前 5 個字。"
+        note: "長度來自 PreviewFormatter 自己的私有欄位 _maxLength（5）。"
       - at: return entry.Name + "：" + (c.Length > _maxLength
         explain: 內容 14 個字，超過 5，所以取前 5 個字再加上「…」。
       - at: Console.WriteLine(f.Title()

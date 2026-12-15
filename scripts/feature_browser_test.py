@@ -2,7 +2,7 @@
 
 用法：
     python scripts/feature_browser_test.py                 # 全部（build/preview 與 docs）
-    python scripts/feature_browser_test.py --only vd       # 只測 Visual Debugger
+    python scripts/feature_browser_test.py --only vd       # 只測 Visual Debugger（kg：知識圖譜；ux：使用者情境）
     python scripts/feature_browser_test.py --no-media      # 不輸出截圖與影片
 
 網站以 /architect/ 子路徑提供（同 site_browser_test.py）。結果寫入 reports/evidence/feature-browser-latest.json 與 .md；
@@ -43,6 +43,16 @@ STATE_JS = r"""
 DATA_JS = "() => JSON.parse(document.getElementById('vd-data').textContent)"
 
 
+def seek(pg, n: int):
+    """跳到第 n 步（從 1 起算），以使用者看得到的控制項操作：桌面是步驟按鈕列，窄螢幕是範圍滑桿（Phase 5.5R）。"""
+    btn = pg.locator(f".vd-stepbtn[data-i='{n - 1}']")
+    if btn.count() and btn.is_visible():
+        btn.scroll_into_view_if_needed()
+        btn.click()
+    else:
+        pg.locator("[data-act=seek]").fill(str(n))
+
+
 def experiments(site: Path) -> list[str]:
     return sorted(p.stem for p in (site / "lab").glob("*.html"))
 
@@ -62,7 +72,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
                     n = len(data["scenarios"][0]["steps"])
                     if st["step"] != "1" or st["label"] != f"第 1 / {n} 步":
                         bad.append(f"{e} 初始步驟 {st['step']} {st['label']}")
-                    if [p.split("=")[0] for p in st["panels"]] != data["panels"]:
+                    if sorted(p.split("=")[0] for p in st["panels"]) != sorted(data["panels"]):   # 5.5R：依檢視排版，順序不同
                         bad.append(f"{e} 面板 {st['panels']} ≠ 宣告 {data['panels']}")
                     if pg._errors:
                         bad.append(f"{e} console: {pg._errors[:2]}")
@@ -96,7 +106,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
                             pg.click("[data-act=back]")
                     # 跳步（範圍滑桿）到中間，與逐步前進的狀態相同
                     mid = len(sc["steps"]) // 2
-                    pg.locator("[data-act=seek]").fill(str(mid + 1))
+                    seek(pg, mid + 1)
                     if pg.evaluate(STATE_JS) != fwd[mid]:
                         bad.append(f"{e}/{sc['id']} 跳到第 {mid + 1} 步的狀態不同")
                     # 每一步的高亮行＝資料中的行
@@ -138,7 +148,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
             pg.goto(base + "lab/object-reference.html")
             data = pg.evaluate(DATA_JS)
             idx = next(i for i, s in enumerate(data["scenarios"][0]["steps"]) if "只複製參考" in s["explain"])
-            pg.locator("[data-act=seek]").fill(str(idx + 1))
+            seek(pg, idx + 1)
             card = pg.locator(".vd-obj").first.inner_text()
             chips = pg.locator('.vd-panel[data-panel="locals"] .vd-ref').all_inner_texts()
             pg.locator('.vd-panel[data-panel="locals"] .vd-ref').first.hover()
@@ -150,7 +160,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
             pg.goto(base + "lab/encapsulation.html")
             d2 = pg.evaluate(DATA_JS)
             i2 = next(i for i, s in enumerate(d2["scenarios"][0]["steps"]) if "catch 接住它" in s["explain"])
-            pg.locator("[data-act=seek]").fill(str(i2 + 1))
+            seek(pg, i2 + 1)
             heap = pg.locator('.vd-panel[data-panel="heap"]').inner_text()
             stack = pg.locator('.vd-panel[data-panel="stack"] li').all_inner_texts()
             ok2 = '"第二版內容"' in heap and len(stack) == 1
@@ -165,9 +175,9 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
             data = pg.evaluate(DATA_JS)
             steps = data["scenarios"][1]["steps"]
             k = next(i for i, s in enumerate(steps) if any("UPDATE" in q for q in s["sql"]))
-            pg.locator("[data-act=seek]").fill(str(k + 1))
+            seek(pg, k + 1)
             db = pg.locator('.vd-panel[data-panel="db"]').inner_text()
-            pg.locator("[data-act=seek]").fill(str(len(steps)))
+            seek(pg, len(steps))
             http = pg.locator('.vd-panel[data-panel="http"]').inner_text()
             ok = "Modified" in db and "已修改" in db and "UPDATE [dbo].[Guestbooks]" in db and "HTTP 302" in http and "Location: /" in http
             pg.goto(base + "lab/class-object.html")
@@ -238,7 +248,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
             pg.goto(base + "lab/crud-prg.html")
             bar = pg.locator(".vd-toolbar").bounding_box()
             fixed_bottom = bar and abs(bar["y"] + bar["height"] - 844) < 2
-            sizes = pg.locator(".vd-toolbar button").evaluate_all("bs => bs.map(b => { const r = b.getBoundingClientRect(); return [r.width, r.height]; })")
+            sizes = pg.locator(".vd-toolbar button").evaluate_all("bs => bs.filter(b => b.getClientRects().length).map(b => { const r = b.getBoundingClientRect(); return [r.width, r.height]; })")  # 只量看得到的按鈕（桌面的步驟按鈕列在手機隱藏）
             small = [s for s in sizes if s[0] < 44 or s[1] < 44]
             pg.locator("[data-act=next]").tap()
             pg.locator("[data-act=next]").tap()
@@ -283,7 +293,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
                         pg.goto(base + p)
                         if pg.locator("[data-act=seek]").count():
                             n = pg.locator("[data-act=seek]").get_attribute("max")
-                            pg.locator("[data-act=seek]").fill(str(int(n) * 2 // 3))
+                            seek(pg, int(n) * 2 // 3)
                         pg.evaluate(T.OPEN_ALL_JS)
                         f = pg.evaluate(T.FONT_JS)
                         c = pg.evaluate(T.CONTRAST_JS)
@@ -298,7 +308,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
         def small_text():
             ctx, pg = T.new_page(browser, base)
             pg.goto(base + "lab/request-flow.html")
-            pg.locator("[data-act=seek]").fill("6")
+            seek(pg, 6)
             small = pg.evaluate("""() => [...document.querySelectorAll('.vd *')].filter(e => {
                 const own=[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()); if(!own) return false;
                 const r=e.getBoundingClientRect(); if(!r.width) return false;
@@ -338,7 +348,7 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
             def shots():
                 media.mkdir(parents=True, exist_ok=True)
                 out = []
-                for name, page, vp, scheme, seek, scen in (
+                for name, page, vp, scheme, at, scen in (
                         ("vd-request-flow-desktop-light", "lab/request-flow.html", (1440, 900), "light", 12, 1),
                         ("vd-request-flow-desktop-dark", "lab/request-flow.html", (1440, 900), "dark", 12, 1),
                         ("vd-class-object-desktop-light", "lab/class-object.html", (1440, 900), "light", 14, 0),
@@ -351,8 +361,8 @@ def run_vd(browser, site: Path, media: Path | None, R: T.Runner):
                     pg.goto(base + page)
                     if scen:
                         pg.locator(".vd-scenario").nth(scen).click()
-                    if seek:
-                        pg.locator("[data-act=seek]").fill(str(seek))
+                    if at:
+                        seek(pg, at)
                     pg.wait_for_timeout(150)
                     pg.screenshot(path=str(media / f"{name}.png"), full_page=False)
                     out.append(name)
@@ -413,7 +423,7 @@ def write_report(R: T.Runner, started: str, only: str):
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--only", choices=("all", "vd", "kg"), default="all")
+    ap.add_argument("--only", choices=("all", "vd", "kg", "ux"), default="all")
     ap.add_argument("--no-media", action="store_true")
     args = ap.parse_args(argv)
     sys.stdout.reconfigure(encoding="utf-8")
@@ -434,6 +444,10 @@ def main(argv=None) -> int:
             if G:
                 print("Knowledge Graph")
                 G.run_kg(browser, ROOT, None if args.no_media else EVIDENCE / "phase5.7", R)
+        if args.only in ("all", "ux"):
+            import ux_scenario_test as U  # Phase 5.5R／5.7R
+            print("使用者情境（build/preview）")
+            U.run_ux(browser, ROOT, R)
         browser.close()
     ok = write_report(R, started, args.only)
     print(f"{'PASS' if ok else 'FAIL'} {sum(r['ok'] for r in R.results)}/{len(R.results)}")
