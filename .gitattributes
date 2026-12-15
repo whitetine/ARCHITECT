@@ -1,0 +1,3 @@
+# Third-party files are pinned by sha256 (decisions.md OG-D1): keep their bytes exactly.
+templates/assets/vendor/** -text
+docs/assets/vendor/** -text

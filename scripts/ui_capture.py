@@ -27,7 +27,8 @@ PAGES = {
     "lesson": "lessons/M04.html",
     "lab": "lab.html",
     "vd": "lab/request-flow.html",
-    "kg": "graph.html#focus=M04",
+    "kg": "graph.html",
+    "sources": "sources.html",
     "search": "search.html?q=Model",
 }
 MODES = {"desktop-light": ((1440, 900), "light"), "desktop-dark": ((1440, 900), "dark"),
@@ -74,6 +75,14 @@ METRICS_JS = r"""
     footerTop: f ? Math.round(f.getBoundingClientRect().top + scrollY) : null,
     footerH: f ? Math.round(f.getBoundingClientRect().height) : null,
     sections: secs,
+    // 主要容器：內容區的實際寬度（扣除左右內距）與距視窗左緣的距離（Reading／Browse／Wide 容器，UI-D 系列）
+    container: (() => { const c = document.querySelector('main.article') || [...document.querySelectorAll('main .container')].find(x => x.offsetParent);
+      if (!c) return null; const r = c.getBoundingClientRect(), s = getComputedStyle(c);
+      return { outer: Math.round(r.width), inner: Math.round(r.width - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)),
+               left: Math.round(r.left + parseFloat(s.paddingLeft)), padX: Math.round(parseFloat(s.paddingLeft)) }; })(),
+    fonts: (() => { const f = sel => { const e = [...document.querySelectorAll(sel)].find(x => x.offsetParent); return e ? parseFloat(getComputedStyle(e).fontSize) : null; };
+      return { body: f('.doc-content p, main p'), meta: f('.meta, .article-meta, .card-meta, .src-meta, .status-line span'),
+               table: f('main td'), listTitle: f('.explore-item h3, .card h3, .lab-item h3, .unit-title, main li h3, main h3 a'), listSummary: f('.explore-item p, .card p, .lab-item p, main li p') }; })(),
     borders: [...document.querySelectorAll('main *')].filter(e => vis(e) && ['Top','Right','Bottom','Left'].filter(k => getComputedStyle(e)['border' + k + 'Style'] !== 'none' && getComputedStyle(e)['border' + k + 'Width'] !== '0px').length >= 4).length,
     shadows: [...document.querySelectorAll('main *')].filter(e => vis(e) && getComputedStyle(e).boxShadow !== 'none').length,
   };

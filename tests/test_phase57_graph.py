@@ -5,6 +5,7 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import tempfile
@@ -152,11 +153,24 @@ class GraphJsSafetyTests(unittest.TestCase):
         for bad in ("eval(", "new Function", "innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "http://", "https://cdn"):
             self.assertFalse(bad in js.replace('"http://www.w3.org/2000/svg"', ""), bad)
 
-    def test_no_third_party_library(self):
+    def test_only_pinned_d3_force_bundle(self):
+        """改版（OG-D1）：唯一的第三方程式是固定版本、隨網站提供的 d3-force 3.0.0（ISC），檔案雜湊與授權紀錄一致；不使用其他圖形函式庫或 CDN。"""
         assets = REPO / "templates" / "assets"
-        names = {p.name.lower() for p in assets.rglob("*")}
+        vendor = assets / "vendor"
+        manifest = json.loads((vendor / "third-party.json").read_text(encoding="utf-8"))
+        bundle = vendor / Path(manifest["bundle"]["path"]).name
+        self.assertEqual(hashlib.sha256(bundle.read_bytes()).hexdigest(), manifest["bundle"]["sha256"])
+        self.assertEqual({p.name for p in vendor.iterdir()}, {bundle.name, "LICENSE-d3.txt", "third-party.json"})
+        lic = (vendor / "LICENSE-d3.txt").read_text(encoding="utf-8")
+        self.assertEqual(lic.count("Copyright 2010-2021 Mike Bostock"), 4)   # 四個套件各一份 ISC 授權全文
+        self.assertEqual({p["name"] for p in manifest["packages"]}, {"d3-dispatch", "d3-quadtree", "d3-timer", "d3-force"})
+        self.assertTrue(all(p.get("license") == "ISC" and p.get("version") for p in manifest["packages"]))
+        names = {p.name.lower() for p in assets.rglob("*") if vendor not in p.parents and p != vendor}
         for lib in ("d3", "cytoscape", "vis-network", "sigma"):
             self.assertFalse(any(lib in n for n in names), lib)
+        page = (REPO / "docs" / "graph.html").read_text(encoding="utf-8")
+        self.assertLess(page.index("assets/vendor/d3-force-3.0.0.bundle.min.js"), page.index("assets/graph.js"))
+        self.assertNotIn("cdn", page.lower())
 
 
 class ValidateGraphLeakTests(unittest.TestCase):

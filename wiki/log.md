@@ -261,3 +261,21 @@ append-only。條目格式：`## [YYYY-MM-DD] <task> | <標題>`，日期採 Asi
   - 首頁空白帶 1132 → 150px（剩下的是書本攤開需要的保留區）。
   - Footer 高：桌面 315 → 243px、手機 653 → 389px。
 - 待辦（需使用者）：人工驗收；是否接受正文 16px；是否合併 main 與更新 GitHub Pages。
+
+## [2026-12-15] build | Obsidian-inspired Knowledge Graph 改版＋閱讀容器與字級調整
+- 任務：
+  - 知識圖譜前端重建為全域圖譜（預設，d3-force 力導向）／局部圖譜（深度 1～3）／學習路徑；拖曳節點帶動鄰居、滑過突顯、設定面板、最大化；舊網址 `#focus`、`#atlas` 可用。
+  - 依人工驗收調整容器（Reading 800／Browse 1248／Wide 1408px）、左右內距 32–40px 與字級（正文 17–18px、清單標題 18–20、摘要 16、表格 15、圖譜名稱 14）；圖譜詳細資訊加寬並放寬間距。
+- 來源：無新增；Wiki 文章與 graph.json 資料不變（37 篇 published、43 個節點、414 條關聯）。
+- 檔案：
+  - templates/assets/{graph.js,style.css}、templates/assets/vendor/（d3-force 3.0.0 本機檔、授權、third-party.json，新增）。
+  - scripts/{knowledge_graph,build,graph_browser_test,feature_browser_test,ux_scenario_test,ui_capture}.py；tests/test_phase55r_57r.py、test_phase57_graph.py。
+  - 文件：AGENTS.md §9、decisions.md（OG-D1～D10、UI-D1～D5）、reports/{obsidian-graph-redesign（新增）,knowledge-graph-spec,design-system,v2-roadmap}.md。
+- 驗證：
+  - unittest 197 OK；validate PASS 0/0（正式站與 preview）。
+  - site_browser_test 25/25；feature_browser_test 44/44（KG-01～KG-18）；最終 CSS 再跑 site 23/23（不含截圖）與 feature 42/42（不含影片）。
+  - dotnet test 34/34（backend 未修改）。
+  - 636 個節點合成資料：載入至可操作 776 ms（舊版 305 ms），約 6.8 秒冷卻，之後 CPU ≈ 0。
+- 測試變更與理由：見 reports/obsidian-graph-redesign.md §7。
+- 待辦（需使用者）：人工驗收；是否合併 main 與更新 GitHub Pages。
+

@@ -3,7 +3,8 @@
 > 目前版本：**V3.0（2026-12-11）Swiss Editorial × Modern Library × Japanese Minimalism × Neo Bauhaus**，延續 V2.1 的構圖、閱讀架構與字級規範（Part 0.2 仍有效）。
 > Part V3 是 V3.0 的變更；Part 0 是 V2.1（Phase 4.2）；0.4 節是 V2.1 版首頁書架（已由 V3.4 取代，保留作比較）；Part A 是 V2；Part B 是 V1。
 > 單一來源：`templates/assets/style.css`（tokens 與元件）、`templates/page.html`（版型）、`templates/assets/app.js`（互動）、`scripts/build.py`（書本 HTML 與封面圖形）。build 把它們複製到 `docs/` 與 `build/preview/`，不得直接修改產物。
-> 決策：decisions.md P4-D1～P4-D14（V1）、P4.1-D1～P4.1-D13（V2）、P4.2-D1～P4.2-D12（V2.1）、BS-D1～BS-D9（V2.1 書架）、V3-D1～V3-D13（V3.0）。
+> 決策：decisions.md P4-D1～P4-D14（V1）、P4.1-D1～P4.1-D13（V2）、P4.2-D1～P4.2-D12（V2.1）、BS-D1～BS-D9（V2.1 書架）、V3-D1～V3-D13（V3.0）、CE-D1～CE-D6（Compact Editorial）、UI-D1～UI-D5（閱讀容器與字級，2026-12-15，推翻 CE-D3 的 16px 正文）。
+> 2026-12-15 容器與字級的實測前後對照見 reports/obsidian-graph-redesign.md §8。
 
 # Part V3：Design System V3.0
 
@@ -131,12 +132,14 @@ li.book-item.t-<分類>
 | `--fs-h1` | 頁面與文章 H1 | 32–40px | |
 | `--fs-h2`／`--fs-section` | H2、首頁區段標題 | 24–28px | V2 首頁區段標題 28–42px，改為與 H2 相同 |
 | `--fs-h3` | H3、階段標題 | 18–20px | |
-| `--fs-body` | 文章正文 | 16px | 行高 1.8，正文寬 45rem（CE-D2、CE-D3，原 17px／42rem） |
-| `--fs-lg` | 導言 | 18px | V2 為 19px |
+| `--fs-body` | 文章正文 | 17–18px（手機 17px） | 行高 1.8，正文寬 `--measure: 50rem`（UI-D1、UI-D3；CE-D3 曾為 16px／45rem） |
+| `--fs-lg` | 導言 | 18–19px | UI-D3 |
+| `--fs-list-title` | 清單標題（學習路線單元、知識庫、實驗、搜尋結果、圖譜詳細資訊標題） | 18–20px | UI-D3 新增 |
+| `--fs-list-sum` | 清單摘要 | 16px | UI-D3 新增 |
 | `--fs-code` | 程式碼 | 14.5px（手機 13px） | 行號 12px |
-| `--fs-nav` | 導覽、本頁目錄 | 14px | 本頁目錄 V2 為 13px |
+| `--fs-nav` | 導覽、本頁目錄 | 15px | UI-D3（原 14px） |
 | `--fs-btn` | 按鈕 | 15px（大按鈕 16px） | |
-| `--fs-sm`／`--fs-xs` | 輔助文字 | 14／13px | 表格、圖說、來源、附註、中繼資料 |
+| `--fs-sm`／`--fs-xs` | 輔助文字 | 15／14px | 表格 15px、圖說、來源、附註、中繼資料（UI-D3，原 14／13px）；互動書本內維持 14／13px（UI-D5） |
 | `--fs-2xs` | 最小輔助文字 | 12px | 只用於程式碼語言標籤、行號、鍵盤提示 |
 | `--fs-diagram-min` | SVG 圖解文字 | 實際渲染 ≥ 12px（原則） | viewBox 字級 13–16，圖解以接近 1:1 顯示 |
 | `--fs-min` | 絕對下限 | 10px | 只用於檢查與文件，任何元件都不直接使用 |
@@ -287,13 +290,14 @@ li.book-item.t-<分類>
 | 文章 H1 | 32–42px | 1.22 |
 | 文章 H2 | 24–28px | 1.35，上方有兩位數章節編號 |
 | H3 | 20px | 1.45 |
-| 導言 | 17px（CE-D3） | 1.7 |
-| 文章正文 | 16px（CE-D3） | 1.8 |
+| 導言 | 18–19px（UI-D3） | 1.7 |
+| 文章正文 | 17–18px（UI-D3） | 1.8 |
 | 介面文字 | 16px | 1.6 |
 | 程式碼 | 14.5px（手機 13px） | 1.75 |
 | 標籤、眉標（等寬大寫） | 12px | 字距 0.12–0.14em |
 
-- 正文寬度 `--measure: 45rem`（16px 時約 44 個中文字；Compact Editorial CE-D2）。
+- 正文寬度 `--measure: 50rem`（UI-D1，Reading 容器 800px）。
+- 容器（UI-D1、UI-D2）：Reading 800px（文章）、Browse 1248px（`page-learn`／`page-explore`／`page-lab`／`page-search`）、Wide 1408px（`page-graph`／`page-debugger`／`page-sources`）；首頁 1184px。左右內距 `--gutter: clamp(1.25rem, 0.5rem + 2.2vw, 2.5rem)`（1440px 時 40px、手機 20px）。
 
 ## A4. 間距與版面
 

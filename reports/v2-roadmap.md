@@ -19,6 +19,8 @@
 | 5.5 Visual Debugger（develop） | 8 個資料驅動的逐步實驗，與 C# 範例的執行證據比對 | unittest、validate、VD-01～14；等待使用者驗收；**未合併 main** |
 | 5.7 Knowledge Graph（develop） | 由 Wiki 推導的關聯圖（SVG），含文字版關聯清單 | unittest、validate、KG-01～15；等待使用者驗收；**未合併 main** |
 | 5.5R／5.7R 人工驗收改善（develop） | 第一次人工驗收：VD 3/8、KG 1/8。VD 依主題的主要視覺化與逐步變化；KG 改為焦點／學習路徑／全覽 | unittest 197、validate、VD 14、KG 17、UX 12、site 25、dotnet 34；**等待第二次人工驗收**；未合併 main |
+| Compact Editorial UI（develop） | 全站介面減法與資訊密度（CE-D1～D7） | site 25、feature 43、dotnet 34；已推送 develop |
+| Obsidian-inspired KG＋閱讀容器與字級（develop） | KG 改為全域／局部／學習路徑、d3-force 力導向（OG-D1～D10）；Reading／Browse／Wide 容器、正文 17–18px（UI-D1～D5）；報告 obsidian-graph-redesign.md | 見 wiki/log.md 2026-12-15 條目；**等待人工驗收**；未合併 main、未更新 Pages |
 
 ## 待核准（下一步）
 

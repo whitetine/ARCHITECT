@@ -443,7 +443,7 @@ def main(argv=None) -> int:
                 G = None
             if G:
                 print("Knowledge Graph")
-                G.run_kg(browser, ROOT, None if args.no_media else EVIDENCE / "phase5.7", R)
+                G.run_kg(browser, ROOT, None if args.no_media else EVIDENCE / "obsidian-graph" / "after", R)
         if args.only in ("all", "ux"):
             import ux_scenario_test as U  # Phase 5.5R／5.7R
             print("使用者情境（build/preview）")

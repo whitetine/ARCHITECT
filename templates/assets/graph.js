@@ -1,35 +1,44 @@
-/* ARCHITECT Knowledge Graph（Phase 5.7；5.7R 改版）：SVG + Vanilla JavaScript，無第三方套件。
- * 資料：assets/graph.json（schema v2，scripts/build.py 由 chapters.yaml、curriculum、front matter、backlinks 產生）。
- * 三種檢視：
- *   焦點（focus，預設）：以一頁為中心，左＝建議先學、右＝學完可接著學、上下＝相關；可展開第二層。
- *   學習路徑（path）：只用「建議先學」關聯，分欄顯示先備 → 目前 → 後續。
- *   全覽（atlas）：章節 → 冊 → 頁面；關聯線只在滑過或選取時畫出。
- * 同一對頁面之間的多種關聯（先修、相關、內文連結）合併成一條線，依「先修 → 相關 → 內文連結」取最強的一種畫出，
- * 其餘列為「原因」；「屬於哪一冊」以分組表示，不畫線。graph.json 的語意資料不刪減。
+/* ARCHITECT Knowledge Graph（Obsidian-inspired 改版）：SVG + Vanilla JavaScript + d3-force 3.0.0（本機檔案 assets/vendor/，ISC）。
+ * 資料：assets/graph.json（schema v2，scripts/build.py 由 chapters.yaml、curriculum、front matter、backlinks 產生；不另外維護節點清單）。
+ * 三種模式：
+ *   全域圖譜（global，預設）：全部頁面的力導向知識網絡；滑過一頁標出它的直接關聯，點一下選取並顯示摘要，連按兩下進入局部圖譜。
+ *   局部圖譜（local）：以一頁為中心、1～3 層內的關聯，同樣是力導向。
+ *   學習路徑（path）：只用「建議先學」關聯，分欄顯示先備 → 目前 → 後續（方向性版面，不用力導向）。
+ * 同一對頁面之間的多種關聯（先修、相關、內文連結）在畫面上合併成一條線，依「先修 → 相關 → 內文連結」取最強的一種畫出，
+ * 其餘列為「原因」；graph.json 的語意資料不刪減。力導向使用 d3-force 的 link、many-body、center／x／y、collide；
+ * 拖曳、平移、縮放以 Pointer Events 自行實作（一般滾輪捲動頁面，Ctrl／⌘＋滾輪或雙指縮放；最大化時滾輪直接縮放）。
+ * 模擬冷卻後 d3 的計時器自動停止，不再耗用 CPU；prefers-reduced-motion 時一次算完再顯示，沒有自動的移動動畫。
  * 文字一律以 textContent 寫入；不執行字串程式碼，也不把字串當成 HTML 解析。
  */
 (function () {
   "use strict";
   var root = document.getElementById("kg");
   if (!root) return;
+  var d3 = window.d3;
   var NS = "http://www.w3.org/2000/svg";
   var TYPE_LABEL = { chapter: "章節", volume: "冊", lesson: "課程單元", concept: "概念頁" };
-  var GROUP_LABEL = { prereq: "建議先學", next: "學完可接著學", related: "相關", links: "只有內文連結", children: "包含", second: "第二層" };
-  var LABEL_PX = 14, CENTER_PX = 16, ZONE_PX = 14;
-  var KMIN = 12 / 14 + 0.001;   // 縮放下限：名稱（14px）實際渲染不小於 12px（AGENTS §9 圖解文字原則）
-  var R = { chapter: 13, volume: 11, lesson: 8, concept: 9 };
+  var GROUP_LABEL = { prereq: "建議先學", next: "學完可接著學", related: "相關", links: "只有內文連結", parent: "屬於", children: "包含" };
+  var LABEL_PX = 14, LABEL_MAX = 210, KMIN = 0.12, KMAX = 4;
+  var BASE_R = { chapter: 7, volume: 7.5, lesson: 5, concept: 5.5 };
+  var DEFAULTS = { size: 1, line: 1, labels: "auto", arrows: true, repel: 220, distance: 80, depth: 1 };
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)");
+  var coarse = window.matchMedia && window.matchMedia("(pointer: coarse)");
   var prefix = document.documentElement.getAttribute("data-root") || "";
   var svg = root.querySelector(".kg-svg"), view = svg.querySelector(".kg-view");
-  var gZones = view.querySelector(".kg-zones"), gEdges = view.querySelector(".kg-edges"), gNodes = view.querySelector(".kg-nodes");
+  var gEdges = view.querySelector(".kg-edges"), gNodes = view.querySelector(".kg-nodes");
   var canvas = root.querySelector(".kg-canvas");
   var detail = root.querySelector("[data-kg-detail]"), status = root.querySelector("[data-kg-status]");
+  var settingsEl = root.querySelector("[data-kg-settings]");
   var search = root.querySelector("#kg-search"), results = root.querySelector("[data-kg-results]");
   var searchStatus = root.querySelector("[data-kg-search-status]");
   var data, byId = {}, order = {}, pairs = {}, adj = {}, parentOf = {}, childrenOf = {};
-  var T = { x: 0, y: 0, k: 1 }, fitK = 1, tall = false;
-  var st = { view: "focus", center: null, back: [], expand: false, whole: false, allPrereq: false, collapsed: {}, selected: null, hover: null };
-  var nodeEls = {}, focusId = null, atlasBuilt = false, measureEl = null;
+  var S = {};                       // 設定（由設定面板的控制項讀取）
+  var st = { view: "global", center: null, selected: null, hover: null, back: [], whole: false, max: false, camTouched: false };
+  var T = { x: 0, y: 0, k: 1 };
+  var P = {};                       // 模擬中的節點物件（id → {id, n, x, y, vx, vy, r}），切換模式時保留位置
+  var net = { ids: [], links: [], deg: {} }, nodeEls = {}, edgeEls = [];
+  var sim = null, ticks = 0, focusId = null, measureEl = null, widthCache = {}, textCache = {};
+  var t0Init = 0;
 
   function el(tag, attrs, text) {
     var e = document.createElementNS(NS, tag);
@@ -43,13 +52,16 @@
   function isPage(n) { return n.type === "lesson" || n.type === "concept"; }
   function key(a, b) { return a < b ? a + "|" + b : b + "|" + a; }
   function other(p, id) { return p.a === id ? p.b : p.a; }
-  function checked(sel) { return Array.prototype.map.call(root.querySelectorAll(sel + ":checked"), function (x) { return x.value; }); }
-  function relOn(t) { var box = root.querySelector('[data-kg-rel][value="' + t + '"]'); return box ? box.checked : t !== "backlink"; }
-  function chapterOn(id) { var box = root.querySelector('[data-kg-chapter="' + id + '"]'); return box ? box.checked : true; }
-  function visible(id) { var n = byId[id]; return !!n && chapterOn(n.chapter); }
   function animate() { return !(reduce && reduce.matches); }
+  function q(sel) { return root.querySelector(sel); }
+  function qa(sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
 
   // ------------------------------------------------------------------ 載入與索引
+  if (!d3 || !d3.forceSimulation) {
+    root.classList.add("is-failed");
+    status.textContent = "圖譜程式庫沒有載入；請改用下方的關聯清單。";
+    return;
+  }
   fetch(prefix + "assets/graph.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(init).catch(function () {
       root.classList.add("is-failed");
@@ -57,7 +69,7 @@
     });
 
   function init(d) {
-    var t0 = performance.now();
+    t0Init = performance.now();
     data = d;
     data.nodes.forEach(function (n, i) { byId[n.id] = n; order[n.id] = i; adj[n.id] = []; });
     data.edges.forEach(function (e) {
@@ -71,24 +83,26 @@
       if (e.cross_chapter) p.cross = true;
     });
     buildChapterFilter();
-    root.querySelectorAll(".kg-filters input").forEach(function (cb) { cb.addEventListener("change", onFilter); });
-    var first = data.nodes.filter(isPage)[0] || data.nodes[0];
+    readSettings();
     var hash = parseHash();
-    st.center = hash.id && byId[hash.id] ? hash.id : (first && first.id);
-    setView(hash.view || "focus", false);
+    if (hash.id && byId[hash.id]) { st.center = hash.id; st.selected = hash.id; }
+    setLayout();
+    setView(hash.view || "global");
     root.classList.add("is-ready");
-    root.setAttribute("data-render-ms", String(Math.round(performance.now() - t0)));
   }
   function parseHash() {
-    var m = /^#(focus|path|atlas)(?:=(.+))?$/.exec(location.hash || "");
-    return m ? { view: m[1], id: m[2] ? decodeURIComponent(m[2]) : null } : {};
+    var m = /^#(global|local|path|focus|atlas)(?:=(.+))?$/.exec(location.hash || "");
+    if (!m) return {};
+    var v = m[1] === "focus" ? "local" : m[1] === "atlas" ? "global" : m[1];      // 舊網址（Phase 5.7R）相容
+    return { view: v, id: m[2] ? decodeURIComponent(m[2]) : null };
   }
   function writeHash() {
-    var hsh = "#" + st.view + (st.view !== "atlas" && st.center ? "=" + encodeURIComponent(st.center) : "");
-    if (history.replaceState) history.replaceState(null, "", hsh);
+    var id = st.view === "global" ? st.selected : st.center;
+    var hsh = "#" + st.view + (id ? "=" + encodeURIComponent(id) : "");
+    if (history.replaceState && location.hash !== hsh) history.replaceState(null, "", hsh);
   }
   function buildChapterFilter() {
-    var box = root.querySelector("[data-kg-filter=chapter]");
+    var box = q("[data-kg-filter=chapter]");
     if (!box) return;
     (data.chapters || []).forEach(function (c) {
       var lab = h("label", "kg-check"), cb = h("input");
@@ -97,10 +111,24 @@
       box.appendChild(lab);
     });
   }
-  function onFilter() {
-    if (!visible(st.center)) { var f = data.nodes.filter(function (n) { return isPage(n) && visible(n.id); })[0]; if (f) st.center = f.id; }
-    atlasBuilt = false;
-    render();
+
+  // ------------------------------------------------------------------ 設定
+  function readSettings() {
+    S.rel = {}; qa("[data-kg-rel]").forEach(function (b) { S.rel[b.value] = b.checked; });
+    S.types = {}; qa("[data-kg-type]").forEach(function (b) { S.types[b.value] = b.checked; });
+    S.chapters = {}; qa("[data-kg-chapter]").forEach(function (b) { S.chapters[b.value] = b.checked; });
+    var dep = q("[data-kg-depth]:checked"); S.depth = dep ? +dep.value : 1;
+    qa("[data-kg-set]").forEach(function (c) {
+      var k = c.getAttribute("data-kg-set");
+      S[k] = c.type === "checkbox" ? c.checked : c.type === "range" ? +c.value : c.value;
+      var out = q('[data-kg-out="' + k + '"]'); if (out) out.textContent = c.value;
+    });
+    root.style.setProperty("--kg-line", String(S.line));
+  }
+  function relOn(t) { return S.rel[t] !== false; }
+  function visible(id) {
+    var n = byId[id];
+    return !!n && S.types[n.type] !== false && S.chapters[n.chapter] !== false;
   }
 
   // ------------------------------------------------------------------ 關聯（以節點對合併）
@@ -110,403 +138,597 @@
     if (p.links.length && relOn("backlink")) return "backlink";
     return null;
   }
-  function groupOf(p, id, ignoreFilter) {
-    var k = ignoreFilter ? (p.prereq ? "prerequisite" : p.related ? "related" : p.links.length ? "backlink" : null) : pairKind(p);
-    if (!k) return null;
-    if (k === "prerequisite") return p.prereq.to === id ? "prereq" : "next";
-    return k === "related" ? "related" : "links";
-  }
-  function reasons(p, id) {    // 相對於 id，這一對頁面為什麼相連
-    var out = [], o = other(p, id), on = byId[o];
+  function anyKind(p) { return p.prereq ? "prerequisite" : p.related ? "related" : p.links.length ? "backlink" : null; }
+  function reasons(p, id) {
+    var out = [], on = byId[other(p, id)];
     if (p.prereq) out.push(p.prereq.to === id ? "建議先學它" : "它建議先學這一頁");
     if (p.related) out.push(p.mutual ? "互相列為相關" : "列為相關");
     p.links.forEach(function (l) { out.push(l.from === id ? "這一頁的內文提到它" : "它的內文提到這一頁"); });
     if (p.cross && on) out.push("跨章節");
     return out;
   }
-  function groupsFor(id, ignoreFilter) {
-    var g = { prereq: [], next: [], related: [], links: [], children: [] };
+  function groupsFor(id) {
+    var g = { parent: [], prereq: [], next: [], related: [], links: [], children: [] };
     (adj[id] || []).forEach(function (k) {
-      var p = pairs[k], o = other(p, id);
-      if (!ignoreFilter && !visible(o)) return;
-      var grp = groupOf(p, id, ignoreFilter);
-      if (grp) g[grp].push(o);
+      var p = pairs[k], o = other(p, id), kind = anyKind(p);
+      if (kind === "prerequisite") g[p.prereq.to === id ? "prereq" : "next"].push(o);
+      else if (kind === "related") g.related.push(o);
+      else if (kind) g.links.push(o);
     });
-    (childrenOf[id] || []).forEach(function (c) { if (ignoreFilter || visible(c)) g.children.push(c); });
+    if (parentOf[id]) g.parent.push(parentOf[id]);
+    (childrenOf[id] || []).forEach(function (c) { g.children.push(c); });
     Object.keys(g).forEach(function (k) {
-      g[k].sort(function (a, b) {
-        var ta = byId[a].type === "lesson" ? 0 : 1, tb = byId[b].type === "lesson" ? 0 : 1;
-        return ta - tb || order[a] - order[b];
-      });
+      g[k].sort(function (a, b) { var ta = byId[a].type === "lesson" ? 0 : 1, tb = byId[b].type === "lesson" ? 0 : 1; return ta - tb || order[a] - order[b]; });
     });
     return g;
   }
 
-  // ------------------------------------------------------------------ 檢視切換
-  function setView(v, announce) {
+  // ------------------------------------------------------------------ 模式切換
+  function setView(v) {
     st.view = v;
     root.setAttribute("data-view", v);
-    root.querySelectorAll("[data-kg-view]").forEach(function (t) {
+    qa("[data-kg-view]").forEach(function (t) {
       var on = t.getAttribute("data-kg-view") === v;
       t.setAttribute("aria-selected", on ? "true" : "false");
       t.tabIndex = on ? 0 : -1;
     });
-    root.querySelector("#kg-stage").setAttribute("aria-labelledby", "kg-tab-" + v);
-    root.querySelectorAll("[data-kg-pane]").forEach(function (p) { p.hidden = p.getAttribute("data-kg-pane") !== v; });
-    root.querySelectorAll("[data-kg-desc]").forEach(function (p) { p.hidden = p.getAttribute("data-kg-desc") !== v; });
-    render();
-    if (announce) status.textContent = status.textContent;
+    q("#kg-stage").setAttribute("aria-labelledby", "kg-tab-" + v);
+    q("[data-kg-pane=net]").hidden = v === "path";
+    q("[data-kg-pane=path]").hidden = v !== "path";
+    qa("[data-kg-net-only]").forEach(function (x) { x.hidden = v === "path"; });
+    qa("[data-kg-desc]").forEach(function (p) { p.hidden = p.getAttribute("data-kg-desc") !== v; });
+    if (v !== "global" && (!st.center || !byId[st.center])) st.center = st.selected || defaultCenter();
+    if (v === "path" && !isPage(byId[st.center])) st.center = defaultCenter();
+    if (v === "local") st.selected = st.center;
+    st.hover = null;
+    render(true);
   }
-  function render() {
-    if (st.view === "focus") renderFocus(true);
-    else if (st.view === "path") renderPath();
-    else renderAtlas();
-    renderDetail(st.view === "atlas" ? st.selected : st.center);
+  function defaultCenter() {
+    var best = null, bd = -1;
+    data.nodes.forEach(function (n) { if (isPage(n) && visible(n.id) && adj[n.id].length > bd) { bd = adj[n.id].length; best = n.id; } });
+    return best;
+  }
+  function render(refit) {
+    if (st.view === "path") { stopSim(); renderPath(); renderDetail(st.center); }
+    else { renderDetail(st.selected); renderNet(refit); }        // 先顯示詳細資訊，符合畫面時才能避開它
     writeHash();
   }
-  function setCenter(id, opts) {
-    if (!byId[id]) return;
-    if (st.center && st.center !== id && !(opts && opts.noHistory)) st.back.push(st.center);
-    st.center = id;
-    if (st.view === "atlas") { st.selected = id; highlightAtlas(); renderDetail(id); writeHash(); return; }
-    render();
-  }
 
-  // ------------------------------------------------------------------ 焦點檢視：版面（建置後才量文字寬度，避免名稱重疊）
-  function measure(text, px, bold) {
-    if (!measureEl) { measureEl = el("text", { "class": "kg-measure", x: -9999, y: -9999 }); svg.appendChild(measureEl); }
-    measureEl.setAttribute("font-size", px); measureEl.setAttribute("font-weight", bold ? 700 : 500);
-    measureEl.textContent = text;
-    try { return measureEl.getComputedTextLength(); } catch (e) { return text.length * px; }
-  }
-  function focusLayout(center) {
-    var g = groupsFor(center), items = [], zones = [], edges = [];
-    var cw = canvas.clientWidth || 800;
-    tall = cw < 640;
-    root.setAttribute("data-layout", tall ? "tall" : "wide");
-    var shown = {}; shown[center] = 1;
-    function add(id, x, y, ring, side, parent) { items.push({ id: id, x: x, y: y, ring: ring, side: side, parent: parent }); shown[id] = 1; }
-    function lw(id, px) { return Math.min(260, measure(byId[id].title, px || LABEL_PX)) + 8; }
-    // 第二層：一階頁面的先修／相關鄰居（不含已顯示的）
-    var second = [];
-    if (st.expand) {
-      ["prereq", "next", "related", "links", "children"].forEach(function (grp) {
-        g[grp].forEach(function (id) {
-          var gg = groupsFor(id);
-          ["prereq", "next", "related"].forEach(function (k2) {
-            gg[k2].forEach(function (o) {
-              if (o === center || g.prereq.concat(g.next, g.related, g.links, g.children).indexOf(o) >= 0) return;
-              if (second.some(function (s) { return s.id === o; })) return;
-              if (second.length < 30) second.push({ id: o, parent: id });
-            });
-          });
+  // ------------------------------------------------------------------ 網絡：要畫哪些節點與線
+  function computeNet() {
+    var ids = [], inSet = {}, links = [], seen = {};
+    if (st.view === "local") {
+      var dist = {}, queue = [st.center];
+      dist[st.center] = 0;
+      while (queue.length) {
+        var x = queue.shift();
+        if (dist[x] >= S.depth) continue;
+        (adj[x] || []).forEach(function (k) {
+          var p = pairs[k], o = other(p, x);
+          if (!pairKind(p) || !visible(o) || o in dist) return;
+          dist[o] = dist[x] + 1; queue.push(o);
         });
-      });
+      }
+      Object.keys(dist).forEach(function (id) { ids.push(id); inSet[id] = dist[id]; });
+    } else {
+      data.nodes.forEach(function (n) { if (visible(n.id)) { ids.push(n.id); inSet[n.id] = 0; } });
     }
-    if (tall) {
-      // 手機：一欄由上而下；名稱在圓點右側，畫布高度隨內容增加，不需要平移
-      var y = 0, X = 34, maxW = cw - X - 40;
-      var section = function (grp, list, ring) {
-        if (!list.length) return;
-        y += 18;
-        zones.push({ text: GROUP_LABEL[grp] + "（" + list.length + "）", x: 6, y: y, anchor: "start" });
-        y += 26;
-        list.forEach(function (id) { add(id, X, y, ring, "right", null); y += 40; });
-      };
-      section("prereq", g.prereq, 1);
-      y += 24; add(center, X, y, 0, "right", null); var cy = y; y += 46;
-      section("next", g.next, 1); section("related", g.related, 1); section("links", g.links, 1); section("children", g.children, 1);
-      if (second.length) section("second", second.map(function (s) { return s.id; }), 2);
-      second.forEach(function (s) { var it = items.filter(function (i) { return i.id === s.id; })[0]; if (it) it.parent = s.parent; });
-      return { items: items, zones: zones, center: center, groups: g, second: second, maxLabel: maxW, bounds: { x0: 0, y0: 0, x1: cw - 20, y1: y + 10 }, cy: cy };
-    }
-    // 桌面：中心在 (0,0)；左欄＝建議先學、右欄＝學完可接著學、上下列＝相關與其他
-    var maxSide = 0;
-    g.prereq.concat(g.next).forEach(function (id) { maxSide = Math.max(maxSide, lw(id)); });
-    var COL = Math.max(200, Math.min(320, cw / 2 - Math.min(maxSide, 220) - 40));
-    var ROW = 44;
-    var stack = function (list, x, side) {
-      var h0 = -(list.length - 1) * ROW / 2;
-      list.forEach(function (id, i) { add(id, x, h0 + i * ROW, 1, side, null); });
-      if (list.length) zones.push({ text: GROUP_LABEL[side === "left" ? "prereq" : "next"], x: x, y: h0 - 34, anchor: side === "left" ? "end" : "start", dx: side === "left" ? 10 : -10 });
-    };
-    stack(g.prereq, -COL, "left");
-    stack(g.next, COL, "right");
-    add(center, 0, 0, 0, "center", null);
-    // 上下列：寬度不超過兩欄之間，超過就換列
-    var maxRow = Math.max(2 * COL - 70, cw - 120);
-    var rowStart = Math.max(120, Math.max(g.prereq.length, g.next.length) * ROW / 2 + 70);
-    var rows = function (list, dir, startY, ring, title) {
-      if (!list.length) return startY;
-      var lines = [[]], wsum = [0];
-      list.forEach(function (id) {
-        var w = lw(id) + 22, L = lines.length - 1;
-        if (wsum[L] + w > maxRow && lines[L].length) { lines.push([]); wsum.push(0); L++; }
-        lines[L].push({ id: id, w: w }); wsum[L] += w;
+    ids.forEach(function (id) {
+      (adj[id] || []).forEach(function (k) {
+        if (seen[k]) return;
+        var p = pairs[k], kind = pairKind(p);
+        if (!kind || !(p.a in inSet) || !(p.b in inSet)) return;
+        seen[k] = 1;
+        var s = kind === "prerequisite" ? p.prereq.from : p.a, t = kind === "prerequisite" ? p.prereq.to : p.b;
+        links.push({ source: s, target: t, kind: kind, p: p, key: k });
       });
-      var yy = startY;
-      lines.forEach(function (line, li) {
-        var x = -wsum[li] / 2;
-        line.forEach(function (it) { add(it.id, x + it.w / 2, yy, ring, dir < 0 ? "top" : "bottom", null); x += it.w; });
-        if (li === 0 && title) zones.push({ text: title, x: -maxRow / 2 - 14, y: yy + 4, anchor: "end" });
-        yy += dir * 66;
-      });
-      return yy;
-    };
-    var rel = g.related, half = Math.ceil(rel.length / 2);
-    var topList = rel.slice(0, half), botList = rel.slice(half).concat(g.children);
-    var yTop = rows(topList, -1, -rowStart, 1, topList.length ? "相關" : "");
-    var yBot = rows(botList, 1, rowStart, 1, botList.length ? (rel.length > half ? "相關" : GROUP_LABEL.children) : "");
-    yBot = rows(g.links, 1, yBot + (g.links.length ? 10 : 0), 1, g.links.length ? GROUP_LABEL.links : "");
-    if (second.length) {
-      var top2 = second.filter(function (s, i) { return i % 2 === 0; }), bot2 = second.filter(function (s, i) { return i % 2 === 1; });
-      rows(top2.map(function (s) { return s.id; }), -1, yTop - 24, 2, "第二層");
-      rows(bot2.map(function (s) { return s.id; }), 1, yBot + 24, 2, "第二層");
-      second.forEach(function (s) { var it = items.filter(function (i) { return i.id === s.id; })[0]; if (it) it.parent = s.parent; });
-    }
-    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
-    items.forEach(function (it) {
-      var w = lw(it.id) + 20;
-      var l = it.side === "left" ? it.x - w : it.side === "right" ? it.x - 14 : it.x - w / 2;
-      var r = it.side === "left" ? it.x + 14 : it.side === "right" ? it.x + w : it.x + w / 2;
-      x0 = Math.min(x0, l); x1 = Math.max(x1, r); y0 = Math.min(y0, it.y - 34); y1 = Math.max(y1, it.y + 34);
+      var par = parentOf[id];
+      if (relOn("belongs-to") && par && par in inSet) links.push({ source: id, target: par, kind: "belongs-to", key: id + ">" + par });
     });
-    zones.forEach(function (z) {
-      y0 = Math.min(y0, z.y - 18);
-      var zw = measure(z.text, ZONE_PX, true) + 12, zx = z.x + (z.dx || 0);
-      if (z.anchor === "end") x0 = Math.min(x0, zx - zw); else x1 = Math.max(x1, zx + zw);
-    });
-    var hw = Math.max(-x0, x1); x0 = -hw; x1 = hw;     // 中心頁固定在畫面正中
-    return { items: items, zones: zones, center: center, groups: g, second: second, bounds: { x0: x0, y0: y0, x1: x1, y1: y1 } };
+    var deg = {};
+    ids.forEach(function (id) { deg[id] = 0; });
+    links.forEach(function (l) { deg[l.source]++; deg[l.target]++; });
+    return { ids: ids, links: links, deg: deg, dist: inSet };
+  }
+  function radius(id) {
+    var n = byId[id], dg = net.deg[id] || 0;
+    return BASE_R[n.type] * S.size * (1 + Math.min(0.9, Math.sqrt(dg) * 0.18));     // 依關聯數有限度地放大
   }
 
-  // ------------------------------------------------------------------ 焦點檢視：繪製
-  function renderFocus(refit) {
-    var t0 = performance.now();
-    var L = focusLayout(st.center);
-    var old = {};
-    Object.keys(nodeEls).forEach(function (id) { old[id] = nodeEls[id]; });
-    gZones.textContent = ""; gEdges.textContent = "";
-    var keep = {};
-    L.items.forEach(function (it) {
-      var n = byId[it.id], g = old[it.id];
-      if (!g) g = makeNode(n);
-      keep[it.id] = 1;
-      g._it = it;
-      var isC = it.id === L.center;
-      g.classList.toggle("is-center", isC);
-      g.classList.toggle("is-second", it.ring === 2);
-      var label = g._label;
-      label.setAttribute("font-size", isC ? CENTER_PX : LABEL_PX);
-      label.setAttribute("font-weight", isC ? 700 : 500);
-      var txt = n.title;
-      var max = tall ? (L.maxLabel || 260) : 260;
-      if (measure(txt, isC ? CENTER_PX : LABEL_PX, isC) > max) {
-        while (txt.length > 4 && measure(txt + "…", isC ? CENTER_PX : LABEL_PX, isC) > max) txt = txt.slice(0, -1);
-        txt += "…";
-      }
-      label.textContent = txt;
-      var side = tall ? "right" : it.side, r = (isC ? 13 : R[n.type]);
-      if (side === "left") { label.setAttribute("text-anchor", "end"); label.setAttribute("x", -r - 8); label.setAttribute("y", 5); }
-      else if (side === "right") { label.setAttribute("text-anchor", "start"); label.setAttribute("x", r + 8); label.setAttribute("y", 5); }
-      else if (side === "top") { label.setAttribute("text-anchor", "middle"); label.setAttribute("x", 0); label.setAttribute("y", -r - 9); }
-      else { label.setAttribute("text-anchor", "middle"); label.setAttribute("x", 0); label.setAttribute("y", r + 19); }
-      g._shape.setAttribute("transform", isC ? "scale(1.6)" : "");
-      if (g._pad) { g._pad.remove(); g._pad = null; }
-      if (!tall) {      // 名稱加底色，讓經過的關聯線不穿過文字
-        var px = isC ? CENTER_PX : LABEL_PX, w = measure(txt, px, isC) + (isC ? 16 : 8), hh = px + (isC ? 10 : 6);
-        var lx = +label.getAttribute("x"), ly = +label.getAttribute("y"), anc = label.getAttribute("text-anchor");
-        var rx0 = anc === "end" ? lx - w + 4 : anc === "start" ? lx - 4 : lx - w / 2;
-        g._pad = el("rect", { "class": "kg-label-pad" + (isC ? " is-center" : ""), x: rx0, y: ly - px - (isC ? 1 : 0), width: w, height: hh, rx: 3 });
-        g._glyph.insertBefore(g._pad, label);
-      }
-      g.setAttribute("aria-label", TYPE_LABEL[n.type] + "：" + nameOf(n) + (isC ? "（目前的中心）" : ""));
-      if (!g.parentNode) gNodes.appendChild(g);
-    });
-    Object.keys(old).forEach(function (id) { if (!keep[id]) { old[id].remove(); delete nodeEls[id]; } });
-    L.zones.forEach(function (z) {
-      gZones.appendChild(el("text", { "class": "kg-zone", x: z.x + (z.dx || 0), y: z.y, "text-anchor": z.anchor, "font-size": ZONE_PX }, z.text));
-    });
-    // 線：中心 ↔ 一階；一階 ↔ 第二層
-    var edges = [];
-    L.items.forEach(function (it) {
-      if (it.id === L.center) return;
-      var from = it.ring === 2 ? it.parent : L.center;
-      if (!from) return;
-      var p = pairs[key(from, it.id)];
-      if (!p) return;
-      var kind = pairKind(p) || (p.prereq ? "prerequisite" : p.related ? "related" : "backlink");
-      edges.push({ p: p, kind: kind, ring: it.ring, a: from, b: it.id });
-    });
-    edges.forEach(function (e) {
-      var a = e.a, b = e.b;
-      if (e.kind === "prerequisite") { a = e.p.prereq.from; b = e.p.prereq.to; }
-      var path = el("path", { "class": "kg-edge kg-edge-" + e.kind + (e.ring === 2 ? " is-second" : "") + (e.p.cross ? " is-cross" : "") });
-      if (e.kind === "prerequisite") path.setAttribute("marker-end", "url(#kg-arrow)");
-      path._a = a; path._b = b; path._kind = e.kind;
-      gEdges.appendChild(path);
-    });
-    root.setAttribute("data-shown", L.items.length + "/" + edges.length);
-    root.setAttribute("data-center", L.center);
-    var c = byId[L.center], g = L.groups;
-    status.textContent = "焦點：" + nameOf(c) + "。建議先學 " + g.prereq.length + "、學完可接著學 " + g.next.length + "、相關 " + g.related.length +
-      (g.links.length ? "、只有內文連結 " + g.links.length : "") + (L.second.length ? "；第二層 " + L.second.length : "");
-    // 畫布高度隨內容（不需要在畫布中捲動，避免滾輪陷阱）
-    var b = L.bounds, ch = tall ? (b.y1 - b.y0 + 20) : Math.max(460, Math.min(980, b.y1 - b.y0 + 60));
-    canvas.style.height = Math.round(ch) + "px";
-    if (refit) fit(L);
-    tween(L);
-    if (!focusId || !nodeEls[focusId]) setFocusable(L.center);
-    root.setAttribute("data-render-ms", String(Math.round(performance.now() - t0)));
+  // ------------------------------------------------------------------ 網絡：DOM
+  function measure(text) {
+    if (!measureEl) { measureEl = el("text", { "class": "kg-measure", x: -9999, y: -9999, "font-size": LABEL_PX, "font-weight": 500 }); svg.appendChild(measureEl); }
+    measureEl.textContent = text;
+    try { return measureEl.getComputedTextLength(); } catch (e) { return text.length * LABEL_PX; }
+  }
+  function labelText(id) {
+    if (textCache[id]) return textCache[id];
+    var n = byId[id], t = n.type === "volume" ? n.title : n.type === "chapter" ? n.label : n.title;   // 圖上用短名稱；全名在 aria-label 與詳細資訊
+    if (measure(t) > LABEL_MAX) {
+      while (t.length > 4 && measure(t + "…") > LABEL_MAX) t = t.slice(0, -1);
+      t += "…";
+    }
+    textCache[id] = t; widthCache[id] = measure(t);
+    return t;
   }
   function makeNode(n) {
     var g = el("g", { "class": "kg-node kg-" + n.type + (n.color ? " t-" + n.color : ""), tabindex: "-1", role: "button", "data-id": n.id });
-    var glyph = el("g", { "class": "kg-glyph" }), shape, r = R[n.type];
-    glyph.appendChild(el("circle", { r: 22, "class": "kg-hit" }));
-    if (n.type === "lesson") shape = el("circle", { r: r, "class": "kg-shape" });
-    else if (n.type === "concept") shape = el("path", { d: "M0 " + (-r) + " L" + r + " 0 L0 " + r + " L" + (-r) + " 0 Z", "class": "kg-shape" });
-    else if (n.type === "volume") shape = el("rect", { x: -r, y: -r, width: r * 2, height: r * 2, rx: 2, "class": "kg-shape" });
-    else shape = el("rect", { x: -r * 1.6, y: -r, width: r * 3.2, height: r * 2, rx: 3, "class": "kg-shape" });
-    var label = el("text", { "class": "kg-label" });
-    glyph.appendChild(shape); glyph.appendChild(label);
-    g.appendChild(glyph);
-    g._n = n; g._label = label; g._shape = shape; g._glyph = glyph;
-    g._x = null; g._y = null;
+    var hit = el("circle", { "class": "kg-hit" });
+    var shape;
+    if (n.type === "lesson") shape = el("circle", { "class": "kg-shape" });
+    else if (n.type === "concept") shape = el("path", { "class": "kg-shape" });
+    else shape = el("rect", { "class": "kg-shape" });
+    var label = el("text", { "class": "kg-label", "text-anchor": "middle", dy: "1.05em" }, labelText(n.id));
+    g.appendChild(hit); g.appendChild(shape); g.appendChild(label);
+    g._n = n; g._shape = shape; g._label = label; g._hit = hit;
+    g.setAttribute("aria-label", TYPE_LABEL[n.type] + "：" + nameOf(n));
     nodeEls[n.id] = g;
     return g;
   }
-  var anim = null;
-  function tween(L) {
-    var targets = {};
-    L.items.forEach(function (it) { targets[it.id] = it; });
-    var start = performance.now(), dur = animate() ? 320 : 0, from = {};
-    var c0 = nodeEls[L.center];
-    Object.keys(targets).forEach(function (id) {
-      var g = nodeEls[id];
-      from[id] = g._x === null ? { x: c0 && c0._x !== null ? c0._x : targets[id].x, y: c0 && c0._y !== null ? c0._y : targets[id].y } : { x: g._x, y: g._y };
-    });
-    if (anim) cancelAnimationFrame(anim);
-    function frame(now) {
-      var t = dur ? Math.min(1, (now - start) / dur) : 1, e = 1 - Math.pow(1 - t, 3);
-      Object.keys(targets).forEach(function (id) {
-        var g = nodeEls[id], f = from[id], to = targets[id];
-        g._x = f.x + (to.x - f.x) * e; g._y = f.y + (to.y - f.y) * e;
-        g.setAttribute("transform", "translate(" + g._x.toFixed(1) + " " + g._y.toFixed(1) + ")");
-      });
-      placeEdges();
-      if (t < 1) anim = requestAnimationFrame(frame); else anim = null;
-    }
-    if (dur) anim = requestAnimationFrame(frame); else frame(start);
+  function sizeNode(id) {
+    var g = nodeEls[id], n = byId[id], r = radius(id);
+    P[id].r = r;
+    var s = g._shape;
+    if (n.type === "lesson") s.setAttribute("r", r.toFixed(2));
+    else if (n.type === "concept") { var c = r * 1.25; s.setAttribute("d", "M0 " + (-c) + "L" + c + " 0L0 " + c + "L" + (-c) + " 0Z"); }
+    else if (n.type === "volume") { s.setAttribute("x", -r); s.setAttribute("y", -r); s.setAttribute("width", 2 * r); s.setAttribute("height", 2 * r); s.setAttribute("rx", 1.5); }
+    else { s.setAttribute("x", -r * 1.6); s.setAttribute("y", -r); s.setAttribute("width", 3.2 * r); s.setAttribute("height", 2 * r); s.setAttribute("rx", 2); }
+    g._hit.setAttribute("r", (r + 4).toFixed(2));
+    g._hit.style.setProperty("--nr", r.toFixed(2));
+    g._label.setAttribute("y", (n.type === "concept" ? r * 1.25 : r).toFixed(2));
+    g._place = "b0"; g._label.setAttribute("x", 0); g._label.setAttribute("text-anchor", "middle"); g._label.setAttribute("dy", "1.05em"); g._label.style.removeProperty("transform");
   }
-  function placeEdges() {
-    gEdges.querySelectorAll(".kg-edge").forEach(function (p) {
-      var A = nodeEls[p._a], B = nodeEls[p._b];
-      if (!A || !B || A._x === null || B._x === null) return;
-      var ax = A._x, ay = A._y, bx = B._x, by = B._y;
-      var dx = bx - ax, dy = by - ay, d = Math.sqrt(dx * dx + dy * dy) || 1;
-      var ra = (A.classList.contains("is-center") ? 22 : R[A._n.type] + 3), rb = (B.classList.contains("is-center") ? 24 : R[B._n.type] + 5);
-      var sx = ax + dx / d * ra, sy = ay + dy / d * ra, ex = bx - dx / d * rb, ey = by - dy / d * rb;
-      var mx = (sx + ex) / 2, my = (sy + ey) / 2, bend = tall ? -Math.min(60, d * 0.25) : 0.12;
-      var cx = tall ? Math.min(sx, ex) + bend : mx - dy * bend, cyy = tall ? my : my + dx * bend;
-      p.setAttribute("d", "M" + sx.toFixed(1) + " " + sy.toFixed(1) + " Q" + cx.toFixed(1) + " " + cyy.toFixed(1) + " " + ex.toFixed(1) + " " + ey.toFixed(1));
+  function renderNet(refit) {
+    var t0 = performance.now();
+    if (st.view === "local") clearFixed();
+    net = computeNet();
+    var keep = {};
+    net.ids.forEach(function (id, i) {
+      keep[id] = 1;
+      if (!P[id]) {
+        var n = byId[id], c = st.view === "local" && P[st.center] ? P[st.center] : null;
+        var a = i * 2.39996, rr = 20 + 9 * Math.sqrt(i);
+        P[id] = { id: id, n: n, x: c ? c.x + rr * Math.cos(a) : (n.x || 0) * 0.3, y: c ? c.y + rr * Math.sin(a) : (n.y || 0) * 0.3 };
+      }
+      if (!nodeEls[id]) makeNode(byId[id]);
+      var g = nodeEls[id];
+      if (g.parentNode !== gNodes) gNodes.appendChild(g);
+      g.classList.toggle("is-center", st.view === "local" && id === st.center);
+      g.classList.toggle("is-far", st.view === "local" && net.dist[id] > 1);
+      sizeNode(id);
     });
+    Object.keys(nodeEls).forEach(function (id) { if (!keep[id] && nodeEls[id].parentNode) nodeEls[id].remove(); });
+    gEdges.textContent = "";
+    edgeEls = net.links.map(function (l) {
+      var e = el("line", { "class": "kg-edge kg-edge-" + l.kind + (l.p && l.p.cross ? " is-cross" : ""), "data-a": l.source, "data-b": l.target });
+      e._l = l;
+      gEdges.appendChild(e);
+      return e;
+    });
+    setArrows();
+    if (st.view === "local") { var c = P[st.center]; if (c) { c.fx = c.x; c.fy = c.y; } }
+    startSim(refit);
+    var ns = net.ids.length;
+    root.setAttribute("data-shown", ns + "/" + net.links.length);
+    root.setAttribute("data-center", st.view === "local" ? st.center : "");
+    var nb = q("[data-kg-local-bar]");
+    nb.hidden = st.view !== "local";
+    if (st.view === "local") {
+      q("[data-kg-local-name]").textContent = nameOf(byId[st.center]);
+      q("[data-kg-local-depth]").textContent = "・深度 " + S.depth + " 層・" + (ns - 1) + " 個相關頁面";
+      status.textContent = "局部圖譜：" + nameOf(byId[st.center]) + "，深度 " + S.depth + " 層：" + ns + " 個節點、" + net.links.length + " 條線。";
+    } else {
+      status.textContent = "全域圖譜：" + ns + " 個節點、" + net.links.length + " 條線（資料共 " + data.edges.length + " 條關聯，同一對頁面合併成一條線）。";
+    }
+    if (!focusId || !nodeEls[focusId] || !nodeEls[focusId].parentNode) setFocusable(st.selected && nodeEls[st.selected] && keep[st.selected] ? st.selected : (st.view === "local" ? st.center : defaultCenter()));
+    lightUp();
+    root.setAttribute("data-render-ms", String(Math.round(performance.now() - t0)));
+  }
+  function setArrows() {
+    edgeEls.forEach(function (e) {
+      if (e._l.kind === "prerequisite" && S.arrows) e.setAttribute("marker-end", e.classList.contains("is-lit") ? "url(#kg-arrow-lit)" : "url(#kg-arrow)");
+      else e.removeAttribute("marker-end");
+    });
+  }
+  function clearFixed() { Object.keys(P).forEach(function (id) { P[id].fx = null; P[id].fy = null; }); }
+
+  // ------------------------------------------------------------------ 力導向模擬（d3-force）
+  function stopSim() { if (sim) { sim.stop(); sim.on("tick", null).on("end", null); } root.setAttribute("data-sim", "idle"); }
+  function startSim(refit) {
+    stopSim();
+    var nodes = net.ids.map(function (id) { return P[id]; });
+    var links = net.links.map(function (l) { return { source: l.source, target: l.target, kind: l.kind }; });
+    // 依畫布長寬比調整往中心的拉力：寬畫布左右較鬆、上下較緊，圖形自然展開成與畫布相近的比例
+    var aspect = Math.max(0.5, Math.min(2.4, (canvas.clientWidth || 800) / (canvas.clientHeight || 500)));
+    var pull = st.view === "local" ? 0.02 : 0.05;
+    // 局部圖譜的中心頁固定在原位，其他頁面往它聚集（而不是往原點），中心頁才會在畫面中央
+    var oc = st.view === "local" && P[st.center] ? P[st.center] : null, ox = oc ? oc.x : 0, oy = oc ? oc.y : 0;
+    var heavy = function (d) { return d.n.type === "volume" || d.n.type === "chapter" ? 1.8 : 1; };
+    sim = d3.forceSimulation(nodes)
+      .force("link", d3.forceLink(links).id(function (d) { return d.id; })
+        .distance(function (l) { return l.kind === "belongs-to" ? S.distance * 0.75 : S.distance; })
+        .strength(function (l) { return l.kind === "belongs-to" ? 0.35 : l.kind === "prerequisite" ? 0.5 : l.kind === "related" ? 0.3 : 0.15; }))
+      .force("charge", d3.forceManyBody().strength(function (d) { return -S.repel * heavy(d); }).distanceMax(Math.max(400, S.distance * 8)))
+      .force("x", d3.forceX(ox).strength(pull / Math.sqrt(aspect)))
+      .force("y", d3.forceY(oy).strength(pull * Math.sqrt(aspect)))
+      .force("collide", d3.forceCollide(function (d) { return d.r + 7; }).iterations(2))
+      .alphaDecay(0.03)
+      .stop();
+    if (st.view === "global") sim.force("center", d3.forceCenter(0, 0).strength(0.3));
+    root.setAttribute("data-sim", "running");
+    var settleStart = performance.now();
+    var fresh = refit || !st.camTouched;
+    if (!animate()) {                                     // 減少動態：一次算完，直接顯示最後的位置
+      var n = Math.ceil(Math.log(sim.alphaMin()) / Math.log(1 - sim.alphaDecay()));
+      for (var i = 0; i < n; i++) sim.tick();
+      ticks += n;
+      draw(); if (fresh) fit(false);
+      onEnd(settleStart);
+      return;
+    }
+    // 先在畫面外算一小段（≤ 120 ms），再讓剩下的冷卻過程在畫面上進行：鏡頭穩定，不會從一團亂開始
+    var pre = performance.now();
+    while (performance.now() - pre < 120 && sim.alpha() > 0.3) { sim.tick(); ticks++; }
+    draw(); if (fresh) fit(false);
+    sim.on("tick", function () { ticks++; draw(); }).on("end", function () { onEnd(settleStart, fresh); }).restart();
+  }
+  function onEnd(settleStart, refit) {
+    root.setAttribute("data-sim", "idle");
+    root.setAttribute("data-ticks", String(ticks));
+    root.setAttribute("data-settle-ms", String(Math.round(performance.now() - settleStart)));
+    if (refit && !st.camTouched) fit(true);
+    labelPass();
+  }
+  function reheat(a) {
+    if (!sim) return;
+    if (!animate()) {
+      sim.alpha(a);
+      while (sim.alpha() > sim.alphaMin()) { sim.tick(); ticks++; }
+      draw(); labelPass(); return;
+    }
+    root.setAttribute("data-sim", "running");
+    var s0 = performance.now();
+    sim.on("end", function () { onEnd(s0, false); });
+    sim.alpha(Math.max(sim.alpha(), a)).restart();
+  }
+  var labelQueued = false, lastLabel = 0;
+  function draw() {
+    net.ids.forEach(function (id) {
+      var d = P[id], g = nodeEls[id];
+      g.setAttribute("transform", "translate(" + d.x.toFixed(1) + " " + d.y.toFixed(1) + ")");
+    });
+    edgeEls.forEach(function (e) {
+      var l = e._l, a = P[l.source], b = P[l.target];
+      var dx = b.x - a.x, dy = b.y - a.y, dd = Math.sqrt(dx * dx + dy * dy) || 1;
+      var ra = a.r + 1, rb = b.r + (l.kind === "prerequisite" && S.arrows ? 3 : 1);
+      if (dd < ra + rb) { ra = 0; rb = 0; }
+      e.setAttribute("x1", (a.x + dx / dd * ra).toFixed(1)); e.setAttribute("y1", (a.y + dy / dd * ra).toFixed(1));
+      e.setAttribute("x2", (b.x - dx / dd * rb).toFixed(1)); e.setAttribute("y2", (b.y - dy / dd * rb).toFixed(1));
+    });
+    root.setAttribute("data-ticks", String(ticks));
+    var now = performance.now();
+    if (now - lastLabel > 120) { lastLabel = now; labelPass(); }
   }
 
-  // ------------------------------------------------------------------ 焦點檢視：視角（滾輪不攔截；Ctrl＋滾輪、雙指、按鈕縮放）
+  // ------------------------------------------------------------------ 標籤：依縮放、選取狀態與碰撞漸進顯示（實際字級固定 14px，不隨縮放變小）
+  function queueLabels() { if (labelQueued) return; labelQueued = true; requestAnimationFrame(function () { labelQueued = false; labelPass(); }); }
+  function labelPass() {
+    if (st.view === "path" || !net.ids.length) return;
+    var k = T.k, W = canvas.clientWidth, H = canvas.clientHeight, cell = 80, grid = {}, active = st.hover || st.selected;
+    var lit = active ? litSet(active) : null;
+    function cellsOf(b) {
+      var out = [];
+      for (var x = Math.floor(b[0] / cell); x <= Math.floor(b[2] / cell); x++) for (var y = Math.floor(b[1] / cell); y <= Math.floor(b[3] / cell); y++) out.push(x + "," + y);
+      return out;
+    }
+    function hits(b, owner, soft) {
+      var cs = cellsOf(b);
+      for (var i = 0; i < cs.length; i++) {
+        var list = grid[cs[i]];
+        if (!list) continue;
+        for (var j = 0; j < list.length; j++) {
+          var o = list[j];
+          if (soft && o.faded) continue;                                  // 中心頁的名稱可以蓋在淡化的背景節點上（名稱有底色描邊）
+          if (o.id !== owner && b[0] < o.b[2] && o.b[0] < b[2] && b[1] < o.b[3] && o.b[1] < b[3]) return true;
+        }
+      }
+      return false;
+    }
+    function put(b, id, faded) { cellsOf(b).forEach(function (c) { (grid[c] = grid[c] || []).push({ b: b, id: id, faded: !!faded }); }); }
+    panelRects().forEach(function (b) { put(b, "__panel"); });              // 展開的詳細資訊與設定面板蓋住的區域不放名稱
+    // 節點圖形本身也是障礙物：名稱不得壓在其他節點上
+    net.ids.forEach(function (id) {
+      var d = P[id], sx = T.x + d.x * k, sy = T.y + d.y * k, rr = Math.max(3, d.r * k * (byId[id].type === "chapter" ? 1.6 : 1.25));
+      put([sx - rr, sy - rr, sx + rr, sy + rr], id, lit && !lit[id]);
+    });
+    var prio = function (id) {
+      if (id === active) return 1e6;
+      if (st.view === "local" && id === st.center) return 9e5;
+      var n = byId[id], base = n.type === "chapter" ? 400 : n.type === "volume" ? 300 : 0;
+      return (lit && lit[id] ? 5e5 : 0) + base + (net.deg[id] || 0);
+    };
+    var cand = net.ids.slice().sort(function (a, b) { return prio(b) - prio(a) || order[a] - order[b]; });
+    var shown = 0;
+    cand.forEach(function (id) {
+      var g = nodeEls[id], d = P[id], n = byId[id];
+      var want;
+      if (lit && !lit[id]) want = false;                                   // 滑過或選取時：只留下相關的名稱
+      else if (S.labels === "active") want = !!(lit && lit[id]) || (st.view === "local" && id === st.center);
+      else if (S.labels === "more" || (lit && lit[id])) want = true;
+      else want = n.type === "chapter" || n.type === "volume" || k >= Math.max(0.55, 1.15 - (net.deg[id] || 0) * 0.05) || (st.view === "local" && net.dist[id] <= 1);
+      var b = null, place = null;
+      if (want) {
+        labelText(id);
+        // 依序嘗試：下方 → 上方 → 右側 → 左側；名稱要完整落在畫布內（不顯示被裁切的名稱），也不壓在其他名稱或節點上
+        var w = widthCache[id] + 4, lh = LABEL_PX * 1.4, sx = T.x + d.x * k, sy = T.y + d.y * k;
+        var ey = (n.type === "concept" ? d.r * 1.25 : d.r) * k, ex = (n.type === "concept" ? d.r * 1.25 : n.type === "chapter" ? d.r * 1.6 : d.r) * k;
+        // 中心頁與目前滑過／選取的頁面一定要有名稱：四個方向都被擋住時，再往外試兩圈
+        var rings = (id === active || (st.view === "local" && id === st.center)) ? [0, 10, 20, 32, 46, 0, 10, 20] : [0];   // 後三圈允許蓋在淡化節點上
+        for (var ri = 0; ri < rings.length && !b; ri++) {
+          var o = rings[ri];
+          var opts = [["b", [sx - w / 2, sy + ey + 1 + o, sx + w / 2, sy + ey + 1 + o + lh]], ["t", [sx - w / 2, sy - ey - 2 - o - lh, sx + w / 2, sy - ey - 2 - o]],
+                      ["r", [sx + ex + 3 + o, sy - lh / 2, sx + ex + 3 + o + w, sy + lh / 2]], ["l", [sx - ex - 3 - o - w, sy - lh / 2, sx - ex - 3 - o, sy + lh / 2]]];
+          for (var oi = 0; oi < opts.length; oi++) {
+            var c = opts[oi][1], dx = 0;
+            if (rings.length > 1 && oi < 2 && w < W - 6) {               // 中心頁：上下方的名稱可左右挪動，留在畫布內
+              dx = c[0] < 3 ? 3 - c[0] : c[2] > W - 3 ? W - 3 - c[2] : 0;
+              c = [c[0] + dx, c[1], c[2] + dx, c[3]];
+            }
+            c = [c[0] - 1.5, c[1] - 2, c[2] + 1.5, c[3] + 1.5];         // 估計的字框四周留一點餘裕（字型的上緣可能比估計高 1～2px）
+            if (c[0] < 3 || c[2] > W - 3 || c[1] < 3 || c[3] > H - 3 || hits(c, id, ri >= 5)) continue;
+            b = c; place = opts[oi][0] + o + (dx ? "," + Math.round(dx) : ""); break;
+          }
+        }
+      }
+      if (b) { put(b, id); shown++; placeLabel(g, id, place); }
+      g.classList.toggle("is-label-off", !b);
+    });
+    root.setAttribute("data-labels", shown + "/" + net.ids.length);
+  }
+
+  function placeLabel(g, id, place) {
+    if (g._place === place) return;
+    g._place = place;
+    var n = byId[id], r = P[id].r, ey = n.type === "concept" ? r * 1.25 : r, ex = n.type === "concept" ? r * 1.25 : n.type === "chapter" ? r * 1.6 : r;
+    var L = g._label, side = place.charAt(0), parts = place.slice(1).split(","), off = +parts[0] || 0, dx = +parts[1] || 0;
+    // 位移以螢幕像素表示（隨縮放除以 k），名稱與節點的距離不因縮放改變
+    if (side === "b") { L.setAttribute("text-anchor", "middle"); L.setAttribute("x", 0); L.setAttribute("y", ey.toFixed(2)); L.setAttribute("dy", "1.05em");
+      L.style.transform = off || dx ? "translate(calc(" + dx + "px / var(--k, 1)), calc(" + off + "px / var(--k, 1)))" : ""; }
+    else if (side === "t") { L.setAttribute("text-anchor", "middle"); L.setAttribute("x", 0); L.setAttribute("y", (-ey).toFixed(2)); L.setAttribute("dy", "-0.5em");
+      L.style.transform = off || dx ? "translate(calc(" + dx + "px / var(--k, 1)), calc(" + (-off) + "px / var(--k, 1)))" : ""; }
+    else { L.setAttribute("text-anchor", side === "r" ? "start" : "end"); L.setAttribute("y", 0); L.setAttribute("dy", "0.32em");
+      L.setAttribute("x", ((side === "r" ? 1 : -1) * ex).toFixed(2)); L.style.transform = "translateX(calc(" + (side === "r" ? 3 + off : -3 - off) + "px / var(--k, 1)))"; }
+  }
+
+  // ------------------------------------------------------------------ 高亮：滑過或選取時，只突顯直接相關的節點與線
+  function litSet(id) {
+    var s = {}; s[id] = 1;
+    net.links.forEach(function (l) { if (l.source === id) s[l.target] = 1; else if (l.target === id) s[l.source] = 1; });
+    return s;
+  }
+  function lightUp() {
+    var active = st.hover || st.selected;
+    if (active && !nodeEls[active]) active = null;
+    var lit = active && net.ids.indexOf(active) >= 0 ? litSet(active) : null;
+    root.classList.toggle("has-active", !!lit);
+    net.ids.forEach(function (id) {
+      var g = nodeEls[id];
+      g.classList.toggle("is-lit", !!(lit && lit[id]));
+      g.classList.toggle("is-active", id === active);
+      g.classList.toggle("is-selected", id === st.selected);
+    });
+    edgeEls.forEach(function (e) { e.classList.toggle("is-lit", !!(lit && (e._l.source === active || e._l.target === active))); });
+    setArrows();
+    root.setAttribute("data-hover", st.hover || "");
+    root.setAttribute("data-selected", st.selected || "");
+    queueLabels();
+  }
+
+  // ------------------------------------------------------------------ 鏡頭：平移與縮放（一般滾輪不攔截）
   function rect() { return svg.getBoundingClientRect(); }
   function applyTransform() {
     view.setAttribute("transform", "translate(" + T.x.toFixed(1) + " " + T.y.toFixed(1) + ") scale(" + T.k.toFixed(4) + ")");
+    svg.style.setProperty("--k", T.k.toFixed(4));
     root.setAttribute("data-zoom", T.k.toFixed(3));
-    root.classList.toggle("is-zoomed-out", T.k < 0.8);
+    queueLabels();
   }
-  function fit(L) {
-    var r = rect(), b = L.bounds;
-    if (tall) { T.k = 1; fitK = 1; T.x = 0; T.y = -b.y0 + 4; applyTransform(); return; }
-    var k = Math.min(1.15, (r.width - 24) / Math.max(1, b.x1 - b.x0), (r.height - 24) / Math.max(1, b.y1 - b.y0));
-    T.k = fitK = Math.max(KMIN, k);
-    T.x = r.width / 2 - (b.x0 + b.x1) / 2 * T.k;
-    T.y = r.height / 2 - (b.y0 + b.y1) / 2 * T.k;
-    applyTransform();
+  var camAnim = null;
+  function camTo(x, y, k, smooth) {
+    if (camAnim) cancelAnimationFrame(camAnim);
+    if (!smooth || !animate()) { T.x = x; T.y = y; T.k = k; applyTransform(); return; }
+    var f = { x: T.x, y: T.y, k: T.k }, s = performance.now(), dur = 380;
+    (function step(now) {
+      var t = Math.min(1, (now - s) / dur), e = 1 - Math.pow(1 - t, 3);
+      T.x = f.x + (x - f.x) * e; T.y = f.y + (y - f.y) * e; T.k = f.k + (k - f.k) * e;
+      applyTransform();
+      camAnim = t < 1 ? requestAnimationFrame(step) : null;
+    })(s);
+  }
+  function bounds() {
+    var x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    net.ids.forEach(function (id) { var d = P[id]; x0 = Math.min(x0, d.x - d.r); x1 = Math.max(x1, d.x + d.r); y0 = Math.min(y0, d.y - d.r); y1 = Math.max(y1, d.y + d.r + 12); });
+    return x0 === Infinity ? { x0: -50, y0: -50, x1: 50, y1: 50 } : { x0: x0, y0: y0, x1: x1, y1: y1 };
+  }
+  // 浮在畫布上的面板（桌面版的詳細資訊、設定）在畫布座標中的範圍
+  function panelRects() {
+    var out = [], cr = canvas.getBoundingClientRect();
+    [detail, settingsEl].forEach(function (p) {
+      if (!p || p.hidden || getComputedStyle(p).position !== "absolute") return;
+      var pr = p.getBoundingClientRect();
+      var b = [pr.left - cr.left - 4, pr.top - cr.top - 4, pr.right - cr.left + 4, pr.bottom - cr.top + 4];
+      if (b[2] > 0 && b[0] < cr.width && b[3] > 0 && b[1] < cr.height) out.push(b);
+    });
+    return out;
+  }
+  function rightInset() {
+    var w = canvas.clientWidth, inset = 0;
+    panelRects().forEach(function (b) { if (b[0] > w / 2) inset = Math.max(inset, w - b[0]); });
+    return inset;
+  }
+  function fit(smooth) {
+    var r = rect(), b = bounds(), pad = Math.max(12, Math.min(48, r.width * 0.04)), w = r.width - rightInset();
+    var k = Math.max(KMIN, Math.min(1.8, (w - pad * 2) / Math.max(1, b.x1 - b.x0), (r.height - pad * 2) / Math.max(1, b.y1 - b.y0)));
+    camTo(w / 2 - (b.x0 + b.x1) / 2 * k, r.height / 2 - (b.y0 + b.y1) / 2 * k, k, smooth);
+  }
+  function centerOn(id, smooth) {
+    var d = P[id];
+    if (!d) return;
+    var r = rect(), k = Math.max(T.k, 1), w = r.width - rightInset();
+    camTo(w / 2 - d.x * k, r.height / 2 - d.y * k, k, smooth);
   }
   function zoomAt(f, cx, cy) {
-    var k = Math.max(KMIN, Math.min(Math.max(fitK, 1) * 3, T.k * f));
+    var k = Math.max(KMIN, Math.min(KMAX, T.k * f));
     T.x = cx - (cx - T.x) * (k / T.k); T.y = cy - (cy - T.y) * (k / T.k); T.k = k;
+    st.camTouched = true;
     applyTransform();
   }
+  function toGraph(p) { return { x: (p.x - T.x) / T.k, y: (p.y - T.y) / T.k }; }
   function local(e) { var r = rect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  var drag = null, pointers = {}, pinch = null, hintTimer = null;
+
+  // ------------------------------------------------------------------ 指標：拖曳節點（相鄰節點隨模擬移動）、拖曳背景平移、雙指縮放、點選、連按兩下
+  var pointerFocus = false, drag = null, pointers = {}, pinch = null, hintTimer = null, lastTap = { id: null, t: 0 };
   svg.addEventListener("pointerdown", function (e) {
+    if (e.button && e.button !== 0) return;
     pointers[e.pointerId] = local(e);
     var ids = Object.keys(pointers);
-    if (ids.length === 2) { var a = pointers[ids[0]], b = pointers[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), k: T.k }; drag = null; return; }
-    if (e.pointerType === "touch") { drag = { tap: e.target.closest(".kg-node"), sx: e.clientX, sy: e.clientY, moved: false }; return; }   // 單指：讓瀏覽器捲動頁面
+    if (ids.length === 2) {
+      if (drag && drag.node) releaseNode(drag);
+      var a = pointers[ids[0]], b = pointers[ids[1]];
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, k: T.k, mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2, tx: T.x, ty: T.y };
+      drag = null;
+      return;
+    }
     var g = e.target.closest(".kg-node"), p = local(e);
-    drag = { node: g, sx: p.x, sy: p.y, ox: T.x, oy: T.y, moved: false };
-    if (!g) { svg.setPointerCapture(e.pointerId); }
+    if (g) { drag = { node: g._n.id, sx: p.x, sy: p.y, moved: false, pid: e.pointerId }; svg.setPointerCapture(e.pointerId); return; }
+    if (e.pointerType === "touch" && !st.max) { drag = { blankTouch: true, sx: e.clientX, sy: e.clientY, moved: false }; return; }   // 單指在空白處：捲動頁面
+    drag = { pan: true, sx: p.x, sy: p.y, ox: T.x, oy: T.y, moved: false };
+    svg.setPointerCapture(e.pointerId);
   });
   svg.addEventListener("pointermove", function (e) {
-    if (!(e.pointerId in pointers)) return;
+    if (!(e.pointerId in pointers)) { hoverFromEvent(e); return; }
     pointers[e.pointerId] = local(e);
     var ids = Object.keys(pointers);
     if (pinch && ids.length === 2) {
       var a = pointers[ids[0]], b = pointers[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
-      zoomAt(pinch.k * d / pinch.d / T.k, (a.x + b.x) / 2, (a.y + b.y) / 2);
+      var k = Math.max(KMIN, Math.min(KMAX, pinch.k * d / pinch.d)), mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      T.x = mx - (pinch.mx - pinch.tx) * (k / pinch.k); T.y = my - (pinch.my - pinch.ty) * (k / pinch.k); T.k = k;
+      st.camTouched = true; applyTransform();
       return;
     }
     if (!drag) return;
-    if (drag.tap !== undefined) { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 8) drag.moved = true; return; }
+    if (drag.blankTouch) { if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 8) drag.moved = true; return; }
     var p = local(e), dx = p.x - drag.sx, dy = p.y - drag.sy;
-    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 5) return;
+    if (!drag.moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+    if (drag.node) {
+      var d = P[drag.node];
+      if (!drag.moved) {
+        drag.moved = true;
+        root.classList.add("is-dragging-node");
+        st.hover = drag.node; lightUp();
+        if (sim) { root.setAttribute("data-sim", "running"); if (animate()) sim.alphaTarget(0.3).restart(); }
+      }
+      var gp = toGraph(p);
+      d.fx = gp.x; d.fy = gp.y;
+      if (!animate() && sim) { sim.alpha(0.3); sim.tick(); ticks++; draw(); }   // 減少動態：只隨手指移動，不自行動畫
+      return;
+    }
     drag.moved = true;
-    if (!drag.node) { root.classList.add("is-dragging"); T.x = drag.ox + dx; T.y = drag.oy + dy; applyTransform(); }
+    root.classList.add("is-dragging");
+    T.x = drag.ox + dx; T.y = drag.oy + dy; st.camTouched = true;
+    applyTransform();
   });
+  function releaseNode(dr) {
+    var d = P[dr.node];
+    root.classList.remove("is-dragging-node");
+    if (!d) return;
+    if (!(st.view === "local" && dr.node === st.center)) { d.fx = null; d.fy = null; }
+    if (sim) { sim.alphaTarget(0); reheat(0.1); }
+    st.hover = null; lightUp();
+  }
   function end(e) {
     delete pointers[e.pointerId];
     if (Object.keys(pointers).length < 2) pinch = null;
     if (!drag) return;
+    var dr = drag; drag = null;
     root.classList.remove("is-dragging");
-    var g = drag.tap !== undefined ? drag.tap : drag.node;
-    if (!drag.moved && g && e.type === "pointerup") activateNode(g._n.id, true);
-    drag = null;
+    if (e.type !== "pointerup") { if (dr.node && dr.moved) releaseNode(dr); return; }
+    if (dr.node) {
+      if (dr.moved) { releaseNode(dr); return; }
+      var now = performance.now();
+      if (lastTap.id === dr.node && now - lastTap.t < 380) { lastTap.id = null; enterLocal(dr.node); return; }
+      lastTap = { id: dr.node, t: now };
+      select(dr.node, { viaPointer: true });
+      return;
+    }
+    if (!dr.moved) deselect();
   }
   svg.addEventListener("pointerup", end);
   svg.addEventListener("pointercancel", end);
+  svg.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse" && !drag && st.hover) { st.hover = null; lightUp(); } });
+  function hoverFromEvent(e) {
+    if (e.pointerType !== "mouse" || drag) return;
+    var g = e.target.closest && e.target.closest(".kg-node"), id = g ? g._n.id : null;
+    if (id !== st.hover) { st.hover = id; lightUp(); }
+  }
   svg.addEventListener("wheel", function (e) {
-    if (e.ctrlKey || e.metaKey) {           // 觸控板雙指縮放也會送出 ctrlKey
+    if (e.ctrlKey || e.metaKey || st.max) {             // 觸控板雙指縮放也會送出 ctrlKey；最大化時沒有頁面可捲動
       e.preventDefault();
       var p = local(e);
-      zoomAt(Math.exp(-e.deltaY * 0.004), p.x, p.y);
+      zoomAt(Math.exp(-e.deltaY * 0.0035), p.x, p.y);
       return;
     }
-    var hint = root.querySelector("[data-kg-wheel-hint]");      // 一般滾輪：捲動頁面，只顯示提示
+    var hint = q("[data-kg-wheel-hint]");                 // 一般滾輪：捲動頁面，只顯示提示
     hint.hidden = false;
     clearTimeout(hintTimer);
     hintTimer = setTimeout(function () { hint.hidden = true; }, 1400);
   }, { passive: false });
-  function activateNode(id, viaPointer) {
-    if (id === st.center) { renderDetail(id); if (viaPointer) nodeEls[id].focus(); return; }
-    setCenter(id);
+
+  // ------------------------------------------------------------------ 選取、局部圖譜
+  function select(id, opts) {
+    if (!byId[id]) return;
+    st.selected = id;
+    setFocusable(id);
+    if (opts && opts.viaPointer && nodeEls[id]) { pointerFocus = true; nodeEls[id].focus({ preventScroll: true }); pointerFocus = false; }
+    renderDetail(id);
+    lightUp();
+    if (opts && opts.center) centerOn(id, true);
+    writeHash();
+    status.textContent = "已選取：" + nameOf(byId[id]) + "（連按兩下或按 L 進入局部圖譜）";
+  }
+  function deselect() {
+    if (st.view === "local") return;                       // 局部圖譜一定有中心
+    if (!st.selected) return;
+    st.selected = null;
+    renderDetail(null);
+    lightUp();
+    writeHash();
+  }
+  function enterLocal(id) {
+    if (!byId[id] || !isPage(byId[id]) && byId[id].type !== "volume") { select(id); return; }
+    if (st.view === "local" && st.center && st.center !== id) st.back.push(st.center);
+    st.center = id; st.selected = id;
+    st.camTouched = false;
+    if (st.view === "local") render(true); else setView("local");
     setFocusable(id);
     if (nodeEls[id]) nodeEls[id].focus({ preventScroll: true });
   }
 
-  // ------------------------------------------------------------------ 焦點檢視：鍵盤
+  // ------------------------------------------------------------------ 鍵盤
   function setFocusable(id) {
     if (focusId && nodeEls[focusId]) nodeEls[focusId].setAttribute("tabindex", "-1");
     focusId = id;
-    if (nodeEls[id]) nodeEls[id].setAttribute("tabindex", "0");
+    if (id && nodeEls[id]) nodeEls[id].setAttribute("tabindex", "0");
   }
-  function nearest(from, dir) {
-    var best = null, bestScore = Infinity;
-    Object.keys(nodeEls).forEach(function (id) {
-      var g = nodeEls[id];
-      if (g === from) return;
-      var dx = g._x - from._x, dy = g._y - from._y;
+  function nearest(fromId, dir) {
+    var best = null, bestScore = Infinity, f = P[fromId];
+    net.ids.forEach(function (id) {
+      if (id === fromId) return;
+      var d = P[id], dx = d.x - f.x, dy = d.y - f.y;
       var main = dir === "ArrowRight" ? dx : dir === "ArrowLeft" ? -dx : dir === "ArrowDown" ? dy : -dy;
       var side = (dir === "ArrowRight" || dir === "ArrowLeft") ? Math.abs(dy) : Math.abs(dx);
       if (main <= 0 || side > main * 2.5) return;
       var score = main + side * 2;
-      if (score < bestScore) { bestScore = score; best = g; }
+      if (score < bestScore) { bestScore = score; best = id; }
     });
     return best;
   }
@@ -516,46 +738,48 @@
     var n = g._n;
     if (/^Arrow/.test(e.key)) {
       e.preventDefault();
-      var m = nearest(g, e.key);
-      if (m) { setFocusable(m._n.id); m.focus(); status.textContent = TYPE_LABEL[m._n.type] + "：" + nameOf(m._n) + "（Enter 以它為中心）"; }
+      var m = nearest(n.id, e.key);
+      if (m) {
+        setFocusable(m); nodeEls[m].focus({ preventScroll: true });
+        var r = rect(), d = P[m], sx = T.x + d.x * T.k, sy = T.y + d.y * T.k;
+        if (sx < 30 || sy < 30 || sx > r.width - 30 || sy > r.height - 30) centerOn(m, true);
+        status.textContent = TYPE_LABEL[byId[m].type] + "：" + nameOf(byId[m]) + "（Enter 選取）";
+      }
     } else if (e.key === "Enter" || e.key === " ") {
       e.preventDefault();
-      if (n.id === st.center) { if (e.key === "Enter" && n.url && isPage(n)) window.location.href = prefix + n.url; return; }
-      activateNode(n.id);
+      if (e.key === "Enter" && st.selected === n.id && n.url && isPage(n)) { window.location.href = prefix + n.url; return; }
+      select(n.id);
+    } else if (e.key === "l" || e.key === "L") {
+      e.preventDefault(); enterLocal(n.id);
     } else if (e.key === "Escape") {
+      if (st.max) return;
       e.preventDefault();
-      var prev = st.back.pop();
-      if (prev) { setCenter(prev, { noHistory: true }); setFocusable(prev); if (nodeEls[prev]) nodeEls[prev].focus(); }
+      if (st.view === "local" && st.back.length) { var prev = st.back.pop(); st.center = prev; st.selected = prev; render(true); setFocusable(prev); if (nodeEls[prev]) nodeEls[prev].focus(); }
+      else deselect();
     }
   });
-  gNodes.addEventListener("focusin", function (e) { var g = e.target.closest(".kg-node"); if (g) { setFocusable(g._n.id); hoverNode(g._n.id, true); } });
-  gNodes.addEventListener("focusout", function (e) { var g = e.target.closest(".kg-node"); if (g) hoverNode(g._n.id, false); });
-  gNodes.addEventListener("mouseover", function (e) { var g = e.target.closest(".kg-node"); if (g) hoverNode(g._n.id, true); });
-  gNodes.addEventListener("mouseout", function (e) { var g = e.target.closest(".kg-node"); if (g) hoverNode(g._n.id, false); });
-  function hoverNode(id, on) {
-    nodeEls[id] && nodeEls[id].classList.toggle("is-hover", on);
-    gEdges.querySelectorAll(".kg-edge").forEach(function (p) { if (p._a === id || p._b === id) p.classList.toggle("is-active", on); });
-  }
+  // 只有鍵盤焦點才當成「滑過」高亮；以滑鼠點選時焦點也會移到節點，但不應在點空白取消選取後仍留著高亮
+  gNodes.addEventListener("focusin", function (e) { var g = e.target.closest(".kg-node"); if (g) { setFocusable(g._n.id); if (!pointerFocus) { st.hover = g._n.id; lightUp(); } } });
+  gNodes.addEventListener("focusout", function () { if (st.hover) { st.hover = null; lightUp(); } });
 
-  // ------------------------------------------------------------------ 學習路徑（只用先修）
+  // ------------------------------------------------------------------ 學習路徑（只用先修；方向性版面）
   function prereqOf(id) { return (adj[id] || []).map(function (k) { return pairs[k]; }).filter(function (p) { return p.prereq && p.prereq.to === id && visible(p.prereq.from); }).map(function (p) { return p.prereq.from; }); }
   function nextOf(id) { return (adj[id] || []).map(function (k) { return pairs[k]; }).filter(function (p) { return p.prereq && p.prereq.from === id && visible(p.prereq.to); }).map(function (p) { return p.prereq.to; }); }
   function bfs(id, step) {
-    var dist = {}, q = [id]; dist[id] = 0;
-    while (q.length) { var x = q.shift(); step(x).forEach(function (y) { if (!(y in dist)) { dist[y] = dist[x] + 1; q.push(y); } }); }
+    var dist = {}, qq = [id]; dist[id] = 0;
+    while (qq.length) { var x = qq.shift(); step(x).forEach(function (y) { if (!(y in dist)) { dist[y] = dist[x] + 1; qq.push(y); } }); }
     delete dist[id];
     return dist;
   }
   function renderPath() {
-    var box = root.querySelector("[data-kg-cols]"), note = root.querySelector("[data-kg-path-note]");
+    var box = q("[data-kg-cols]"), note = q("[data-kg-path-note]");
     box.textContent = ""; note.textContent = "";
     var c = byId[st.center], cols = {}, colOf = {}, dist = {};
-    if (!isPage(c)) {   // 冊或章節：改用它的第一個單元
+    if (!isPage(c)) {
       var firstChild = (childrenOf[c.id] || []).filter(function (x) { return isPage(byId[x]); })[0];
       if (firstChild) { st.center = firstChild; c = byId[firstChild]; }
     }
     if (st.whole) {
-      // 整章：依「最長先修鏈」分層（拓撲排序）
       var members = data.nodes.filter(function (n) { return isPage(n) && n.chapter === c.chapter && visible(n.id); });
       var layer = {}, changed = true, guard = 0;
       members.forEach(function (n) { layer[n.id] = 0; });
@@ -565,7 +789,6 @@
       }
       members.forEach(function (n) { (cols[layer[n.id]] = cols[layer[n.id]] || []).push(n.id); colOf[n.id] = layer[n.id]; });
     } else {
-      // 五欄：更早的先修（2 步以上）→ 建議先學 → 目前 → 學完可接著學 → 再之後（2 步以上）
       var anc = bfs(c.id, prereqOf), desc = bfs(c.id, nextOf);
       Object.keys(anc).forEach(function (id) { var k = -Math.min(2, anc[id]); (cols[k] = cols[k] || []).push(id); colOf[id] = k; dist[id] = anc[id]; });
       Object.keys(desc).forEach(function (id) { if (id in colOf) return; var k = Math.min(2, desc[id]); (cols[k] = cols[k] || []).push(id); colOf[id] = k; dist[id] = desc[id]; });
@@ -584,11 +807,10 @@
     var ids = Object.keys(colOf), arrows = [];
     ids.forEach(function (id) { nextOf(id).forEach(function (t) { if (t in colOf && colOf[t] > colOf[id]) arrows.push([id, t]); }); });
     box._arrows = arrows;
-    var anyLinks = keys.length > 1;
-    var relN = groupsFor(c.id, true).related.length;
-    if (!anyLinks) note.textContent = "「" + c.title + "」沒有設定「建議先學」的關聯，所以畫不出學習路徑。可以改看「焦點」檢視中的相關頁面" + (relN ? "（" + relN + " 頁）" : "") + "。";
-    else note.textContent = "學習路徑只使用「建議先學」關聯（來自課程路線與文章設定）；「相關」不代表先後順序，" + (relN ? "「" + c.title + "」的 " + relN + " 個相關頁面請看「焦點」檢視。" : "所以不畫在這裡。");
-    root.querySelector("[data-kg-cols]").classList.toggle("is-whole", st.whole);
+    var relN = groupsFor(c.id).related.length;
+    if (keys.length <= 1) note.textContent = "「" + c.title + "」沒有設定「建議先學」的關聯，所以畫不出學習路徑。可以改看「局部圖譜」中的相關頁面" + (relN ? "（" + relN + " 頁）" : "") + "。";
+    else note.textContent = "學習路徑只使用「建議先學」關聯（來自課程路線與文章設定）；「相關」不代表先後順序，" + (relN ? "「" + c.title + "」的 " + relN + " 個相關頁面請看「局部圖譜」。" : "所以不畫在這裡。");
+    box.classList.toggle("is-whole", st.whole);
     if (st.whole) {
       var none = data.nodes.filter(function (n) { return isPage(n) && n.chapter === c.chapter && visible(n.id) && !prereqOf(n.id).length && !nextOf(n.id).length; });
       if (none.length) note.textContent += " 沒有任何先修關聯的頁面：" + none.map(function (n) { return n.title; }).join("、") + "。";
@@ -610,91 +832,16 @@
     b.setAttribute("aria-label", TYPE_LABEL[n.type] + "：" + n.title + (current ? "（目前）" : ""));
     return b;
   }
-
-  // ------------------------------------------------------------------ 全覽（章節 → 冊 → 頁面）
-  function renderAtlas() {
-    var box = root.querySelector("[data-kg-atlas]");
-    if (!atlasBuilt) {
-      box.textContent = "";
-      (data.chapters || []).filter(function (c) { return chapterOn(c.id) && byId[c.id]; }).forEach(function (c) {
-        var sec = h("section", "kg-atlas-ch");
-        sec.appendChild(h("h3", "kg-atlas-title", c.title && c.title !== c.label ? c.label + "：" + c.title : c.label));
-        if (c.title_note) sec.appendChild(h("p", "kg-atlas-note", c.title_note));
-        var grid = h("div", "kg-vols");
-        (childrenOf[c.id] || []).filter(function (v) { return byId[v].type === "volume"; }).sort(function (a, b) { return order[a] - order[b]; }).forEach(function (vid) {
-          var v = byId[vid], kids = (childrenOf[vid] || []).filter(function (x) { return isPage(byId[x]); });
-          var vs = h("section", "kg-vol" + (v.color ? " t-" + v.color : "") + (st.collapsed[vid] ? " is-collapsed" : ""));
-          vs.setAttribute("data-vol", vid);
-          var head = h("button", "kg-vol-head");
-          head.type = "button"; head.setAttribute("data-kg-toggle", vid); head.setAttribute("aria-expanded", st.collapsed[vid] ? "false" : "true");
-          var sq = h("span", "kg-vol-glyph"); sq.setAttribute("aria-hidden", "true"); head.appendChild(sq);
-          head.appendChild(h("span", "kg-vol-name", v.label + "：" + v.title));
-          var nl = kids.filter(function (x) { return byId[x].type === "lesson"; }).length;
-          head.appendChild(h("span", "kg-vol-count", nl + " 個單元・" + (kids.length - nl) + " 個概念"));
-          vs.appendChild(head);
-          var ul = h("ul", "kg-vol-items");
-          ul.id = "kg-vol-" + vid;
-          head.setAttribute("aria-controls", ul.id);
-          kids.sort(function (a, b) { var ta = byId[a].type === "lesson" ? 0 : 1, tb = byId[b].type === "lesson" ? 0 : 1; return ta - tb || order[a] - order[b]; })
-            .forEach(function (id) { var li = h("li"); li.appendChild(pill(id, false)); ul.appendChild(li); });
-          ul.hidden = !!st.collapsed[vid];
-          vs.appendChild(ul);
-          grid.appendChild(vs);
-        });
-        sec.appendChild(grid);
-        box.appendChild(sec);
-      });
-      atlasBuilt = true;
-    }
-    highlightAtlas();
-    var pages = data.nodes.filter(function (n) { return isPage(n) && visible(n.id); }).length;
-    root.setAttribute("data-shown", pages + "/0");
-    status.textContent = "全覽：" + (data.chapters || []).filter(function (c) { return chapterOn(c.id); }).length + " 個章節、" +
-      data.nodes.filter(function (n) { return n.type === "volume" && visible(n.id); }).length + " 冊、" + pages + " 頁。滑過或選取一頁，畫出它的關聯。";
-  }
-  function highlightAtlas() {
-    root.querySelectorAll(".kg-atlas .kg-pill").forEach(function (b) {
-      var on = b.getAttribute("data-id") === st.selected;
-      b.classList.toggle("is-center", on);
-      if (on) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
-    });
-    queueOverlay();
-  }
-  function atlasArrows(box) {
-    var list = [], seen = {};
-    function target(id) {     // 收合的冊：關聯畫到冊的標題（聚合）
-      var v = parentOf[id];
-      if (v && st.collapsed[v]) return box.querySelector('[data-kg-toggle="' + v + '"]');
-      return box.querySelector('.kg-pill[data-id="' + id + '"]');
-    }
-    function addPair(p, focusOn) {
-      var kind = focusOn ? pairKind(p) : (p.prereq ? "prerequisite" : null);
-      if (!kind) return;
-      var a = kind === "prerequisite" ? p.prereq.from : p.a, b = kind === "prerequisite" ? p.prereq.to : p.b;
-      var ea = target(a), eb = target(b);
-      if (!ea || !eb || ea === eb) return;
-      var k = (ea.getAttribute("data-id") || ea.getAttribute("data-kg-toggle")) + ">" + (eb.getAttribute("data-id") || eb.getAttribute("data-kg-toggle")) + kind;
-      if (seen[k]) return; seen[k] = 1;
-      list.push({ a: ea, b: eb, kind: kind, active: !!focusOn });
-    }
-    if (st.allPrereq) Object.keys(pairs).forEach(function (k) { if (pairs[k].prereq) addPair(pairs[k], false); });
-    var f = st.hover || st.selected;
-    if (f) (adj[f] || []).forEach(function (k) { if (visible(other(pairs[k], f))) addPair(pairs[k], true); });
-    return list;
-  }
-
-  // ------------------------------------------------------------------ HTML 上的 SVG 箭頭（學習路徑、全覽）
-  var overlayQueued = false;
+  var overlayQueued = false, pathHover = null;
   function queueOverlay() { if (overlayQueued) return; overlayQueued = true; requestAnimationFrame(function () { overlayQueued = false; drawOverlay(); }); }
   function drawOverlay() {
-    var box = st.view === "path" ? root.querySelector("[data-kg-cols]") : st.view === "atlas" ? root.querySelector("[data-kg-atlas]") : null;
-    root.querySelectorAll(".kg-overlay").forEach(function (s) { s.textContent = ""; });
-    if (!box || !box.offsetParent) return;
+    var box = q("[data-kg-cols]");
+    if (st.view !== "path" || !box || !box.offsetParent) return;
     var svgO = box.querySelector(".kg-overlay");
     if (!svgO) {
       svgO = el("svg", { "class": "kg-overlay", "aria-hidden": "true", focusable: "false" });
       var defs = el("defs", {});
-      ["pre", "rel", "act"].forEach(function (k) {
+      ["pre", "act"].forEach(function (k) {
         var m = el("marker", { id: "kg-ov-" + k, viewBox: "0 0 10 10", refX: "9", refY: "5", markerWidth: "7", markerHeight: "7", orient: "auto-start-reverse" });
         m.appendChild(el("path", { d: "M0 0 10 5 0 10Z", "class": "kg-ov-mk kg-ov-mk-" + k }));
         defs.appendChild(m);
@@ -707,21 +854,16 @@
     var br = box.getBoundingClientRect();
     svgO.setAttribute("width", String(Math.ceil(box.scrollWidth)));
     svgO.setAttribute("height", String(Math.ceil(box.scrollHeight)));
-    var list = st.view === "path" ? (box._arrows || []).map(function (x) {
-      return { a: box.querySelector('.kg-pill[data-id="' + x[0] + '"]'), b: box.querySelector('.kg-pill[data-id="' + x[1] + '"]'), kind: "prerequisite",
-               active: x[0] === st.center || x[1] === st.center || x[0] === st.hover || x[1] === st.hover };
-    }) : atlasArrows(box);
-    list.forEach(function (p) {
-      if (!p.a || !p.b) return;
-      var a = p.a.getBoundingClientRect(), b = p.b.getBoundingClientRect();
+    (box._arrows || []).forEach(function (x) {
+      var pa = box.querySelector('.kg-pill[data-id="' + x[0] + '"]'), pb = box.querySelector('.kg-pill[data-id="' + x[1] + '"]');
+      if (!pa || !pb) return;
+      var active = x[0] === st.center || x[1] === st.center || x[0] === pathHover || x[1] === pathHover;
+      var a = pa.getBoundingClientRect(), b = pb.getBoundingClientRect();
       var ax = a.left - br.left + box.scrollLeft, ay = a.top - br.top, bx = b.left - br.left + box.scrollLeft, by = b.top - br.top, d;
       if (bx > ax + a.width - 2) {
         var sx = ax + a.width, sy = ay + a.height / 2, ex = bx, ey = by + b.height / 2, dx = Math.max(20, (ex - sx) / 2);
         d = "M" + sx + " " + sy + " C" + (sx + dx) + " " + sy + " " + (ex - dx) + " " + ey + " " + ex + " " + ey;
-      } else if (bx + b.width < ax + 2) {
-        var sx2 = ax, sy2 = ay + a.height / 2, ex2 = bx + b.width, ey2 = by + b.height / 2, dx2 = Math.max(20, (sx2 - ex2) / 2);
-        d = "M" + sx2 + " " + sy2 + " C" + (sx2 - dx2) + " " + sy2 + " " + (ex2 + dx2) + " " + ey2 + " " + ex2 + " " + ey2;
-      } else if (Math.abs(bx - ax) < 8) {      // 同一欄：從右側繞出去，不穿過中間的頁面
+      } else if (Math.abs(bx - ax) < 8) {
         var rx1 = ax + a.width, sy4 = ay + a.height / 2, ey4 = by + b.height / 2, bulge = Math.min(60, 16 + Math.abs(ey4 - sy4) / 6);
         d = "M" + rx1 + " " + sy4 + " C" + (rx1 + bulge) + " " + sy4 + " " + (rx1 + bulge) + " " + ey4 + " " + (bx + b.width) + " " + ey4;
       } else {
@@ -729,14 +871,13 @@
         var off = Math.max(18, Math.abs(e3.y - s3.y) / 2) * (down ? 1 : -1);
         d = "M" + s3.x + " " + s3.y + " C" + s3.x + " " + (s3.y + off) + " " + e3.x + " " + (e3.y - off) + " " + e3.x + " " + e3.y;
       }
-      var mk = p.active ? "act" : p.kind === "prerequisite" ? "pre" : "rel";
-      var path = el("path", { d: d, "class": "kg-ov kg-ov-" + p.kind + (p.active ? " is-active" : "") });
-      if (p.kind === "prerequisite") path.setAttribute("marker-end", "url(#kg-ov-" + mk + ")");
+      var path = el("path", { d: d, "class": "kg-ov kg-ov-prerequisite" + (active ? " is-active" : "") });
+      path.setAttribute("marker-end", "url(#kg-ov-" + (active ? "act" : "pre") + ")");
       svgO.appendChild(path);
     });
   }
 
-  // ------------------------------------------------------------------ 詳細資訊（目前的頁面）
+  // ------------------------------------------------------------------ 詳細資訊（只在選取時顯示）
   function chip(id, tags) {
     var n = byId[id], b = h("button", "kg-chip");
     b.type = "button"; b.setAttribute("data-kg-select", id);
@@ -745,83 +886,90 @@
     if (!visible(id)) { b.classList.add("is-filtered"); b.title = "目前被篩選隱藏"; }
     return b;
   }
+  function goBtn(label, target) { var b = h("button", "kg-btn kg-btn-text", label); b.type = "button"; b.setAttribute("data-kg-goto", target); return b; }
   function renderDetail(id) {
     detail.textContent = "";
-    if (!id || !byId[id]) {
-      detail.appendChild(h("p", "kg-detail-empty", st.view === "atlas" ? "選取一頁，查看摘要與它的關聯。" : ""));
-      return;
+    if (!id || !byId[id]) { detail.hidden = true; root.classList.remove("has-detail"); queueLabels(); return; }
+    detail.hidden = false; root.classList.add("has-detail");
+    var n = byId[id], par = parentOf[id] && byId[parentOf[id]];
+    var head = h("div", "kg-detail-head");
+    head.appendChild(h("p", "kg-detail-kind", TYPE_LABEL[n.type] + (n.type === "lesson" ? " " + n.label : "") + (par ? "・" + nameOf(par) : "")));
+    if (st.view === "global") {
+      var x = h("button", "kg-detail-close"); x.type = "button"; x.setAttribute("data-kg-act", "deselect"); x.setAttribute("aria-label", "取消選取");
+      x.textContent = "×"; head.appendChild(x);
     }
-    var n = byId[id];
-    var kind = TYPE_LABEL[n.type];
-    var par = parentOf[id] && byId[parentOf[id]];
-    detail.appendChild(h("p", "kg-detail-kind", kind + (par ? "・" + nameOf(par) : "")));
+    detail.appendChild(head);
     detail.appendChild(h("h2", "kg-detail-title", nameOf(n)));
     if (n.summary) detail.appendChild(h("p", "kg-detail-sum", n.summary));
     var acts = h("div", "kg-detail-actions");
     if (n.url && isPage(n)) { var a = h("a", "btn btn-sm", "前往文章"); a.href = prefix + n.url; acts.appendChild(a); }
     else if (n.url) { var a2 = h("a", "text-link", "在學習路線查看"); a2.href = prefix + n.url; acts.appendChild(a2); }
-    if (st.view !== "focus" || st.center !== id) { var b1 = h("button", "kg-btn kg-btn-text", "以它為中心"); b1.type = "button"; b1.setAttribute("data-kg-goto", "focus:" + id); acts.appendChild(b1); }
-    if (isPage(n) && st.view !== "path") { var b2 = h("button", "kg-btn kg-btn-text", "看學習路徑"); b2.type = "button"; b2.setAttribute("data-kg-goto", "path:" + id); acts.appendChild(b2); }
+    if (isPage(n) && !(st.view === "local" && st.center === id)) acts.appendChild(goBtn("局部圖譜", "local:" + id));
+    if (isPage(n) && st.view !== "path") acts.appendChild(goBtn("學習路徑", "path:" + id));
     detail.appendChild(acts);
-    var g = groupsFor(id, true);
-    var dl = h("dl", "kg-detail-rel");
-    ["prereq", "next", "related", "links", "children"].forEach(function (grp) {
+    var g = groupsFor(id), dl = h("dl", "kg-detail-rel"), total = 0;
+    ["prereq", "next", "related", "links", "parent", "children"].forEach(function (grp) {
       var ids = g[grp];
       if (!ids.length) return;
+      total += ids.length;
       var row = h("div"); row.appendChild(h("dt", null, GROUP_LABEL[grp] + "（" + ids.length + "）"));
       var dd = h("dd");
-      ids.forEach(function (x) {
-        var p = pairs[key(id, x)];
+      ids.forEach(function (o) {
+        var p = pairs[key(id, o)];
         var tags = p ? reasons(p, id).filter(function (t) { return (grp === "prereq" || grp === "next") ? !/先學/.test(t) : grp === "related" ? !/相關/.test(t) : !/內文/.test(t); }) : [];
-        dd.appendChild(chip(x, tags));
+        dd.appendChild(chip(o, tags));
       });
       row.appendChild(dd); dl.appendChild(row);
     });
-    if (dl.childNodes.length) {
-      detail.appendChild(h("p", "kg-detail-hint", "同一對頁面的其他關聯，列在名稱下方。"));
-      detail.appendChild(dl);
+    queueLabels();
+    if (total) {
+      var more = h("details", "kg-detail-more"); more.open = true;
+      more.appendChild(h("summary", null, "關聯（" + total + "）"));
+      more.appendChild(dl);
+      detail.appendChild(more);
     }
   }
   detail.addEventListener("click", function (e) {
     var g = e.target.closest("[data-kg-goto]");
-    if (g) {
-      var parts = g.getAttribute("data-kg-goto").split(":");
-      st.center = parts[1]; st.selected = parts[1];
-      setView(parts[0]);
-      focusFirst();
-      return;
-    }
+    if (g) { goto(g.getAttribute("data-kg-goto")); return; }
     var b = e.target.closest("[data-kg-select]");
-    if (!b) return;
-    goTo(b.getAttribute("data-kg-select"));
+    if (b) goTo(b.getAttribute("data-kg-select"));
   });
-  function focusFirst() {
-    if (st.view === "focus" && nodeEls[st.center]) { setFocusable(st.center); nodeEls[st.center].focus({ preventScroll: true }); }
-    else { var p = root.querySelector('.kg-pill[data-id="' + (st.view === "atlas" ? st.selected : st.center) + '"]'); if (p) p.focus({ preventScroll: true }); }
+  function goto(spec) {
+    var parts = spec.split(":"), v = parts[0], id = parts[1];
+    if (v === "global") { st.back = []; clearFixed(); st.camTouched = false; setView("global"); if (st.selected && nodeEls[st.selected]) nodeEls[st.selected].focus({ preventScroll: true }); return; }
+    if (v === "local") { enterLocal(id); return; }
+    st.center = id; st.selected = id;
+    setView(v);
+    var p = root.querySelector('.kg-pill[data-id="' + id + '"]'); if (p) p.focus({ preventScroll: true });
+  }
+  function revealFiltered(id) {
+    var n = byId[id], changed = false;
+    var tb = q('[data-kg-type][value="' + n.type + '"]'); if (tb && !tb.checked) { tb.checked = true; changed = true; }
+    var cb = q('[data-kg-chapter="' + n.chapter + '"]'); if (cb && !cb.checked) { cb.checked = true; changed = true; }
+    if (changed) readSettings();
+    return changed;
   }
   function goTo(id) {
-    if (!visible(id)) { var c = root.querySelector('[data-kg-chapter="' + byId[id].chapter + '"]'); if (c) { c.checked = true; atlasBuilt = false; } }
-    if (st.view === "atlas") {
-      var v = parentOf[id];
-      if (v && st.collapsed[v]) { st.collapsed[v] = false; atlasBuilt = false; renderAtlas(); }
-      st.selected = id;
-      highlightAtlas();
-      renderDetail(id);
-      var p = root.querySelector('.kg-atlas .kg-pill[data-id="' + id + '"]');
-      if (p) { p.scrollIntoView({ block: "nearest", behavior: animate() ? "smooth" : "auto" }); p.focus({ preventScroll: true }); }
-      return;
+    if (!byId[id]) return;
+    var changed = revealFiltered(id);
+    if (st.view === "path") { st.center = isPage(byId[id]) ? id : st.center; st.selected = st.center; renderPath(); renderDetail(st.center); writeHash(); var p = root.querySelector('.kg-pill[data-id="' + st.center + '"]'); if (p) p.focus({ preventScroll: true }); return; }
+    if (st.view === "local") {
+      if (net.ids.indexOf(id) >= 0 && !changed) { select(id, { center: true }); if (nodeEls[id]) nodeEls[id].focus({ preventScroll: true }); return; }
+      enterLocal(id); return;
     }
-    setCenter(id);
-    focusFirst();
+    if (changed) renderNet(false);
+    select(id, { center: true });
+    if (nodeEls[id]) nodeEls[id].focus({ preventScroll: true });
   }
 
-  // ------------------------------------------------------------------ 搜尋：結果直接定位
+  // ------------------------------------------------------------------ 搜尋：選取結果後在圖上定位
   function runSearch() {
-    var q = norm(search.value.trim());
+    var qv = norm(search.value.trim());
     results.textContent = "";
-    if (!q) { results.hidden = true; searchStatus.textContent = ""; return; }
-    var list = data.nodes.filter(function (n) { return norm(n.title + " " + n.label + " " + n.id + " " + n.summary).indexOf(q) >= 0; });
-    list.sort(function (a, b) { return (norm(a.title).indexOf(q) === 0 ? 0 : 1) - (norm(b.title).indexOf(q) === 0 ? 0 : 1) || (isPage(a) ? 0 : 1) - (isPage(b) ? 0 : 1); });
+    if (!qv) { results.hidden = true; searchStatus.textContent = ""; root.classList.remove("has-no-result"); return; }
+    var list = data.nodes.filter(function (n) { return norm(n.title + " " + n.label + " " + n.id + " " + n.summary).indexOf(qv) >= 0; });
+    list.sort(function (a, b) { return (norm(a.title).indexOf(qv) === 0 ? 0 : 1) - (norm(b.title).indexOf(qv) === 0 ? 0 : 1) || (isPage(a) ? 0 : 1) - (isPage(b) ? 0 : 1); });
     list.slice(0, 8).forEach(function (n) {
       var li = h("li"), b = h("button", "kg-result");
       b.type = "button"; b.setAttribute("data-kg-select", n.id);
@@ -850,32 +998,38 @@
     if (!b) return;
     var id = b.getAttribute("data-kg-select");
     results.hidden = true;
-    searchStatus.textContent = "已前往：" + nameOf(byId[id]);
+    searchStatus.textContent = "已在圖上定位：" + nameOf(byId[id]);
     goTo(id);
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".kg-search")) results.hidden = true; });
 
-  // ------------------------------------------------------------------ 其他控制項
+  // ------------------------------------------------------------------ 工具列、設定面板、最大化
+  function setMax(on) {
+    st.max = on;
+    root.classList.toggle("is-max", on);
+    document.documentElement.classList.toggle("kg-max-open", on);
+    var b = q("[data-kg-act=max]");
+    b.setAttribute("aria-pressed", on ? "true" : "false");
+    b.setAttribute("aria-label", on ? "還原圖譜大小（Esc）" : "最大化圖譜（Esc 還原）");
+    requestAnimationFrame(function () { if (st.view !== "path") fit(false); else queueOverlay(); });
+  }
+  function toggleSettings(open) {
+    var b = q("[data-kg-act=settings]");
+    var on = open === undefined ? settingsEl.hidden : open;
+    settingsEl.hidden = !on;
+    b.setAttribute("aria-expanded", on ? "true" : "false");
+    queueLabels();
+  }
   root.addEventListener("click", function (e) {
     var t = e.target.closest("[data-kg-view]");
-    if (t) { setView(t.getAttribute("data-kg-view"), true); return; }
+    if (t) { if (t.getAttribute("data-kg-view") === "global") { st.back = []; clearFixed(); st.camTouched = false; } setView(t.getAttribute("data-kg-view")); return; }
+    var gt = e.target.closest(".kg-local-bar [data-kg-goto]");
+    if (gt) { goto(gt.getAttribute("data-kg-goto")); return; }
     var p = e.target.closest(".kg-pill");
     if (p && root.contains(p)) {
       var id = p.getAttribute("data-id");
-      if (st.view === "atlas") { st.selected = id; highlightAtlas(); renderDetail(id); writeHash(); }
-      else setCenter(id);
-      var again = root.querySelector('.kg-pill[data-id="' + id + '"]');
-      if (again) again.focus({ preventScroll: true });
-      return;
-    }
-    var tg = e.target.closest("[data-kg-toggle]");
-    if (tg) {
-      var vid = tg.getAttribute("data-kg-toggle");
-      st.collapsed[vid] = !st.collapsed[vid];
-      tg.setAttribute("aria-expanded", st.collapsed[vid] ? "false" : "true");
-      tg.closest(".kg-vol").classList.toggle("is-collapsed", !!st.collapsed[vid]);
-      root.querySelector("#kg-vol-" + vid).hidden = !!st.collapsed[vid];
-      queueOverlay();
+      st.center = id; st.selected = id; renderPath(); renderDetail(id); writeHash();
+      var again = root.querySelector('.kg-pill[data-id="' + id + '"]'); if (again) again.focus({ preventScroll: true });
       return;
     }
     var b = e.target.closest("[data-kg-act]");
@@ -883,47 +1037,87 @@
     var r = rect(), act = b.getAttribute("data-kg-act");
     if (act === "zoom-in") zoomAt(1.25, r.width / 2, r.height / 2);
     else if (act === "zoom-out") zoomAt(0.8, r.width / 2, r.height / 2);
-    else if (act === "reset") renderFocus(true);
-    else if (act === "expand") { st.expand = !st.expand; b.setAttribute("aria-pressed", st.expand ? "true" : "false"); renderFocus(true); }
+    else if (act === "fit") { st.camTouched = false; fit(true); }
+    else if (act === "reset") { Object.keys(P).forEach(function (k) { delete P[k]; }); st.camTouched = false; renderNet(true); }
+    else if (act === "max") setMax(!st.max);
+    else if (act === "settings") toggleSettings();
+    else if (act === "deselect") { deselect(); var f = focusId && nodeEls[focusId]; if (f) { pointerFocus = e.detail > 0; f.focus({ preventScroll: true }); pointerFocus = false; } }
     else if (act === "whole") { st.whole = !st.whole; b.setAttribute("aria-pressed", st.whole ? "true" : "false"); renderPath(); }
-    else if (act === "all-prereq") { st.allPrereq = !st.allPrereq; b.setAttribute("aria-pressed", st.allPrereq ? "true" : "false"); queueOverlay(); }
-    else if (act === "collapse-all" || act === "expand-all") {
-      data.nodes.forEach(function (n) { if (n.type === "volume") st.collapsed[n.id] = act === "collapse-all"; });
-      atlasBuilt = false; renderAtlas();
+    else if (act === "defaults") resetSettings();
+  });
+  function resetSettings() {
+    qa("[data-kg-rel], [data-kg-type], [data-kg-chapter]").forEach(function (c) { c.checked = true; });
+    qa("[data-kg-depth]").forEach(function (c) { c.checked = +c.value === DEFAULTS.depth; });
+    qa("[data-kg-set]").forEach(function (c) {
+      var k = c.getAttribute("data-kg-set");
+      if (c.type === "checkbox") c.checked = DEFAULTS[k]; else c.value = DEFAULTS[k];
+    });
+    readSettings();
+    textCache = {}; widthCache = {};
+    render(false);
+  }
+  settingsEl.addEventListener("input", function (e) {
+    var c = e.target, k = c.getAttribute("data-kg-set");
+    readSettings();
+    if (k === "line") return;
+    if (k === "labels") { labelPass(); return; }
+    if (k === "arrows") { setArrows(); draw(); return; }
+    if (k === "size") { net.ids.forEach(sizeNode); if (sim) { sim.force("collide").radius(function (d) { return d.r + 7; }); reheat(0.3); } draw(); return; }
+    if (k === "repel" || k === "distance") {
+      if (!sim) return;
+      sim.force("charge").strength(function (d) { return -S.repel * (d.n.type === "volume" || d.n.type === "chapter" ? 1.8 : 1); }).distanceMax(Math.max(400, S.distance * 8));
+      sim.force("link").distance(function (l) { return l.kind === "belongs-to" ? S.distance * 0.75 : S.distance; });
+      reheat(0.5);
     }
   });
-  // 全覽與學習路徑：滑過或聚焦一頁時，畫出它的關聯
+  settingsEl.addEventListener("change", function (e) {
+    var c = e.target;
+    if (c.hasAttribute("data-kg-set")) return;
+    readSettings();
+    if (c.hasAttribute("data-kg-depth") && st.view !== "local") return;
+    if (st.view !== "path") {
+      if (st.view === "local" && !visible(st.center)) st.center = defaultCenter();
+      if (st.selected && !visible(st.selected)) { st.selected = st.view === "local" ? st.center : null; }
+      renderNet(false); renderDetail(st.selected); writeHash();
+    } else { renderPath(); }
+  });
+  // 學習路徑：滑過或聚焦一頁時，加深它的箭頭
   function pillHover(e, on) {
     var p = e.target.closest && e.target.closest(".kg-pill");
-    if (!p || st.view === "focus") return;
-    st.hover = on ? p.getAttribute("data-id") : null;
+    if (!p || st.view !== "path") return;
+    pathHover = on ? p.getAttribute("data-id") : null;
     queueOverlay();
   }
   root.addEventListener("mouseover", function (e) { pillHover(e, true); });
   root.addEventListener("mouseout", function (e) { pillHover(e, false); });
   root.addEventListener("focusin", function (e) { pillHover(e, true); });
   root.addEventListener("focusout", function (e) { pillHover(e, false); });
-  // 檢視分頁：左右鍵切換（WAI-ARIA Tabs）
-  root.querySelector(".kg-tabs").addEventListener("keydown", function (e) {
-    var tabs = Array.prototype.slice.call(root.querySelectorAll("[data-kg-view]")), i = tabs.indexOf(document.activeElement);
+  // 模式分頁：左右鍵切換（WAI-ARIA Tabs）
+  q(".kg-tabs").addEventListener("keydown", function (e) {
+    var tabs = qa("[data-kg-view]"), i = tabs.indexOf(document.activeElement);
     if (i < 0 || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
     e.preventDefault();
     var t = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
-    setView(t.getAttribute("data-kg-view"), true); t.focus();
+    setView(t.getAttribute("data-kg-view")); t.focus();
   });
   root.addEventListener("keydown", function (e) {
-    if (st.view !== "focus" || e.target.closest("input, textarea, select, [role=tab]")) return;
+    if (e.key === "Escape" && st.max) { e.preventDefault(); setMax(false); return; }
+    if (e.key === "Escape" && !settingsEl.hidden && settingsEl.contains(e.target)) { toggleSettings(false); q("[data-kg-act=settings]").focus(); return; }
+    if (st.view === "path" || e.target.closest("input, textarea, select, [role=tab], .kg-settings")) return;
     var r = rect();
     if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomAt(1.25, r.width / 2, r.height / 2); }
     else if (e.key === "-") { e.preventDefault(); zoomAt(0.8, r.width / 2, r.height / 2); }
-    else if (e.key === "0") { e.preventDefault(); renderFocus(true); }
+    else if (e.key === "0") { e.preventDefault(); st.camTouched = false; fit(true); }
   });
-  var lastW = 0;
-  window.addEventListener("resize", function () {
+  var lastW = 0, lastH = 0;
+  function setLayout() { root.setAttribute("data-layout", canvas.clientWidth >= canvas.clientHeight ? "wide" : "tall"); }
+  function onResize() {
     if (!data) return;
-    var w = canvas.clientWidth;
-    if (st.view === "focus" && Math.abs(w - lastW) > 40) { lastW = w; renderFocus(true); }
-    queueOverlay();
-  });
-  if (window.ResizeObserver) new ResizeObserver(queueOverlay).observe(root);
+    setLayout();
+    var w = canvas.clientWidth, hh = canvas.clientHeight;
+    if (st.view !== "path" && (Math.abs(w - lastW) > 40 || Math.abs(hh - lastH) > 40)) { lastW = w; lastH = hh; if (!st.camTouched) fit(false); }
+    queueLabels(); queueOverlay();
+  }
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(canvas); else window.addEventListener("resize", onResize);
+  if (coarse && coarse.addEventListener) coarse.addEventListener("change", queueLabels);
 })();

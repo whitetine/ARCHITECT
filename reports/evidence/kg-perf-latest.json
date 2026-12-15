@@ -1,0 +1,20 @@
+{
+  "nodes": 636,
+  "edges": 1680,
+  "ready_ms": 776,
+  "render_ms": 271,
+  "settle_ms": 6828,
+  "ticks": 227,
+  "frame_p50_ms": 33.3,
+  "frame_p95_ms": 50.0,
+  "longtasks": 3,
+  "longtask_max_ms": 275,
+  "idle_cpu_ms_2s": 3,
+  "idle_ticks_delta": 0,
+  "search_ms": 19,
+  "locate_ms": 131,
+  "local_ms": 484,
+  "path_ms": 28,
+  "global_ms": 276,
+  "drag_frame_p95_ms": 50.0
+}

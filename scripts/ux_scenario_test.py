@@ -195,58 +195,64 @@ def run_ux(browser, root: Path, R: T.Runner):
         g = json.loads((site / "assets" / "graph.json").read_text(encoding="utf-8"))
 
         def graph_find():
-            ctx, pg = T.new_page(browser, base)
+            ctx, pg = T.new_page(browser, base, motion="reduce")
             pg.goto(base + "graph.html")
             pg.wait_for_selector(".kg.is-ready")
             pg.fill("#kg-search", "模型繫結")
             pg.press("#kg-search", "Enter")
-            pg.wait_for_function("() => document.getElementById('kg').getAttribute('data-center') === 'K-model-binding'", timeout=5000)
-            pg.wait_for_timeout(400)
+            pg.wait_for_function("() => document.getElementById('kg').getAttribute('data-selected') === 'K-model-binding'", timeout=5000)
+            pg.wait_for_timeout(200)
             box = pg.locator('.kg-node[data-id="K-model-binding"] .kg-shape').bounding_box()
             svg = pg.locator(".kg-svg").bounding_box()
-            centred = abs((box["x"] + box["width"] / 2) - (svg["x"] + svg["width"] / 2)) < 40
+            free_right = pg.evaluate("""() => { const d = document.querySelector('[data-kg-detail]'), c = document.querySelector('.kg-canvas').getBoundingClientRect();
+                return d.hidden || getComputedStyle(d).position !== 'absolute' ? c.right : d.getBoundingClientRect().left - 4; }""")
+            centred = abs((box["x"] + box["width"] / 2) - (svg["x"] + free_right) / 2) < 40
             title = pg.locator(".kg-detail-title").text_content()
             link = pg.locator(".kg-detail a.btn").get_attribute("href")
             ctx.close()
             ok = centred and "Model Binding" in title and link.endswith("lessons/K-model-binding.html")
-            return ok, f"搜尋「模型繫結」→ Enter：Model Binding 在畫面中央 {centred}；右側顯示「{title}」與「前往文章」（{link}）"
+            return ok, f"搜尋「模型繫結」→ Enter：Model Binding 移到畫面中央（避開右側摘要）{centred}；右側顯示「{title}」與「前往文章」（{link}）"
         R.check("UX-07", "在圖譜找一個概念：以中文搜尋後直接定位到畫面中央，旁邊有摘要與前往文章", graph_find)
 
         def graph_expand():
-            ctx, pg = T.new_page(browser, base)
-            pg.goto(base + "graph.html#focus=O03")
+            # 原本的「展開第二層」改為局部圖譜的深度（1～3 層）：更深一層的頁面以淡色區分，並可收回
+            ctx, pg = T.new_page(browser, base, motion="reduce")
+            pg.goto(base + "graph.html#local=O03")
             pg.wait_for_selector(".kg.is-ready")
-            n0 = pg.locator(".kg-node").count()
-            pg.click("[data-kg-act=expand]")
-            pg.wait_for_timeout(400)
-            n1 = pg.locator(".kg-node").count()
-            second = pg.locator(".kg-node.is-second").count()
-            pressed = pg.get_attribute("[data-kg-act=expand]", "aria-pressed")
-            pg.click("[data-kg-act=expand]")
-            pg.wait_for_timeout(400)
-            n2 = pg.locator(".kg-node").count()
+            n0 = pg.locator(".kg-nodes .kg-node").count()
+            pg.click("[data-kg-act=settings]")
+            pg.eval_on_selector('[data-kg-depth][value="2"]', "c => c.closest('details').open = true")
+            pg.locator('[data-kg-depth][value="2"]').check()
+            n1 = pg.locator(".kg-nodes .kg-node").count()
+            second = pg.locator(".kg-nodes .kg-node.is-far").count()
+            bar = pg.locator("[data-kg-local-depth]").text_content()
+            pg.locator('[data-kg-depth][value="1"]').check()
+            n2 = pg.locator(".kg-nodes .kg-node").count()
             ctx.close()
-            ok = n1 > n0 and second == n1 - n0 and pressed == "true" and n2 == n0
-            return ok, f"O03：一階 {n0} 個節點 → 展開第二層 {n1} 個（第二層 {second} 個以淡色標示，按鈕 aria-pressed={pressed}）→ 收回 {n2} 個"
+            ok = n1 > n0 and second == n1 - n0 and "深度 2" in bar and n2 == n0
+            return ok, f"O03：一層 {n0} 個節點 → 深度 2 共 {n1} 個（第二層 {second} 個以淡色標示，資訊列「{bar.strip()}」）→ 改回 1 層 {n2} 個"
         R.check("UX-08", "展開節點：以一頁為中心時可展開第二層、第二層與一階有區別，並可收回", graph_expand)
 
         def graph_views():
-            ctx, pg = T.new_page(browser, base)
-            pg.goto(base + "graph.html#focus=M03")
+            ctx, pg = T.new_page(browser, base, motion="reduce")
+            pg.goto(base + "graph.html#local=M03")
             pg.wait_for_selector(".kg.is-ready")
             pg.click("[data-kg-view=path]")
             path_center = pg.get_attribute("#kg", "data-center")
             current = pg.locator(".kg-col.is-center-col .kg-pill").get_attribute("data-id")
-            pg.click("[data-kg-view=atlas]")
-            atlas_ok = pg.locator(".kg-atlas .kg-pill").count() > 0 and pg.locator("[data-kg-pane=path]").is_hidden()
-            pg.locator('.kg-atlas .kg-pill[data-id="O02"]').click()
+            pg.click("[data-kg-view=global]")
+            glob = pg.evaluate("() => [document.getElementById('kg').getAttribute('data-selected'), document.querySelectorAll('.kg-nodes .kg-node').length, location.hash]")
+            pg.fill("#kg-search", "類別與物件")
+            pg.press("#kg-search", "Enter")
             pg.locator(".kg-detail [data-kg-goto^='path:']").click()
             back_path = pg.get_attribute("#kg", "data-center")
             url = pg.url
             ctx.close()
-            ok = path_center == "M03" and current == "M03" and atlas_ok and back_path == "O02" and url.endswith("#path=O02")
-            return ok, f"焦點 M03 → 學習路徑仍以 M03 為目前頁 {current}；全覽列出頁面 {atlas_ok}；全覽選 O02 →「看學習路徑」→ {back_path}（{url.split('/')[-1]}）"
-        R.check("UX-09", "切換檢視：焦點、學習路徑與全覽之間切換時保留目前的頁面，網址可分享", graph_views)
+            ok = (path_center == "M03" and current == "M03" and glob[0] == "M03" and glob[1] > 40 and glob[2] == "#global=M03"
+                  and back_path == "O02" and url.endswith("#path=O02"))
+            return ok, (f"局部 M03 → 學習路徑仍以 M03 為目前頁 {current}；全域圖譜保留選取 {glob[0]}（{glob[1]} 個節點、{glob[2]}）；"
+                        f"全域中選 O02 →「學習路徑」→ {back_path}（{url.split('/')[-1]}）")
+        R.check("UX-09", "切換檢視：局部圖譜、學習路徑與全域圖譜之間切換時保留目前的頁面，網址可分享", graph_views)
 
         def mobile_dark():
             bad, rows = [], []

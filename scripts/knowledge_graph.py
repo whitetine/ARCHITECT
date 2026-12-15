@@ -6,7 +6,7 @@
 - 正文的站內連結（wikilib.compute_backlinks，即 wiki/_backlinks.json）→ backlink 關聯
 只收錄「本次建置收錄」的文章（正式站＝已發布）與可見章節；未收錄的文章不產生節點，也不出現在任何關聯中。
 
-版面在建置時計算（確定性的力導向配置，固定初始位置、無亂數），瀏覽器只負責顯示、拖曳、平移與縮放。
+建置時計算確定性的初始位置（無亂數）；瀏覽器以 d3-force 從這些位置開始模擬（Obsidian-inspired 改版），所以每次開啟的結果相同。
 """
 from __future__ import annotations
 
@@ -263,9 +263,11 @@ def list_html(data: dict) -> str:
     return "".join(parts)
 
 
-VIEWS = (("focus", "焦點", "以一頁為中心：左邊是建議先學，右邊是學完可接著學，上下是相關的頁面。"),
-         ("path", "學習路徑", "只看「建議先學」的先後順序：先備知識 → 目前這一頁 → 後續。"),
-         ("atlas", "全覽", "依章節與冊列出所有頁面；滑過或選取一頁，才畫出它的關聯。"))
+VIEWS = (("global", "全域圖譜", "全部頁面的知識網絡：滑過一頁會標出它的直接關聯；點一下看摘要，連按兩下進入局部圖譜。"),
+         ("local", "局部圖譜", "以一頁為中心，只看它在 1～3 層內的關聯；深度在「設定」中調整。"),
+         ("path", "學習路徑", "只看「建議先學」的先後順序：先備知識 → 目前這一頁 → 後續。"))
+# 舊網址（Phase 5.7R）：#focus=ID → 局部圖譜、#atlas → 全域圖譜；由 graph.js 轉換
+LEGACY_HASH = {"focus": "local", "atlas": "global"}
 
 
 def pair_summary(data: dict) -> dict[str, int]:
@@ -278,9 +280,14 @@ def pair_summary(data: dict) -> dict[str, int]:
     return {"pairs": len(pairs), "edges": sum(1 for e in data["edges"] if e["type"] != "belongs-to")}
 
 
+def _range(key: str, label: str, lo: float, hi: float, step: float, value: float, unit: str = "") -> str:
+    return (f'<label class="kg-range"><span>{label}</span><input type="range" data-kg-set="{key}" min="{lo}" max="{hi}" step="{step}" value="{value}" '
+            f'aria-describedby="kg-out-{key}"><output id="kg-out-{key}" data-kg-out="{key}">{value}{unit}</output></label>')
+
+
 def page_body(data: dict, head_html: str) -> str:
-    """graph.html 的主要內容（Phase 5.7R）：三種檢視（焦點、學習路徑、全覽）＋文字版關聯清單（永遠輸出）。
-    互動部分需要 JavaScript；關聯清單與「資料從哪裡來」不需要。"""
+    """graph.html 的主要內容（Obsidian-inspired 改版）：全域圖譜（預設）、局部圖譜、學習路徑＋文字版關聯清單（永遠輸出）。
+    互動部分需要 JavaScript（graph.js＋本機的 d3-force）；關聯清單與「資料從哪裡來」不需要。"""
     total = len(data["nodes"])
     multi = len(data.get("chapters") or []) > 1
     ps = pair_summary(data)
@@ -290,65 +297,92 @@ def page_body(data: dict, head_html: str) -> str:
         for i, (k, label, _) in enumerate(VIEWS))
     descs = "".join(f'<p class="kg-desc" data-kg-desc="{k}"{"" if i == 0 else " hidden"}>{esc(d)}</p>' for i, (k, _, d) in enumerate(VIEWS))
     rel_boxes = "".join(
-        f'<label class="kg-check"><input type="checkbox" data-kg-rel value="{t}"{" checked" if t != "backlink" else ""}>'
+        f'<label class="kg-check"><input type="checkbox" data-kg-rel value="{t}" checked>'
         f'<span class="kg-line kg-line-{t}" aria-hidden="true"></span><span>{EDGE_LABEL[t]}</span></label>'
-        for t in ("prerequisite", "related", "backlink"))
+        for t in ("prerequisite", "related", "backlink", "belongs-to"))
+    type_boxes = "".join(
+        f'<label class="kg-check"><input type="checkbox" data-kg-type value="{t}" checked>'
+        f'<span class="kg-key kg-key-{t}" aria-hidden="true"></span><span>{NODE_LABEL[t]}</span></label>'
+        for t in ("lesson", "concept", "volume", "chapter"))
     chapter_box = '<fieldset data-kg-filter="chapter"><legend>章節</legend></fieldset>' if multi else ""
+    depth = "".join(f'<label class="kg-check"><input type="radio" name="kg-depth" data-kg-depth value="{d}"{" checked" if d == 1 else ""}><span>{d} 層</span></label>'
+                    for d in (1, 2, 3))
+    icon = ('<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" '
+            'stroke-linecap="round" stroke-linejoin="round">{}</svg>')
+    settings = "\n".join([
+        '<div class="kg-settings" id="kg-settings" data-kg-settings hidden>',
+        '<div class="kg-settings-head"><h2 class="kg-settings-title">圖譜設定</h2>'
+        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="defaults">還原預設</button></div>',
+        f'<details class="kg-set" open><summary>篩選</summary><fieldset><legend>關聯種類</legend>{rel_boxes}</fieldset>'
+        f'<fieldset><legend>節點分類</legend>{type_boxes}</fieldset>{chapter_box}</details>',
+        f'<details class="kg-set"><summary>局部圖譜</summary><fieldset><legend>關聯深度</legend>{depth}</fieldset></details>',
+        '<details class="kg-set"><summary>顯示</summary>'
+        + _range("size", "節點大小", 0.6, 1.6, 0.1, 1) + _range("line", "線條粗細", 0.5, 2.5, 0.25, 1)
+        + '<label class="kg-select"><span>標籤</span><select data-kg-set="labels"><option value="auto" selected>自動（依縮放與空間）</option>'
+          '<option value="more">盡量顯示</option><option value="active">只在滑過或選取時</option></select></label>'
+          '<label class="kg-check"><input type="checkbox" data-kg-set="arrows" checked><span>先修箭頭</span></label></details>',
+        '<details class="kg-set"><summary>力</summary>'
+        + _range("repel", "排斥力", 40, 500, 10, 220) + _range("distance", "連線距離", 30, 200, 5, 80) + '</details>',
+        '</div>'])
     return "\n".join([
         '<main id="main" tabindex="-1" class="kg-page">',
         head_html,
         '<div class="container">',
-        f'<section class="kg" id="kg" aria-label="知識圖譜（互動）" data-view="focus" data-count="{total}" data-requires-js>',
+        f'<section class="kg" id="kg" aria-label="知識圖譜（互動）" data-view="global" data-count="{total}" data-requires-js>',
         '<div class="kg-bar">',
-        f'<div class="kg-tabs" role="tablist" aria-label="檢視方式">{tabs}</div>',
+        f'<div class="kg-tabs" role="tablist" aria-label="圖譜模式">{tabs}</div>',
         '<div class="kg-search"><label class="visually-hidden" for="kg-search">搜尋頁面</label>'
         '<svg class="icon kg-search-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8">'
         '<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>'
-        '<input id="kg-search" type="search" autocomplete="off" placeholder="搜尋頁面，例如：封裝、Model Binding" '
+        '<input id="kg-search" type="search" autocomplete="off" placeholder="搜尋頁面，例如：封裝、M04" '
         'aria-describedby="kg-search-status" aria-controls="kg-results">'
         '<ul class="kg-results" id="kg-results" data-kg-results aria-label="搜尋結果" hidden></ul>'
         '<p class="kg-search-status visually-hidden" id="kg-search-status" data-kg-search-status role="status" aria-live="polite"></p></div>',
+        '<div class="kg-bar-tools" role="group" aria-label="圖譜工具">'
+        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="settings" aria-expanded="false" aria-controls="kg-settings">'
+        + icon.format('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>')
+        + '<span>設定</span></button>'
+        '<span class="kg-zoom" data-kg-net-only><button type="button" class="kg-btn" data-kg-act="zoom-out" aria-label="縮小（快速鍵 -）">−</button>'
+        '<button type="button" class="kg-btn" data-kg-act="zoom-in" aria-label="放大（快速鍵 +）">+</button>'
+        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="fit" aria-label="符合畫面（快速鍵 0）">符合畫面</button>'
+        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="reset" aria-label="重設版面與視角">重設</button></span>'
+        '<button type="button" class="kg-btn kg-btn-icon" data-kg-act="max" aria-pressed="false" aria-label="最大化圖譜（Esc 還原）">'
+        + icon.format('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>') + '</button>'
+        '</div>',
         '</div>',
         descs,
-        '<div class="kg-stage" id="kg-stage" role="tabpanel" aria-labelledby="kg-tab-focus">',
+        '<div class="kg-stage" id="kg-stage" role="tabpanel" aria-labelledby="kg-tab-global">',
+        settings,
         '<div class="kg-main">',
-        # 焦點：SVG 圖（以選取的頁為中心）
-        '<div class="kg-pane kg-focus" data-kg-pane="focus">',
-        '<div class="kg-tools">'
-        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="expand" aria-pressed="false">展開第二層</button>'
-        f'<details class="kg-filters"><summary>顯示的關聯</summary><div class="kg-filter-body"><fieldset><legend>關聯類型</legend>{rel_boxes}</fieldset>'
-        f'{chapter_box}</div></details>'
-        '<span class="kg-tools-gap"></span>'
-        '<div class="kg-zoom" role="group" aria-label="縮放">'
-        '<button type="button" class="kg-btn" data-kg-act="zoom-out" aria-label="縮小（快速鍵 -）">−</button>'
-        '<button type="button" class="kg-btn" data-kg-act="zoom-in" aria-label="放大（快速鍵 +）">+</button>'
-        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="reset" aria-label="重設視角（快速鍵 0）">重設</button></div>'
-        '</div>',
+        # 全域與局部圖譜：同一個 SVG（力導向）
+        '<div class="kg-pane kg-net" data-kg-pane="net">',
+        '<div class="kg-local-bar" data-kg-local-bar hidden><span>局部圖譜：</span><strong data-kg-local-name></strong>'
+        '<span class="kg-local-depth" data-kg-local-depth></span>'
+        '<button type="button" class="kg-btn kg-btn-text" data-kg-goto="global">回到全域圖譜</button></div>',
         '<div class="kg-canvas">'
-        '<svg class="kg-svg" role="group" aria-label="以目前頁面為中心的關聯圖。以 Tab 進入後用方向鍵移動，Enter 以該頁為中心；在中心頁按 Enter 開啟文章；Esc 回到上一個中心。">'
-        '<defs><marker id="kg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
-        '<path d="M0 0 10 5 0 10Z" class="kg-arrow"/></marker></defs>'
-        '<g class="kg-view"><g class="kg-zones"></g><g class="kg-edges"></g><g class="kg-nodes"></g></g></svg>'
-        '<p class="kg-wheel-hint" data-kg-wheel-hint hidden>按住 Ctrl 再滾動滑鼠滾輪可以縮放</p></div>',
+        '<svg class="kg-svg" role="group" aria-label="知識網絡。以 Tab 進入後用方向鍵在頁面之間移動，Enter 選取並顯示摘要，再按一次 Enter 開啟文章；L 進入局部圖譜；Esc 取消選取。">'
+        '<defs><marker id="kg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<path d="M0 0 10 5 0 10Z" class="kg-arrow"/></marker>'
+        '<marker id="kg-arrow-lit" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
+        '<path d="M0 0 10 5 0 10Z" class="kg-arrow-lit"/></marker></defs>'
+        '<g class="kg-view"><g class="kg-edges"></g><g class="kg-nodes"></g></g></svg>'
+        '<p class="kg-wheel-hint" data-kg-wheel-hint hidden>按住 Ctrl 再滾動滑鼠滾輪可以縮放（最大化時可直接縮放）</p></div>',
         '<p class="kg-legend"><span><span class="kg-key kg-key-lesson" aria-hidden="true"></span>課程單元</span>'
         '<span><span class="kg-key kg-key-concept" aria-hidden="true"></span>概念頁</span>'
+        '<span><span class="kg-key kg-key-volume" aria-hidden="true"></span>冊</span>'
+        '<span><span class="kg-key kg-key-chapter" aria-hidden="true"></span>章節</span>'
         '<span><span class="kg-line kg-line-prerequisite" aria-hidden="true"></span>建議先學（箭頭指向後續）</span>'
         '<span><span class="kg-line kg-line-related" aria-hidden="true"></span>相關</span>'
-        '<span><span class="kg-line kg-line-backlink" aria-hidden="true"></span>只有內文連結</span></p>',
+        '<span><span class="kg-line kg-line-backlink" aria-hidden="true"></span>只有內文連結</span>'
+        '<span><span class="kg-line kg-line-belongs-to" aria-hidden="true"></span>屬於</span></p>',
         '</div>',
-        # 學習路徑：HTML 欄位＋SVG 箭頭
+        # 學習路徑：HTML 欄位＋SVG 箭頭（方向性版面，不使用力導向）
         '<div class="kg-pane kg-path" data-kg-pane="path" hidden>'
         '<div class="kg-tools"><button type="button" class="kg-btn kg-btn-text" data-kg-act="whole" aria-pressed="false">顯示整章的路線</button></div>'
         '<div class="kg-cols-wrap"><div class="kg-cols" data-kg-cols data-arrows></div></div>'
         '<p class="kg-path-note" data-kg-path-note></p></div>',
-        # 全覽：章節 → 冊 → 頁面
-        '<div class="kg-pane kg-atlas" data-kg-pane="atlas" hidden>'
-        '<div class="kg-tools"><button type="button" class="kg-btn kg-btn-text" data-kg-act="all-prereq" aria-pressed="false">畫出所有先修關係</button>'
-        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="collapse-all">全部收合</button>'
-        '<button type="button" class="kg-btn kg-btn-text" data-kg-act="expand-all">全部展開</button></div>'
-        '<div class="kg-atlas-body" data-kg-atlas data-arrows></div></div>',
         '</div>',
-        '<aside class="kg-detail" data-kg-detail aria-live="polite" aria-label="目前的頁面"></aside>',
+        '<aside class="kg-detail" data-kg-detail aria-label="選取的頁面" hidden></aside>',
         '</div>',
         f'<p class="kg-status" data-kg-status role="status" aria-live="polite">載入中（{total} 個節點）…</p>',
         '</section>',
@@ -361,7 +395,7 @@ def page_body(data: dict, head_html: str) -> str:
         '<li>章節與冊來自章節設定；單元與「建議先學」來自各章的課程路線；相關與先修也來自每篇文章開頭的設定。</li>'
         '<li>「內文連結」是文章正文實際連到的其他頁面。</li>'
         f'<li>同一對頁面之間常同時有先修、相關與內文連結（{ps["edges"]} 條關聯只連接 {ps["pairs"]} 對頁面）；'
-        '圖上每一對只畫一條線，依「建議先學 → 相關 → 內文連結」取最強的一種，其餘原因列在右側的說明中。「屬於哪一冊」以分組表示，不畫線。</li>'
-        '<li>只收錄本站已發布的文章；位置只為了閱讀方便，不代表難度或重要性。</li></ul></section>',
+        '圖上每一對只畫一條線，依「建議先學 → 相關 → 內文連結」取最強的一種，其餘原因列在選取後的說明中。「屬於哪一冊」畫成最淡的細線。</li>'
+        '<li>節點位置由瀏覽器中的力導向模擬計算（d3-force），只為了閱讀方便，不代表難度或重要性；節點大小依關聯數量有限度地放大。</li></ul></section>',
         '</div></main>',
     ])

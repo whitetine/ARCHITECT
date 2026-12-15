@@ -120,7 +120,8 @@ class FlowTests(unittest.TestCase):
         self.assertIn("MVC 本身不要求 Service 或 Repository", html)
         self.assertIn('data-view="flow"', html)
         self.assertIn("不會編譯或執行 C#", html)
-        self.assertIn('data-kg-view="focus"', graph)
+        # Obsidian-inspired 改版（OG-D2）：預設模式改為全域圖譜；舊網址 #focus 由 graph.js 轉到局部圖譜
+        self.assertIn('data-kg-view="global"', graph)
 
 
 class BindingTests(unittest.TestCase):
@@ -175,16 +176,21 @@ class GraphPageTests(unittest.TestCase):
         return (docs / "graph.html").read_text(encoding="utf-8"), g
 
     def test_three_views_with_aria_tabs(self):
+        """改版（OG-D2）：三種模式為全域圖譜／局部圖譜／學習路徑；全域與局部共用力導向畫布（net），學習路徑另有分欄面板。"""
         page, g = self._page()
-        for k in ("focus", "path", "atlas"):
+        for k in ("global", "local", "path"):
             self.assertIn(f'data-kg-view="{k}"', page)
-            self.assertIn(f'data-kg-pane="{k}"', page)
+        for pane in ("net", "path"):
+            self.assertIn(f'data-kg-pane="{pane}"', page)
         self.assertIn('role="tablist"', page)
         self.assertEqual(page.count('role="tab"'), 3)
         self.assertIn('aria-selected="true"', page)
         self.assertIn('data-kg-wheel-hint', page)
-        self.assertIn('data-kg-act="zoom-in"', page)
-        self.assertIn('data-kg-act="reset"', page)
+        for act in ("zoom-in", "zoom-out", "fit", "reset", "max", "settings"):
+            self.assertIn(f'data-kg-act="{act}"', page)
+        # 設定面板與詳細資訊預設收合（減法：工具列只留模式、搜尋、設定、縮放、重設、最大化）
+        self.assertRegex(page, r'class="kg-settings"[^>]*hidden')
+        self.assertRegex(page, r'<aside class="kg-detail"[^>]*hidden')
         # 單一章節時不輸出章節篩選（減少控制項）
         if len(g["chapters"]) == 1:
             self.assertNotIn('data-kg-filter="chapter"', page)
@@ -204,12 +210,17 @@ class GraphPageTests(unittest.TestCase):
         types = {e["type"] for e in g["edges"]}
         self.assertEqual(types, {"prerequisite", "related", "belongs-to", "backlink"})
 
-    def test_graph_js_has_three_views_and_no_node_drag(self):
+    def test_graph_js_has_three_views_and_force_layout(self):
+        """改版（OG-D1）：全域／局部以 d3-force 即時模擬，節點可拖曳（fx／fy）；學習路徑仍是方向性分欄版面。"""
         js = (REPO / "templates" / "assets" / "graph.js").read_text(encoding="utf-8")
-        for fn in ("renderFocus", "renderPath", "renderAtlas"):
+        for fn in ("renderNet", "renderPath", "startSim", "labelPass"):
             self.assertIn(f"function {fn}", js)
-        self.assertIn("e.ctrlKey || e.metaKey", js, "一般滾輪不縮放，只有 Ctrl／⌘＋滾輪縮放")
-        self.assertNotRegex(js, r"\.fx\s*=|\.fy\s*=", "節點位置固定（不再是力導向、不可拖曳）")
+        for force in ("forceLink", "forceManyBody", "forceCollide", "forceCenter"):
+            self.assertIn(f"d3.{force}", js)
+        self.assertIn("e.ctrlKey || e.metaKey", js, "一般滾輪不縮放，只有 Ctrl／⌘＋滾輪（或最大化時）縮放")
+        self.assertRegex(js, r"\.fx\s*=", "拖曳節點時以 fx／fy 固定在指標位置")
+        self.assertIn('"#" + st.view', js)
+        self.assertIn('m[1] === "focus" ? "local" : m[1] === "atlas" ? "global"', js, "舊網址 #focus／#atlas 相容")
         for bad in ("innerHTML", "eval(", "new Function"):
             self.assertNotIn(bad, js)
 
